@@ -1,0 +1,68 @@
+@use '@/styles/variables' as *;
+
+.bank-report {
+  scroll-margin-top: 16px;
+}
+
+.bank-report__amount {
+  padding-top: 0;
+  font-weight: 750;
+}
+
+.bank-report__hint {
+  margin: 10px 0 0;
+  color: $color-muted;
+  font-size: 0.8rem;
+}
+
+.bank-report__form {
+  margin-top: 14px;
+}
+
+.bank-report .bank-report__input {
+  font-family: $font-number;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+}
+
+.bank-report__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.bank-report__actions .app-button {
+  min-height: 44px;
+}
+
+.bank-report__done {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.bank-report__done .app-button {
+  min-height: 44px;
+}
+
+.bank-report__reported {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.bank-report__reported span {
+  color: $color-muted;
+  font-size: 0.78rem;
+}
+
+.bank-report__code {
+  color: $color-ink;
+  font-family: $font-number;
+  font-size: 1.3rem;
+  letter-spacing: 0.2em;
+}

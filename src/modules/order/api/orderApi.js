@@ -11,6 +11,12 @@ export async function getOrderById(id) {
   return unwrapApiResponse(response, 'order.notFound');
 }
 
+// 回填匯款帳號後五碼；成功回傳更新後的訂單。失敗時 ApiResponseError.apiStatus 是 '400' / '404' / '409'。
+export async function reportBankLast5(id, bankLast5) {
+  const response = await httpClient.put(`/orders/${id}/bank-report`, { bankLast5 });
+  return unwrapApiResponse(response, 'order.bankReport.submitFailed');
+}
+
 export async function createOrderFromCartItems(items, shipping = {}) {
   if (!Array.isArray(items) || items.length === 0) {
     throw new Error('cart.toast.submitFailedMessage');

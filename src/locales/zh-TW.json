@@ -305,6 +305,7 @@
     },
     "paymentStatus": {
       "paid": "已付款",
+      "reported": "已回報匯款，確認中",
       "unpaid": "待付款"
     },
     "shippingPaymentStatus": {
@@ -329,7 +330,30 @@
     "shippingFeeAmountLabel": "日本境內運費",
     "shippingRequired": "需要",
     "shippingNotRequired": "不需要",
-    "backToList": "返回我的訂單"
+    "backToList": "返回我的訂單",
+    "bankReport": {
+      "title": "匯款回報",
+      "amountLabel": "應付總額",
+      "accountHint": "匯款帳戶請見確認信附件 PDF",
+      "inputLabel": "您的匯款帳號後五碼",
+      "inputPlaceholder": "例如 12345",
+      "invalid": "請輸入 5 位數字",
+      "submit": "送出後五碼",
+      "submitting": "送出中…",
+      "editableHint": "送出後，在我們確認收款前都可以修改。",
+      "reportedLabel": "已回報後五碼",
+      "edit": "修改",
+      "cancel": "取消",
+      "lockedHint": "訂單已進入後續處理，後五碼不能再修改。",
+      "successTitle": "已收到匯款回報",
+      "successMessage": "我們確認收款後會更新付款狀態。",
+      "submitFailed": "匯款回報送出失敗，請稍後再試",
+      "notAllowed": "這筆訂單目前不能回報匯款，請重新整理頁面",
+      "hintTodo": "還沒回報匯款後五碼",
+      "hintTodoAction": "前往填寫",
+      "hintReported": "已回報後五碼 {code}",
+      "hintReportedStatus": "確認中"
+    }
   },
   "auth": {
     "eyebrow": "LINE 會員",

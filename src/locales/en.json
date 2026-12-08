@@ -305,6 +305,7 @@
     },
     "paymentStatus": {
       "paid": "Paid",
+      "reported": "Payment reported, awaiting confirmation",
       "unpaid": "Unpaid"
     },
     "shippingPaymentStatus": {
@@ -329,7 +330,30 @@
     "shippingFeeAmountLabel": "Japan domestic shipping",
     "shippingRequired": "Required",
     "shippingNotRequired": "Not required",
-    "backToList": "Back to my orders"
+    "backToList": "Back to my orders",
+    "bankReport": {
+      "title": "Payment report",
+      "amountLabel": "Amount due",
+      "accountHint": "See the PDF attached to the confirmation email for our bank account",
+      "inputLabel": "Last 5 digits of your bank account",
+      "inputPlaceholder": "e.g. 12345",
+      "invalid": "Please enter 5 digits",
+      "submit": "Submit last 5 digits",
+      "submitting": "Submitting…",
+      "editableHint": "You can change it until we confirm your payment.",
+      "reportedLabel": "Reported last 5 digits",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "lockedHint": "This order is being processed, so the digits can no longer be changed.",
+      "successTitle": "Payment report received",
+      "successMessage": "We will update the payment status once we confirm it.",
+      "submitFailed": "Could not submit the payment report. Please try again later.",
+      "notAllowed": "This order can no longer be reported. Please refresh the page.",
+      "hintTodo": "Last 5 digits not reported yet",
+      "hintTodoAction": "Report now",
+      "hintReported": "Reported last 5 digits {code}",
+      "hintReportedStatus": "Awaiting confirmation"
+    }
   },
   "auth": {
     "eyebrow": "LINE member",

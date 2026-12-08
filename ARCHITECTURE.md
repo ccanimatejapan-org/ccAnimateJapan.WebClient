@@ -706,6 +706,7 @@ src/modules/order/
 ├─ api/
 │  └─ orderApi.js
 ├─ components/
+│  ├─ BankReportPanel.vue
 │  ├─ OrderCard.vue
 │  ├─ OrderStageTabs.vue
 │  ├─ OrderStatusBadge.vue
@@ -715,27 +716,33 @@ src/modules/order/
 │  └─ OrderListPage.vue
 ├─ routes.js
 ├─ styles/
+│  ├─ bank-report.scss
 │  ├─ order-card.scss
 │  ├─ order-detail.scss
 │  ├─ order-list.scss
 │  ├─ order-stage-tabs.scss
 │  └─ status-badge.scss
 └─ utils/
+   ├─ bankReport.js
    ├─ orderLineCards.js
    ├─ orderStages.js
+   ├─ paymentStatus.js
    └─ shippingPaymentStatus.js
 ```
 
 資料夾功能：
 
-- `api/orderApi.js`：封裝訂單列表、訂單詳情與 `createOrderFromCartItems()`，打後端 `GET /orders`、`GET /orders/{id}`、`POST /orders`（皆需登入帶 token）。
+- `api/orderApi.js`：封裝訂單列表、訂單詳情、`createOrderFromCartItems()` 與 `reportBankLast5(id, bankLast5)`，打後端 `GET /orders`、`GET /orders/{id}`、`POST /orders`、`PUT /orders/{id}/bank-report`（皆需登入帶 token）。
 - `pages/OrderListPage.vue`：訂單列表頁。讀取 `route.query.stage` 決定初始階段（會員中心捷徑使用），階段篩選是 `components/OrderStageTabs.vue` 的 4 顆 chips（單列、可橫向捲動）。
 - `utils/orderStages.js`：4 個分頁（尚未結單=狀態 1、尚未付款=2、**待出貨=3、4、5、6**、已完成=7、8 含取消）與狀態碼的分組、`normalizeOrderStage`、`buildOrderListQuery`、`countOrdersByStage`（會員中心徽章用）。**這份對照是後端 WebAPI `Application/Orders/OrderStages.cs` 的鏡像**：訂單列表由**後端**依請求的 `orderStage` 參數過濾（`buildOrderListQuery` 只負責帶參數，前端不過濾），只有會員中心的徽章是前端用本檔的 `countOrdersByStage` 對全部訂單計算；兩邊分組不一致就會出現「徽章有數字、點進去列表卻缺訂單」，所以本檔必須與後端保持一致。每個狀態 1 到 8 必須恰好屬於一個分頁。「待出貨」分頁卡片上的狀態標籤仍是各訂單的實際狀態（例如「商品已入庫」）。
-- `pages/OrderDetailPage.vue`：訂單詳情簡版，接收 `id` route param。「未成團自行補日本境內運」依 `shippingFee > 0` 顯示需要／不需要，無運費時補運費付款狀態顯示不適用。有補運費時另列「補運費」一行；訂單總額顯示後端算好的 `order.grandTotal`。
-- `components/OrderCard.vue`：訂單摘要卡片，顯示訂單編號、活動名稱、總金額、付款狀態、處理狀態、建立時間。**總金額用後端 `grandTotal`（= 商品 `total` + 補運費 `shippingFee`），前端不自行加總。**
+- `pages/OrderDetailPage.vue`：訂單詳情簡版，接收 `id` route param。「未成團自行補日本境內運」依 `shippingFee > 0` 顯示需要／不需要，無運費時補運費付款狀態顯示不適用。有補運費時另列「補運費」一行；訂單總額顯示後端算好的 `order.grandTotal`。第一欄最上方是 `components/BankReportPanel.vue`（匯款回報）；網址帶 `?report=bank`（Email / LINE 卡片的「回填匯款後五碼」連結、列表卡片的提示）時，載入後捲到這個區塊並聚焦輸入框。
+- `components/BankReportPanel.vue`：匯款回報區塊，顯示應付總額（`grandTotal`）。顯示方式看 `utils/bankReport.js` 的 `getBankReportMode(order)`：`form`（後端 `canReportBank` 為 true：還沒回報直接顯示輸入框，回報過先顯示後五碼與「修改」）、`readonly`（不能再改但有回報過）、`hidden`（狀態 1、8，或沒回報又不能填）。輸入只留數字、全形轉半形，貼上整串帳號取最後 5 碼；送出 `reportBankLast5()` 成功後把回應的訂單交回頁面（付款狀態變「已回報匯款，確認中」），並用 `sendToOfficialAccount()` 不等結果地送「匯款回報」卡片（`orderLineCards.js` 的 `buildBankReportMessages`，條件同下單通知）。後端回 `409` 顯示「目前不能回報」、`400` 顯示格式錯。樣式在 `styles/bank-report.scss`。
+- `utils/bankReport.js`：`normalizeBankLast5Input`、`isValidBankLast5`（剛好 5 位半形數字）、`getBankReportMode`、`getBankReportHint`（列表卡片提示：`todo` 還沒回報、`reported` 已回報確認中）。能不能填只看後端 `order.canReportBank`（WebAPI `BankReportRules.CanReport`：訂單狀態 2 且付款狀態 1 / 2），前端不自己用狀態碼推算（`bankReport.test.js` 覆蓋）。
+- `components/OrderCard.vue`：訂單摘要卡片，顯示訂單編號、活動名稱、總金額、付款狀態、處理狀態、建立時間。**總金額用後端 `grandTotal`（= 商品 `total` + 補運費 `shippingFee`），前端不自行加總。** 可以回填匯款後五碼的訂單（`canReportBank`），卡片下方多一條提示（還沒回報 →「前往填寫」；已回報 → 後五碼與「確認中」），點了開訂單詳情 `?report=bank`。
 - `components/OrderStageTabs.vue`：訂單頁的 4 個階段分頁（chips，單列、可橫向捲動），直接使用 `utils/orderStages.js` 的 `ORDER_STAGES`，樣式在 `styles/order-stage-tabs.scss`。
 - `components/OrderStatusBadge.vue`：訂單狀態 badge，搭配 `shared/constants/orderStatus.js`（由狀態碼取 i18n label 與 badge variant）。
-- `components/StatusBadge.vue`：純顯示用的通用 badge，只接 `variant` 與 `label` props、不認得任何狀態碼；`OrderDetailPage` 用它顯示補運費付款狀態等非訂單狀態，樣式與 `OrderStatusBadge` 共用 `styles/status-badge.scss`。
+- `components/StatusBadge.vue`：純顯示用的通用 badge，只接 `variant` 與 `label` props、不認得任何狀態碼；`OrderDetailPage` 用它顯示付款狀態、補運費付款狀態等非訂單狀態，樣式與 `OrderStatusBadge` 共用 `styles/status-badge.scss`。
+- `utils/paymentStatus.js`：`mapPaymentStatus(status)` 把後端 `paymentStatus`（`paid` 已付款 / `reported` 已回報匯款、確認中 / `unpaid` 待付款，其餘當 `unpaid`）對應成 i18n label key 與 badge variant（`paymentStatus.test.js` 覆蓋）。
 - `utils/orderLineCards.js`：`buildNewOrderMessages(orders, { orderUrl })` 把 `POST /orders` 回傳的 `orders` 組成要給 `liff.sendMessages()` 的 LINE Flex 訊息（「新訂單」卡片，藍色標題）。一張訂單用 bubble：活動、訂單編號、出貨方式、商品（最多 3 項，其餘寫「等共 N 項」）、訂單金額（`grandTotal`），`orderUrl` 有回網址時加「查看訂單」按鈕；多張用 carousel，每張只放活動、編號、金額，最多 12 張，超過的寫在最後一張「另外還有 N 張」。`altText` 最多 400 字。不放地址、電話。`buildBankReportMessages(order, bankLast5)` 組「匯款回報」卡片（綠色標題），沒有訂單或後五碼回空陣列。卡片是給店家看的通知，文字固定繁體中文、不走 i18n（`orderLineCards.test.js` 覆蓋）。
 - `utils/shippingPaymentStatus.js`：`mapShippingPaymentStatus(status)` 把後端 `shippingPaymentStatus`（`none` / `unpaid` / `paid`，其餘當 `unknown`）對應成 i18n label key 與 badge variant（`shippingPaymentStatus.test.js` 覆蓋）。
 - `styles/order-detail.scss`：訂單詳情頁樣式（標題列、`order-detail__meta` 與資訊 grid）。
@@ -851,6 +858,7 @@ src/modules/info/
 - 官方帳號的入口（圖文選單、卡片按鈕）網址都帶 `from=oa`。guard 每次導頁第一件事是 `rememberEntrySource(to.query)`：看到 `from=oa`（或 `liff.state` 裡有）就記在 sessionStorage `ccAnimateJapan.entryFromOfficialAccount`，之後站內網址沒有這個參數也算數；只會記上、不會清掉。
 - `sendToOfficialAccount(messages)` 先 `await ensureLiffReady()`，再用 `canMessageOfficialAccount()` 確認三個條件都成立才 `liff.sendMessages()`：有記到 `from=oa`、`liff.getContext().type === 'utou'`（一對一聊天室；朋友或群組裡打開會送錯地方）、`liff.isApiAvailable('sendMessages')`（外部瀏覽器或顧客沒同意 `chat_message.write` 都不行）。不能送回 `false`；失敗只 `console.warn`、不丟錯。
 - `CheckoutPage` 的 `placeOrder()` 在 `orders.length > 0` 時呼叫 `notifyOfficialAccount(orders)`：用 `order/utils/orderLineCards.js` 組「新訂單」卡片（「查看訂單」按鈕＝`buildLiffUrl('orders/{id}?from=oa')`），**不 await**，照原本流程 `cart.hydrate()` 後導去 `/orders`。部分活動建單失敗時只送成功的訂單。
+- 訂單詳情的 `BankReportPanel` 回填後五碼成功後，同樣不 await 地送「匯款回報」卡片（`buildBankReportMessages(order, bankLast5)`，綠色標題：活動、訂單編號、帳號後五碼、應付總額）。成功提示只說「已收到匯款回報」，不宣稱 LINE 訊息有送到。
 - LINE 端設定（LIFF scope `chat_message.write`、圖文選單連結加 `?from=oa`、回應設定開「聊天」）見 `../../plans/LINE_LIFF_MESSAGE_SETUP.md`。
 
 ## 依賴方向
@@ -1029,8 +1037,10 @@ src/modules/cart/utils/cartMapper.test.js
 src/modules/home/utils/activityFilters.test.js
 src/modules/member/composables/useAddressBook.test.js
 src/modules/member/composables/useAddressDraft.test.js
+src/modules/order/utils/bankReport.test.js
 src/modules/order/utils/orderLineCards.test.js
 src/modules/order/utils/orderStages.test.js
+src/modules/order/utils/paymentStatus.test.js
 src/modules/order/utils/shippingPaymentStatus.test.js
 src/modules/product/composables/useActivityProducts.test.js
 src/modules/product/pages/ProductListPage.test.js

@@ -16,6 +16,8 @@
 
     <div class="order-detail__grid">
       <div class="order-detail__stack">
+        <BankReportPanel ref="bankReportPanel" :order="order" @updated="onBankReported" />
+
         <OfficialShippingCard
           :is-pre-order="order.activityIsPreOrder"
           :start-time="order.officialShippingStartTime"
@@ -55,10 +57,7 @@
           </div>
           <div class="order-detail__row">
             <span>{{ t('order.paymentStatusLabel') }}</span>
-            <StatusBadge
-              :variant="order.paymentStatus === 'paid' ? 'paid' : 'pending'"
-              :label="t(paymentStatusLabelKey)"
-            />
+            <StatusBadge :variant="paymentStatus.variant" :label="t(paymentStatus.labelKey)" />
           </div>
           <div class="order-detail__row">
             <span>{{ t('order.shippingFeeLabel') }}</span>
@@ -110,16 +109,18 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, nextTick, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute } from 'vue-router';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
 import AppEmpty from '@/shared/components/AppEmpty.vue';
 import AppLoading from '@/shared/components/AppLoading.vue';
 import OfficialShippingCard from '@/shared/components/OfficialShippingCard.vue';
 import AppPrice from '@/shared/components/AppPrice.vue';
 import { formatDateTime } from '@/shared/utils/date';
+import { mapPaymentStatus } from '../utils/paymentStatus';
 import { mapShippingPaymentStatus } from '../utils/shippingPaymentStatus';
+import BankReportPanel from '../components/BankReportPanel.vue';
 import OrderStatusBadge from '../components/OrderStatusBadge.vue';
 import StatusBadge from '../components/StatusBadge.vue';
 import { getOrderById } from '../api/orderApi';
@@ -132,20 +133,22 @@ const props = defineProps({
 });
 
 const { t } = useI18n();
+const route = useRoute();
 const order = ref(null);
 const isLoading = ref(true);
 const loadFailed = ref(false);
+const bankReportPanel = ref(null);
 
-const paymentStatusLabelKey = computed(() =>
-  order.value?.paymentStatus === 'paid'
-    ? 'order.paymentStatus.paid'
-    : 'order.paymentStatus.unpaid'
-);
+const paymentStatus = computed(() => mapPaymentStatus(order.value?.paymentStatus));
 
 // 是否需補日本境內運：依後端 shippingFee 判斷，不由付款狀態推算。
 const requiresJapanShipping = computed(() => Number(order.value?.shippingFee) > 0);
 
 const shippingPaymentStatus = computed(() => mapShippingPaymentStatus(order.value?.shippingPaymentStatus));
+
+function onBankReported(updated) {
+  if (updated) order.value = updated;
+}
 
 onMounted(async () => {
   try {
@@ -154,6 +157,12 @@ onMounted(async () => {
     loadFailed.value = true;
   } finally {
     isLoading.value = false;
+  }
+
+  // Email / LINE 卡片的「回填匯款後五碼」連結帶 ?report=bank：載入後捲到匯款回報區塊。
+  if (order.value && route.query.report === 'bank') {
+    await nextTick();
+    bankReportPanel.value?.focusEntry();
   }
 });
 </script>

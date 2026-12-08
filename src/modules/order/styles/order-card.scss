@@ -69,3 +69,30 @@
   padding: 10px 14px;
   font-size: 0.8rem;
 }
+
+// 匯款後五碼提示（只在可以回填時出現）
+.order-card__bank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: $radius-control;
+  background: #f8e9e3;
+  color: #965841;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.order-card__bank--reported {
+  background: #eaf0e8;
+  color: #42634c;
+}
+
+.order-card__bank span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
