@@ -74,7 +74,8 @@ const props = defineProps({
 
 const { locale, t } = useI18n();
 
-const ACTIVITY_STATUS_ENDED = 4;
+// 活動狀態 2＝已結束（AdminAPI docs/STATUS_CODES.md）。
+const ACTIVITY_STATUS_ENDED = 2;
 const isEnded = computed(() => props.activity.status === ACTIVITY_STATUS_ENDED);
 
 const badgeLabel = computed(() => {

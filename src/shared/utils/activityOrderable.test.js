@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { isActivityOrderable } from './activityOrderable.js';
 
 describe('isActivityOrderable', () => {
-  it('returns true only when status is 3', () => {
-    assert.equal(isActivityOrderable({ status: 3 }), true);
-    assert.equal(isActivityOrderable({ status: '3' }), true);
-    assert.equal(isActivityOrderable({ status: 4 }), false);
+  it('returns true only when status is 1', () => {
+    assert.equal(isActivityOrderable({ status: 1 }), true);
+    assert.equal(isActivityOrderable({ status: '1' }), true);
+    assert.equal(isActivityOrderable({ status: 0 }), false);
     assert.equal(isActivityOrderable({ status: 2 }), false);
     assert.equal(isActivityOrderable({ status: null }), false);
     assert.equal(isActivityOrderable({}), false);

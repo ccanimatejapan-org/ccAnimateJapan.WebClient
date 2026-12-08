@@ -66,7 +66,8 @@ const route = useRoute();
 const AVAILABILITY_VALUES = ['all', 'preOrder', 'inStock'];
 const availability = ref(AVAILABILITY_VALUES.includes(route.query.availability) ? route.query.availability : 'all');
 const searchInput = ref(typeof route.query.q === 'string' ? route.query.q : '');
-const ACTIVITY_STATUS_ENDED = 4;
+// 活動狀態 2＝已結束（AdminAPI docs/STATUS_CODES.md）。
+const ACTIVITY_STATUS_ENDED = 2;
 
 const {
   page,
