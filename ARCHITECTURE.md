@@ -362,7 +362,7 @@ src/shared/composables/
 └─ usePagination.js
 ```
 
-- `liffClient.js`：封裝 LINE LIFF SDK，供 router guard 與 auth store 使用：`isLiffConfigured()`（檢查 `VITE_LIFF_ID`）、`ensureLiffReady()`（幂等 `liff.init()`）、`isLoggedIn()`、`login(redirectUri)`（外部瀏覽器導向 LINE）、`getFriendFlag()`（官方帳號好友）、`getAccessToken()`。
+- `liffClient.js`：封裝 LINE LIFF SDK，供 router guard 與 auth store 使用：`isLiffConfigured()`（檢查 `VITE_LIFF_ID`）、`ensureLiffReady()`（幂等 `liff.init()`）、`isLoggedIn()`、`login(redirectUri)`（外部瀏覽器導向 LINE）、`getFriendFlag()`（官方帳號好友）、`getAccessToken()`、`buildLiffUrl(path)`（`https://liff.line.me/{LIFF ID}/{path}`，未設定回 `null`）。送訊息到官方帳號：`rememberEntrySource(query)`（進站帶 `from=oa` 就記在 sessionStorage）、`canMessageOfficialAccount()`、`sendToOfficialAccount(messages)`（規則見「LINE LIFF 登入流程」）。
 - `useConfirm.js`：封裝確認對話框流程。
 - `useLoading.js`：封裝 loading 狀態控制。
 - `usePagination.js`：封裝分頁狀態與計算。
@@ -423,6 +423,7 @@ src/shared/utils/
 ├─ activityOrderable.js
 ├─ date.js
 ├─ debounce.js
+├─ entrySource.js
 ├─ html.js
 ├─ money.js
 ├─ officialShipping.js
@@ -433,6 +434,7 @@ src/shared/utils/
 - `activityOrderable.js`：`isActivityOrderable(activity)` 僅在活動 `status === 1`（進行中）時回傳可下單。
 - `date.js`：日期與日期時間格式化 helper。
 - `debounce.js`：`debounce(fn, wait = 300)`，回傳的函式帶 `.cancel()`（`debounce.test.js` 覆蓋）。
+- `entrySource.js`：`isOfficialAccountEntry(query)` 判斷進站網址是否帶 `from=oa`（也會從還沒轉址的 `liff.state` 裡找）；`hasPendingLiffState(query)` 判斷網址是否還帶 `liff.state`（LIFF 深連結還沒轉到真正頁面）。見「LINE LIFF 登入流程」的深連結與官方帳號訊息（`entrySource.test.js` 覆蓋）。
 - `html.js`：商品說明（受限 HTML）的清洗與轉純文字，**不依賴 DOM**（`html.test.js` 以 node:test 覆蓋 XSS 案例）。`sanitizeHtml(value)` 只留 `P/BR/STRONG/B/EM/I/U/UL/OL/LI/DIV` 且去掉全部屬性，`script`/`style` 連內容一起刪，其餘標籤拆掉只留文字，不是標籤的 `<` 轉成 `&lt;`，未閉合的標籤／註解會丟掉後面全部內容，輸出標籤一定成對；`stripHtml(value)` 回傳純文字（`<br>`、`</p>`、`</div>`、`</li>` 等換行，解 `&amp; &lt; &gt; &nbsp; &quot; &#39;`）。凡是要把後端的 HTML 字串 `v-html` 出來，都必須先過 `sanitizeHtml`。**白名單必須與 AdminClient `src/shared/utils/html.js` 的 `allowedTags` 一致**（後台編輯器新增標籤時，前台要同步，否則新標籤會被默默拆掉、只剩文字）；兩邊同名的 `stripHtml` 行為不同（後台收合成單行、前台保留換行）。放在 `shared/utils` 是因為它是無 DOM、無業務知識的通用工具（後台同樣放在 shared），目前的使用者都在 `product` 模組。
 - `money.js`：金額格式化 helper。
 - `officialShipping.js`：`getOfficialShippingDisplay({ isPreOrder, startTime, endTime }, locale)` 回傳 `hidden` / `pending` / `ready`，並固定以 `Asia/Taipei` 格式化日期。
@@ -692,7 +694,7 @@ src/modules/checkout/
 
 資料夾功能：
 
-- `pages/CheckoutPage.vue`：結帳頁（`/checkout`，沿用 `DefaultLayout`）。同時載入物流方式、會員資料與地址簿，顧客選物流方式與收件地址（依 `addressKind` 決定是否需要地址）後，呼叫 `order/api/orderApi.js` 的 `createOrderFromCartItems()` 建單（`POST /orders`，依活動拆單、部分成功），成功後導向 `/orders`；會員 email / 姓名 / 電話未填完整時導去會員資料頁補齊。
+- `pages/CheckoutPage.vue`：結帳頁（`/checkout`，沿用 `DefaultLayout`）。同時載入物流方式、會員資料與地址簿，顧客選物流方式與收件地址（依 `addressKind` 決定是否需要地址）後，呼叫 `order/api/orderApi.js` 的 `createOrderFromCartItems()` 建單（`POST /orders`，依活動拆單、部分成功），成功後（有任何一張訂單成立）不等結果地送「新訂單」卡片到官方帳號（見「送訊息到官方帳號」），再導向 `/orders`；會員 email / 姓名 / 電話未填完整時導去會員資料頁補齊。
 - `components/DeliveryMethodPicker.vue`：物流方式選擇（props `deliveryTypes`，v-model 為物流方式 id）。
 - `components/AddressPicker.vue`：已存地址選擇（props `addresses`，v-model 為地址 id）。
 - `routes.js`：定義 `/checkout`。
@@ -719,6 +721,7 @@ src/modules/order/
 │  ├─ order-stage-tabs.scss
 │  └─ status-badge.scss
 └─ utils/
+   ├─ orderLineCards.js
    ├─ orderStages.js
    └─ shippingPaymentStatus.js
 ```
@@ -733,6 +736,7 @@ src/modules/order/
 - `components/OrderStageTabs.vue`：訂單頁的 4 個階段分頁（chips，單列、可橫向捲動），直接使用 `utils/orderStages.js` 的 `ORDER_STAGES`，樣式在 `styles/order-stage-tabs.scss`。
 - `components/OrderStatusBadge.vue`：訂單狀態 badge，搭配 `shared/constants/orderStatus.js`（由狀態碼取 i18n label 與 badge variant）。
 - `components/StatusBadge.vue`：純顯示用的通用 badge，只接 `variant` 與 `label` props、不認得任何狀態碼；`OrderDetailPage` 用它顯示補運費付款狀態等非訂單狀態，樣式與 `OrderStatusBadge` 共用 `styles/status-badge.scss`。
+- `utils/orderLineCards.js`：`buildNewOrderMessages(orders, { orderUrl })` 把 `POST /orders` 回傳的 `orders` 組成要給 `liff.sendMessages()` 的 LINE Flex 訊息（「新訂單」卡片，藍色標題）。一張訂單用 bubble：活動、訂單編號、出貨方式、商品（最多 3 項，其餘寫「等共 N 項」）、訂單金額（`grandTotal`），`orderUrl` 有回網址時加「查看訂單」按鈕；多張用 carousel，每張只放活動、編號、金額，最多 12 張，超過的寫在最後一張「另外還有 N 張」。`altText` 最多 400 字。不放地址、電話。`buildBankReportMessages(order, bankLast5)` 組「匯款回報」卡片（綠色標題），沒有訂單或後五碼回空陣列。卡片是給店家看的通知，文字固定繁體中文、不走 i18n（`orderLineCards.test.js` 覆蓋）。
 - `utils/shippingPaymentStatus.js`：`mapShippingPaymentStatus(status)` 把後端 `shippingPaymentStatus`（`none` / `unpaid` / `paid`，其餘當 `unknown`）對應成 i18n label key 與 badge variant（`shippingPaymentStatus.test.js` 覆蓋）。
 - `styles/order-detail.scss`：訂單詳情頁樣式（標題列、`order-detail__meta` 與資訊 grid）。
 - `routes.js`：定義 `/orders` 與 `/orders/:id`。
@@ -832,11 +836,22 @@ src/modules/info/
 
 進站（除登入相關路由外）需 LIFF 登入，邏輯集中在 `src/router/index.js` 的 `router.beforeEach`，能力由 `src/shared/composables/liffClient.js` 提供：
 
-1. 已有 session（localStorage `ccAnimateJapan.auth` 有 `accessToken`）→ 放行；同時在背景呼叫 `authStore.refreshProfileInBackground()`（節流每 10 分鐘一次、不阻塞導頁、失敗不影響現有 session），重打 `POST /auth/line/login` 觸發後端 upsert，讓 `members.displayName`/`pictureUrl` 不會因 session 未過期而長期停在舊值（例如顧客換頭像後 DB 存的舊網址會 404）。
+1. 已有 session（localStorage `ccAnimateJapan.auth` 有 `accessToken`）→ 放行；同時在背景呼叫 `authStore.refreshProfileInBackground()`（節流每 10 分鐘一次、不阻塞導頁、失敗不影響現有 session），重打 `POST /auth/line/login` 觸發後端 upsert，讓 `members.displayName`/`pictureUrl` 不會因 session 未過期而長期停在舊值（例如顧客換頭像後 DB 存的舊網址會 404）。網址還帶 `liff.state` 時（LIFF 深連結，見下方）會先 `await ensureLiffReady()` 再放行，失敗只記 log。
 2. **本地 dev-login**：`import.meta.env.DEV && VITE_DEV_AUTO_LOGIN === 'true'` 時，呼叫 `authStore.signInWithDev()`（打 `POST /auth/dev-login`，用 DB 第一筆有效會員發真實 JWT）直接進站。此分支只在 dev build 存在（正式 build 被 tree-shake 移除），後端非 Development 也回 404。
 3. **LIFF 流程**：未設 `VITE_LIFF_ID` → 導 `/auth/login`；否則 `ensureLiffReady()` → 若 `!isLoggedIn()`：在 LINE app 內（`isInClient()`）改導登入頁避免卡白畫面，否則 `login(redirectUri)` 導向 LINE → `getFriendFlag()` 為 false（或後端 body 403 `notFriend`）導 `/auth/add-friend` → `authStore.signInWithLiff(getAccessToken())` 換後端 session。後端回 403 `accountDisabled`（會員被後台停用）時**不**導加好友頁（他其實已是好友），改導 `/auth/login?error=disabled` 顯示停用說明。以上失敗導向集中在 `modules/auth/utils/loginFailure.js` 的 `resolveLoginFailureRoute()`。
 
 登入成功後 `httpClient` request interceptor 自動帶 `Authorization: Bearer`；遇 401 會先嘗試靜默續期並重試，失敗才清掉 token 並重導登入頁。
+
+### LIFF 深連結
+
+從 `https://liff.line.me/{LIFF ID}/orders/1?from=oa` 打開時，LINE 先落在 endpoint `?liff.state=%2Forders%2F1%3Ffrom%3Doa`，要等 `liff.init()` 用 `location.replace` 轉到真正的頁面。所以 guard 在「已有 session」時，只要網址還帶 `liff.state`（`shared/utils/entrySource.js` 的 `hasPendingLiffState`）就先 `ensureLiffReady()`，不然會停在首頁。沒有 session 時 LIFF 流程本來就會 `ensureLiffReady()`。
+
+### 送訊息到官方帳號（下單通知、匯款回報）
+
+- 官方帳號的入口（圖文選單、卡片按鈕）網址都帶 `from=oa`。guard 每次導頁第一件事是 `rememberEntrySource(to.query)`：看到 `from=oa`（或 `liff.state` 裡有）就記在 sessionStorage `ccAnimateJapan.entryFromOfficialAccount`，之後站內網址沒有這個參數也算數；只會記上、不會清掉。
+- `sendToOfficialAccount(messages)` 先 `await ensureLiffReady()`，再用 `canMessageOfficialAccount()` 確認三個條件都成立才 `liff.sendMessages()`：有記到 `from=oa`、`liff.getContext().type === 'utou'`（一對一聊天室；朋友或群組裡打開會送錯地方）、`liff.isApiAvailable('sendMessages')`（外部瀏覽器或顧客沒同意 `chat_message.write` 都不行）。不能送回 `false`；失敗只 `console.warn`、不丟錯。
+- `CheckoutPage` 的 `placeOrder()` 在 `orders.length > 0` 時呼叫 `notifyOfficialAccount(orders)`：用 `order/utils/orderLineCards.js` 組「新訂單」卡片（「查看訂單」按鈕＝`buildLiffUrl('orders/{id}?from=oa')`），**不 await**，照原本流程 `cart.hydrate()` 後導去 `/orders`。部分活動建單失敗時只送成功的訂單。
+- LINE 端設定（LIFF scope `chat_message.write`、圖文選單連結加 `?from=oa`、回應設定開「聊天」）見 `../../plans/LINE_LIFF_MESSAGE_SETUP.md`。
 
 ## 依賴方向
 
@@ -869,7 +884,7 @@ shared
 規則：
 
 - `shared` 不能 import `modules`。**唯一的既有例外**：`shared/api/httpClient.js` 在處理 401 時以**動態 import** 取用 `modules/auth/stores/authStore`（以及 `app/router`），目的是避免與 authStore 形成循環相依；不要在其他 shared 檔案仿效。
-- module 之間盡量不要直接互相 import；若真的有跨 module 共用需求，優先抽到 `shared`。既有的例外：`member/pages/MemberHomePage.vue` 直接 import `order/utils/orderStages`（`ORDER_STAGES`、`countOrdersByStage`）與 `order/api/orderApi`（`getOrders`）來計算會員中心的訂單徽章；`checkout/pages/CheckoutPage.vue` 直接使用 `member/api/memberApi`（物流方式、會員資料、地址）與 `order/api/orderApi`（建單）。若之後要整理，可把 `orderStages.js` 移到 `shared`。
+- module 之間盡量不要直接互相 import；若真的有跨 module 共用需求，優先抽到 `shared`。既有的例外：`member/pages/MemberHomePage.vue` 直接 import `order/utils/orderStages`（`ORDER_STAGES`、`countOrdersByStage`）與 `order/api/orderApi`（`getOrders`）來計算會員中心的訂單徽章；`checkout/pages/CheckoutPage.vue` 直接使用 `member/api/memberApi`（物流方式、會員資料、地址）與 `order/api/orderApi`（建單）、`order/utils/orderLineCards`（下單後送官方帳號的新訂單卡片）。若之後要整理，可把 `orderStages.js` 移到 `shared`。
 - page 可以協調 store、API、route params 與元件，但應避免塞入過多可重用邏輯。
 - component 應以 props/emit 為主要介面，避免直接知道太多外部狀態。
 - API function 應隱藏 endpoint 細節，讓 page/store 呼叫語意化函式。
@@ -1014,6 +1029,7 @@ src/modules/cart/utils/cartMapper.test.js
 src/modules/home/utils/activityFilters.test.js
 src/modules/member/composables/useAddressBook.test.js
 src/modules/member/composables/useAddressDraft.test.js
+src/modules/order/utils/orderLineCards.test.js
 src/modules/order/utils/orderStages.test.js
 src/modules/order/utils/shippingPaymentStatus.test.js
 src/modules/product/composables/useActivityProducts.test.js
@@ -1033,6 +1049,7 @@ src/shared/constants/quantity.test.js
 src/shared/utils/activityOrderable.test.js
 src/shared/utils/date.test.js
 src/shared/utils/debounce.test.js
+src/shared/utils/entrySource.test.js
 src/shared/utils/html.test.js
 src/shared/utils/htmlRenderingGuard.test.js
 src/shared/utils/money.test.js

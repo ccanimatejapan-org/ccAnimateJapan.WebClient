@@ -117,6 +117,8 @@ import { useUiStore } from '@/shared/stores/uiStore';
 import { useCartStore } from '@/modules/cart/stores/cartStore';
 import { getAddresses, getDeliveryTypes, getProfile } from '@/modules/member/api/memberApi';
 import { createOrderFromCartItems } from '@/modules/order/api/orderApi';
+import { buildNewOrderMessages } from '@/modules/order/utils/orderLineCards';
+import { buildLiffUrl, sendToOfficialAccount } from '@/shared/composables/liffClient';
 import DeliveryMethodPicker from '../components/DeliveryMethodPicker.vue';
 import AddressPicker from '../components/AddressPicker.vue';
 
@@ -239,6 +241,7 @@ async function placeOrder() {
         showPartialFailureToast(failures, { queue: true });
       }
 
+      notifyOfficialAccount(orders);
       await cart.hydrate();
       router.push({ name: ROUTE_NAMES.ORDER_LIST });
       return;
@@ -269,6 +272,20 @@ async function placeOrder() {
     });
   } finally {
     isSubmitting.value = false;
+  }
+}
+
+// 結帳成功後把「新訂單」卡片送到官方帳號聊天室（只在從官方帳號進站、LINE 一對一聊天室裡才會送）。
+// 只是通知：不等結果、失敗只記 log（sendToOfficialAccount 不會丟錯），不擋導頁。
+function notifyOfficialAccount(orders) {
+  try {
+    const messages = buildNewOrderMessages(orders, {
+      orderUrl: (order) => (order?.id != null ? buildLiffUrl(`orders/${order.id}?from=oa`) : null)
+    });
+    void sendToOfficialAccount(messages);
+  } catch (error) {
+    // 訂單已成立，組卡片出錯也不能讓結帳變成失敗。
+    console.warn('[checkout] build new-order card failed', error);
   }
 }
 

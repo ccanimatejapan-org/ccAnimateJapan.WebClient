@@ -16,6 +16,7 @@ import { useAuthStore } from '@/modules/auth/stores/authStore';
 import { useUiStore } from '@/shared/stores/uiStore';
 import { ensureServerAwake } from '@/shared/api/httpClient';
 import { resolveLoginFailureRoute } from '@/modules/auth/utils/loginFailure';
+import { hasPendingLiffState } from '@/shared/utils/entrySource';
 import {
   ensureLiffReady,
   getAccessToken,
@@ -23,7 +24,8 @@ import {
   isInClient,
   isLiffConfigured,
   isLoggedIn,
-  login as liffLogin
+  login as liffLogin,
+  rememberEntrySource
 } from '@/shared/composables/liffClient';
 
 const PUBLIC_ROUTE_NAMES = new Set([
@@ -82,6 +84,9 @@ export const router = createRouter({
 // Entering the shop requires a LINE login (and friendship). The whole LIFF flow
 // lives here so it works no matter which route the LIFF endpoint opens.
 router.beforeEach(async (to) => {
+  // 從官方帳號進站（from=oa）要在第一次導頁時就記住，之後站內網址就沒有這個參數了。
+  rememberEntrySource(to.query);
+
   if (PUBLIC_ROUTE_NAMES.has(to.name)) return true;
 
   const auth = useAuthStore();
@@ -89,6 +94,16 @@ router.beforeEach(async (to) => {
     // Session 還有效就不重新登入，但仍在背景（節流、不阻塞）刷新 LINE profile，
     // 讓 members 的 displayName / pictureUrl 不會停在舊資料。
     auth.refreshProfileInBackground();
+
+    // LIFF 深連結（liff.line.me/{id}/orders/1）先落在 endpoint?liff.state=…，
+    // 要靠 liff.init() 轉到真正的頁面；已登入也要跑，不然會停在首頁。
+    if (isLiffConfigured() && hasPendingLiffState(to.query)) {
+      try {
+        await ensureLiffReady();
+      } catch (error) {
+        console.warn('[liff] init for deep link failed', error);
+      }
+    }
     return true;
   }
 
