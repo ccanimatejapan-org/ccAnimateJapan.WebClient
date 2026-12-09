@@ -119,9 +119,10 @@ src/
 /auth/login                   LINE 登入導向頁（LIFF 未配置時的降級頁）
 /auth/line/callback           LINE callback 防呆頁（LIFF 流程不走 OAuth callback）
 /auth/add-friend              非官方帳號好友時的加好友頁
+/auth/blocked                 黑名單頁（會員被後台加入黑名單時，所有路由都固定導到這裡）
 ```
 
-> Route guard（`src/router/index.js` 的 `router.beforeEach`）：未登入（localStorage `ccAnimateJapan.auth` 無 `accessToken`）一律導 `/auth/login`；登入相關路由（login / line-callback / add-friend）放行。已設 `VITE_LIFF_ID` 時會在 guard 內啟動 LIFF 登入流程（需加官方好友才進站）；本地若 `import.meta.env.DEV && VITE_DEV_AUTO_LOGIN=true` 則改打後端 `POST /auth/dev-login` 快速登入。
+> Route guard（`src/router/index.js` 的 `router.beforeEach`）：**黑名單最優先**——localStorage `ccAnimateJapan.auth.blocked` 為 true 時不論去哪（含公開說明頁）都導 `/auth/blocked`，沒被標記的人進 `/auth/blocked` 會被導回首頁。其次，未登入（localStorage `ccAnimateJapan.auth` 無 `accessToken`）一律導 `/auth/login`；登入相關路由（login / line-callback / add-friend）放行。已設 `VITE_LIFF_ID` 時會在 guard 內啟動 LIFF 登入流程（需加官方好友才進站）；本地若 `import.meta.env.DEV && VITE_DEV_AUTO_LOGIN=true` 則改打後端 `POST /auth/dev-login` 快速登入。
 
 目前特別沒有：
 
@@ -256,6 +257,7 @@ src/router/
   /auth/login
   /auth/line/callback
   /auth/add-friend
+  /auth/blocked
 ```
 
 路由命名：
@@ -420,6 +422,7 @@ src/shared/styles/
 
 ```text
 src/shared/utils/
+├─ accountBlock.js
 ├─ activityOrderable.js
 ├─ date.js
 ├─ debounce.js
@@ -430,6 +433,7 @@ src/shared/utils/
 └─ validation.js
 ```
 
+- `accountBlock.js`：黑名單判斷的純函式（`accountBlock.test.js` 覆蓋）。`isAccountDisabledError(error)` 認得後端兩種黑名單回應（LINE 登入的 body `{ status: '403', message: 'accountDisabled' }`、需登入端點的 HTTP 403 同 message）；`classifyAccountCheckError(error)` 把開站確認的錯誤分成 `ACCOUNT_CHECK.BLOCKED / SIGNED_OUT（HTTP 401，會員不存在）/ UNKNOWN（網路等，照常放行）`；`resolveBlockedNavigation({ isBlocked, toName })` 是 router guard 最前面的黑名單導向規則；`ACCOUNT_BLOCKED_STORAGE_KEY`（`ccAnimateJapan.auth.blocked`）。放在 shared 是因為 `httpClient` 也要用（shared 不能 import modules）。
 - `activityOrderable.js`：`isActivityOrderable(activity)` 僅在活動 `status === 3` 時回傳可下單。
 - `date.js`：日期與日期時間格式化 helper。
 - `debounce.js`：`debounce(fn, wait = 300)`，回傳的函式帶 `.cancel()`（`debounce.test.js` 覆蓋）。
@@ -747,6 +751,7 @@ src/modules/auth/
 │  └─ authApi.js
 ├─ pages/
 │  ├─ AddFriendPage.vue
+│  ├─ BlockedPage.vue
 │  ├─ LineCallbackPage.vue
 │  └─ LoginPage.vue
 ├─ routes.js
@@ -761,13 +766,14 @@ src/modules/auth/
 
 資料夾功能：
 
-- `api/authApi.js`：`loginWithLiff(accessToken)` → `POST /auth/line/login`（LIFF 登入）、`devLogin()` → `POST /auth/dev-login`（本地開發專用）。
-- `stores/authStore.js`：管理登入 session（`accessToken` + `user`），持久化於 localStorage `ccAnimateJapan.auth`；提供 `signInWithLiff(accessToken)`、`renewSession()`（401 靜默續期）、`refreshProfileInBackground()`（進站背景節流刷新 LINE profile）、`signInWithDev()`、`signOut()`。
-- `utils/loginFailure.js`：`resolveLoginFailureRoute(error)`（router guard 的登入失敗導向，純函式、有測試）與 `LOGIN_ERROR`（`/auth/login?error=` 的值：`liff`、`disabled`）。
-- `pages/LoginPage.vue`：登入頁／重試入口（LIFF 流程主要由 router guard 驅動）。`?error=disabled` 時顯示「此帳號目前無法使用，如有疑問請聯絡客服。」並隱藏登入按鈕（帳號被後台停用，重試也只會回到這裡）。
+- `api/authApi.js`：`loginWithLiff(accessToken)` → `POST /auth/line/login`（LIFF 登入）、`devLogin()` → `POST /auth/dev-login`（本地開發專用）、`checkAccount()` → `GET /member/profile`（開站確認帳號狀態，`skipAuthHandling`，由呼叫端分類錯誤）。
+- `stores/authStore.js`：管理登入 session（`accessToken` + `user`），持久化於 localStorage `ccAnimateJapan.auth`；提供 `signInWithLiff(accessToken)`、`renewSession()`（401 靜默續期）、`refreshProfileInBackground()`（進站背景節流刷新 LINE profile）、`signInWithDev()`、`signOut()`。黑名單狀態也在這裡：`isBlocked()`／`markBlocked()`（記住 `ccAnimateJapan.auth.blocked` 並登出）、`redirectToBlocked()`、`verifyAccount()`（每次載入頁面確認一次 session）、`recheckBlocked()`（黑名單頁每次打開向伺服器重新確認）。登入成功會清掉黑名單標記。
+- `utils/loginFailure.js`：`resolveLoginFailureRoute(error)`（router guard 的登入失敗導向，純函式、有測試；`accountDisabled` → `/auth/blocked`）與 `LOGIN_ERROR`（`/auth/login?error=` 的值：`liff`）。
+- `pages/LoginPage.vue`：登入頁／重試入口（LIFF 流程主要由 router guard 驅動）。
 - `pages/LineCallbackPage.vue`：LINE callback 防呆頁（LIFF 不走 OAuth callback，僅作降級導回）。
 - `pages/AddFriendPage.vue`：非官方帳號好友時的加好友頁，連到 `VITE_LINE_ADD_FRIEND_URL`。
-- `routes.js`：定義 `/auth/login`、`/auth/line/callback`、`/auth/add-friend`，並將 `/auth` redirect 到 login。
+- `pages/BlockedPage.vue`：黑名單頁。只有說明與「聯絡 LINE 官方帳號」按鈕（`externalLinks.lineOfficial`），沒有回商城或登入入口；打開時呼叫 `authStore.recheckBlocked()`，後台已解除就導回首頁。
+- `routes.js`：定義 `/auth/login`、`/auth/line/callback`、`/auth/add-friend`、`/auth/blocked`，並將 `/auth` redirect 到 login。
 
 > 登入流程的編排（LIFF init／好友檢查／dev-login 分支）集中在 `src/router/index.js` 的 `beforeEach`，見「LINE LIFF 登入流程」一節。
 
@@ -832,11 +838,20 @@ src/modules/info/
 
 進站（除登入相關路由外）需 LIFF 登入，邏輯集中在 `src/router/index.js` 的 `router.beforeEach`，能力由 `src/shared/composables/liffClient.js` 提供：
 
-1. 已有 session（localStorage `ccAnimateJapan.auth` 有 `accessToken`）→ 放行；同時在背景呼叫 `authStore.refreshProfileInBackground()`（節流每 10 分鐘一次、不阻塞導頁、失敗不影響現有 session），重打 `POST /auth/line/login` 觸發後端 upsert，讓 `members.displayName`/`pictureUrl` 不會因 session 未過期而長期停在舊值（例如顧客換頭像後 DB 存的舊網址會 404）。
+0. **黑名單**（最優先，`shared/utils/accountBlock.js` 的 `resolveBlockedNavigation`）：`authStore.isBlocked()`（localStorage `ccAnimateJapan.auth.blocked`）為 true 時，所有路由（含購物須知等公開說明頁）一律導 `/auth/blocked`；沒被標記的人進 `/auth/blocked` 導回首頁。
+1. 已有 session（localStorage `ccAnimateJapan.auth` 有 `accessToken`）→ 這次載入頁面的第一次導頁先 `authStore.verifyAccount()`（打 `GET /member/profile`）向伺服器確認一次：HTTP 403 `accountDisabled` → 標記黑名單並導 `/auth/blocked`；HTTP 401（會員已不存在）→ 清 session 走下面的登入流程；網路錯誤等不確定的情況照常放行。之後換頁不再確認。放行時同時在背景呼叫 `authStore.refreshProfileInBackground()`（節流每 10 分鐘一次、不阻塞導頁、失敗不影響現有 session），重打 `POST /auth/line/login` 觸發後端 upsert，讓 `members.displayName`/`pictureUrl` 不會因 session 未過期而長期停在舊值（例如顧客換頭像後 DB 存的舊網址會 404）；這次續登若發現已被拉黑也會導 `/auth/blocked`。
 2. **本地 dev-login**：`import.meta.env.DEV && VITE_DEV_AUTO_LOGIN === 'true'` 時，呼叫 `authStore.signInWithDev()`（打 `POST /auth/dev-login`，用 DB 第一筆有效會員發真實 JWT）直接進站。此分支只在 dev build 存在（正式 build 被 tree-shake 移除），後端非 Development 也回 404。
-3. **LIFF 流程**：未設 `VITE_LIFF_ID` → 導 `/auth/login`；否則 `ensureLiffReady()` → 若 `!isLoggedIn()`：在 LINE app 內（`isInClient()`）改導登入頁避免卡白畫面，否則 `login(redirectUri)` 導向 LINE → `getFriendFlag()` 為 false（或後端 body 403 `notFriend`）導 `/auth/add-friend` → `authStore.signInWithLiff(getAccessToken())` 換後端 session。後端回 403 `accountDisabled`（會員被後台停用）時**不**導加好友頁（他其實已是好友），改導 `/auth/login?error=disabled` 顯示停用說明。以上失敗導向集中在 `modules/auth/utils/loginFailure.js` 的 `resolveLoginFailureRoute()`。
+3. **LIFF 流程**：未設 `VITE_LIFF_ID` → 導 `/auth/login`；否則 `ensureLiffReady()` → 若 `!isLoggedIn()`：在 LINE app 內（`isInClient()`）改導登入頁避免卡白畫面，否則 `login(redirectUri)` 導向 LINE → `getFriendFlag()` 為 false（或後端 body 403 `notFriend`）導 `/auth/add-friend` → `authStore.signInWithLiff(getAccessToken())` 換後端 session。後端回 body 403 `accountDisabled`（會員在黑名單）時 `signInWithLiff` 會標記黑名單，導 `/auth/blocked`（**不**導加好友頁，他其實已是好友）。以上失敗導向集中在 `modules/auth/utils/loginFailure.js` 的 `resolveLoginFailureRoute()`。
 
-登入成功後 `httpClient` request interceptor 自動帶 `Authorization: Bearer`；遇 401 會先嘗試靜默續期並重試，失敗才清掉 token 並重導登入頁。
+登入成功後 `httpClient` request interceptor 自動帶 `Authorization: Bearer`；遇 401 會先嘗試靜默續期並重試，失敗才清掉 token 並重導登入頁；遇 HTTP 403 `accountDisabled`（瀏覽中途被拉黑）標記黑名單並導 `/auth/blocked`。
+
+### 黑名單（後台「加入黑名單」）
+
+- 後台把會員加入黑名單＝`members.isDelete = true`。後端：LINE 登入回 body 403 `accountDisabled`；需登入的端點回 **HTTP 403** `{ status: '403', message: 'accountDisabled' }`；公開端點把黑名單 token 當匿名。
+- 前端用 localStorage `ccAnimateJapan.auth.blocked` 把訪客固定在 `/auth/blocked`，重新登入也一樣（登入時伺服器仍回 `accountDisabled`）。伺服器才是準：登入成功會清掉標記，黑名單頁每次打開也會 `recheckBlocked()` 重新確認，後台解除後下次打開就回首頁。
+- 外部瀏覽器沒有 LINE 登入狀態時，黑名單頁無法確認，會清掉標記交給一般登入流程；登入時若仍是黑名單會再被導回來。
+- 已知邊界：被拉黑**且**已不是官方帳號好友的會員，在從未被標記過的裝置上會先看到加好友頁（好友檢查在登入前），加好友後登入才會進黑名單頁。
+- 本地開發想離開黑名單頁：DevTools 刪掉 localStorage `ccAnimateJapan.auth.blocked`（或後台解除黑名單後重新整理）。
 
 ## 依賴方向
 
@@ -1030,6 +1045,7 @@ src/shared/constants/features.test.js
 src/shared/constants/inputLimits.test.js
 src/shared/constants/locales.test.js
 src/shared/constants/quantity.test.js
+src/shared/utils/accountBlock.test.js
 src/shared/utils/activityOrderable.test.js
 src/shared/utils/date.test.js
 src/shared/utils/debounce.test.js

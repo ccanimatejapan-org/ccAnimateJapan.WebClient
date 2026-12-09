@@ -16,6 +16,7 @@ import { useAuthStore } from '@/modules/auth/stores/authStore';
 import { useUiStore } from '@/shared/stores/uiStore';
 import { ensureServerAwake } from '@/shared/api/httpClient';
 import { resolveLoginFailureRoute } from '@/modules/auth/utils/loginFailure';
+import { ACCOUNT_CHECK, resolveBlockedNavigation } from '@/shared/utils/accountBlock';
 import {
   ensureLiffReady,
   getAccessToken,
@@ -79,17 +80,47 @@ export const router = createRouter({
   }
 });
 
+// 有 session 時，每次開站（這次載入的第一次導頁）先向伺服器確認一次帳號狀態，
+// 避免被拉黑前就登入的人還能看到商城。之後換頁不再打。
+async function verifySessionOnce(auth) {
+  if (auth.isAccountVerified()) return ACCOUNT_CHECK.ACTIVE;
+
+  const ui = useUiStore();
+  ui.setGlobalLoading(true);
+  const coldTimer = setTimeout(() => {
+    ui.setGlobalLoading(true, 'auth.wakingServer');
+  }, 2500);
+  try {
+    return await auth.verifyAccount();
+  } finally {
+    clearTimeout(coldTimer);
+    ui.setGlobalLoading(false);
+  }
+}
+
 // Entering the shop requires a LINE login (and friendship). The whole LIFF flow
 // lives here so it works no matter which route the LIFF endpoint opens.
 router.beforeEach(async (to) => {
+  const auth = useAuthStore();
+
+  // 黑名單最優先：被標記的訪客不論去哪（含公開說明頁）都固定在黑名單頁；
+  // 沒被標記的人不能停在黑名單頁。
+  const blockedNavigation = resolveBlockedNavigation({ isBlocked: auth.isBlocked(), toName: to.name });
+  if (blockedNavigation !== null) return blockedNavigation;
+
   if (PUBLIC_ROUTE_NAMES.has(to.name)) return true;
 
-  const auth = useAuthStore();
   if (auth.isSessionValid()) {
-    // Session 還有效就不重新登入，但仍在背景（節流、不阻塞）刷新 LINE profile，
-    // 讓 members 的 displayName / pictureUrl 不會停在舊資料。
-    auth.refreshProfileInBackground();
-    return true;
+    const check = await verifySessionOnce(auth);
+    if (check === ACCOUNT_CHECK.BLOCKED) return { name: ROUTE_NAMES.ACCOUNT_BLOCKED };
+
+    if (check !== ACCOUNT_CHECK.SIGNED_OUT) {
+      // Session 還有效就不重新登入，但仍在背景（節流、不阻塞）刷新 LINE profile，
+      // 讓 members 的 displayName / pictureUrl 不會停在舊資料。
+      auth.refreshProfileInBackground();
+      return true;
+    }
+    // 會員已不存在：session 已清掉，往下走一般登入流程。
   }
 
   // Dev only：本地略過 LINE/LIFF（callback URL 設定在正式環境），改向後端 Development-only 的

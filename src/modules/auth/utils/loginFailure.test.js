@@ -7,12 +7,8 @@ import { LOGIN_ERROR, resolveLoginFailureRoute } from './loginFailure.js';
 // unwrapApiResponse() turns that into an ApiResponseError(message, apiStatus).
 const refused = (message) => Object.assign(new Error(message), { apiStatus: '403' });
 
-test('a disabled account goes to the login page with the "disabled" notice, NOT the add-friend page', () => {
-  assert.deepEqual(resolveLoginFailureRoute(refused('accountDisabled')), {
-    name: ROUTE_NAMES.LOGIN,
-    query: { error: LOGIN_ERROR.DISABLED }
-  });
-  assert.equal(LOGIN_ERROR.DISABLED, 'disabled');
+test('a blacklisted account goes to the blocked page, NOT the add-friend or login page', () => {
+  assert.deepEqual(resolveLoginFailureRoute(refused('accountDisabled')), { name: ROUTE_NAMES.ACCOUNT_BLOCKED });
 });
 
 test('not being a friend of the official account still goes to the add-friend page', () => {
@@ -28,10 +24,11 @@ test('notFriend is recognised by message even when apiStatus is missing', () => 
 });
 
 test('accountDisabled wins even if apiStatus is missing', () => {
-  assert.deepEqual(resolveLoginFailureRoute(new Error('accountDisabled')), {
-    name: ROUTE_NAMES.LOGIN,
-    query: { error: LOGIN_ERROR.DISABLED }
-  });
+  assert.deepEqual(resolveLoginFailureRoute(new Error('accountDisabled')), { name: ROUTE_NAMES.ACCOUNT_BLOCKED });
+});
+
+test('the login page no longer has a "disabled" notice', () => {
+  assert.equal('DISABLED' in LOGIN_ERROR, false);
 });
 
 test('everything else (network error, 500, LIFF failure, no error object) is a generic LIFF login error', () => {

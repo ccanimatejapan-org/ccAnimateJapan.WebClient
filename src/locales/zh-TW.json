@@ -348,8 +348,12 @@
     "notFriendMessage": "請先把我們的 LINE 官方帳號加為好友，才能進入商城。",
     "addFriend": "加入官方帳號好友",
     "liffError": "LINE 登入初始化失敗，請重新整理再試。",
-    "accountDisabled": "此帳號目前無法使用，如有疑問請聯絡客服。",
-    "recheckFriend": "我已加入，重新檢查"
+    "recheckFriend": "我已加入，重新檢查",
+    "blockedEyebrow": "帳號狀態",
+    "blockedTitle": "帳號目前無法使用",
+    "blockedMessage": "這個 LINE 帳號已暫停使用本商城，無法瀏覽商品或下單。",
+    "blockedContactHint": "如有疑問，請到 LINE 官方帳號聯絡客服，並告知你的 LINE 名稱，我們會協助確認。",
+    "contactOfficialAccount": "聯絡 LINE 官方帳號"
   },
   "member": {
     "eyebrow": "MY PROFILE / 我的資料",
