@@ -1,13 +1,30 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
+// 訂單卡做成一張收據：上緣一條細的印章橘，總計那段用虛線撕線＋兩端半圓缺口隔開
 .order-card {
   display: grid;
   gap: 12px;
   padding: 16px;
   border: 1px solid $color-border;
+  border-top: 3px solid rgba($color-stamp, 0.75);
   border-radius: $radius-card;
   background: $color-paper;
   box-shadow: $shadow-card;
+  transition: $card-glow-transition;
+}
+
+// 訂單卡不整張可點，所以不上浮；只亮起來：底色變奶油、不要外框（上緣那條印章橘保留、變實心）、圓角變圓、活動名稱變深橘棕。
+// 電腦滑過；手機捲到畫面中間（v-focus-band）
+.order-card {
+  @include hover-or-focus-band {
+    @include card-glow;
+    border-top-color: $color-stamp;
+
+    .order-card__main h3 {
+      color: $color-stamp-ink;
+    }
+  }
 }
 
 .order-card__main {
@@ -31,18 +48,26 @@
   margin: 0;
 }
 
-.order-card__main p {
+// 訂單編號：像收據上的單號小標籤
+.order-card__heading > p {
   min-width: 0;
-  color: $color-muted;
-  font-family: $font-number;
-  font-size: 0.78rem;
+  padding: 2px 8px;
+  border: 1px dashed rgba($color-primary, 0.35);
+  border-radius: 6px;
+  background: #fbf6ec;
+  color: $color-primary;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
   overflow-wrap: anywhere;
 }
 
 .order-card__main h3 {
-  font-size: 0.95rem;
+  margin-top: 4px;
+  font-size: 0.98rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
+  transition: color 0.25s ease;
 }
 
 .order-card__main > span,
@@ -52,22 +77,39 @@
 }
 
 .order-card__foot {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 12px;
-  border-top: 1px solid $color-border;
+  padding-top: 14px;
+  border-top: 1.5px dashed $color-border;
+}
+
+// 撕線兩端的半圓缺口（卡片放在頁面底色上，所以填 canvas 色）
+.order-card__foot {
+  @include tear-notches-x(-25px);
 }
 
 .order-card__total {
   display: grid;
 }
 
+.order-card__total .app-price {
+  color: $color-primary;
+  font-size: 1.2rem;
+}
+
 .order-card__detail {
   min-height: 44px;
   padding: 10px 14px;
   font-size: 0.8rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-card {
+    transition: none;
+  }
 }
 
 // 匯款後五碼提示（只在可以回填時出現）
@@ -80,16 +122,16 @@
   min-height: 44px;
   padding: 10px 12px;
   border-radius: $radius-control;
-  background: #f8e9e3;
-  color: #965841;
+  background: $color-danger-soft;
+  color: $color-danger-ink;
   font-size: 0.8rem;
   font-weight: 700;
   text-decoration: none;
 }
 
 .order-card__bank--reported {
-  background: #eaf0e8;
-  color: #42634c;
+  background: $color-success-soft;
+  color: $color-success-ink;
 }
 
 .order-card__bank span {

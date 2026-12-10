@@ -1,0 +1,55 @@
+@use '@/styles/variables' as *;
+
+.member-coupons {
+  display: grid;
+  gap: 16px;
+}
+
+.member-coupons .page-head {
+  margin-bottom: 0;
+}
+
+.member-coupons__back {
+  width: fit-content;
+  margin: -12px 0 4px -6px;
+  font-size: 0.8rem;
+}
+
+.member-coupons__back .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.member-coupons__list {
+  display: grid;
+  gap: 14px;
+}
+
+// 空的分頁：橘色虛線框加一句話
+.member-coupons__empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 32px 16px;
+  border: 1.5px dashed rgba($color-stamp, 0.3);
+  border-radius: $radius-card;
+  background: rgba($color-paper, 0.7);
+}
+
+.member-coupons__empty p {
+  margin: 0;
+  color: $color-muted;
+  font-size: 0.87rem;
+  text-align: center;
+}
+
+.member-coupons__error {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.member-coupons__error p {
+  margin: 0;
+  color: $color-danger;
+}

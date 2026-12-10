@@ -1,6 +1,6 @@
 <template>
   <section v-if="homeWorks.length" class="home-works">
-    <div class="section-head">
+    <div v-in-view class="section-head">
       <h2>{{ t('home.animateType.title') }}</h2>
       <RouterLink class="section-head__more" :to="{ name: ROUTE_NAMES.WORK_LIST }">
         {{ t('home.animateType.viewAll') }}
@@ -12,6 +12,8 @@
       <RouterLink
         v-for="work in visibleWorks"
         :key="work.id"
+        v-in-view="{ threshold: 0.3 }"
+        v-focus-band
         class="work-tile"
         :to="{ name: ROUTE_NAMES.WORK_ACTIVITIES, params: { animateTypeId: work.id } }"
       >
@@ -33,6 +35,9 @@ import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useActivityStore } from '@/modules/activity/stores/activityStore';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
+import { vInView } from '@/shared/directives/inView';
+import { vFocusBand } from '@/shared/directives/focusBand';
+
 
 const { t } = useI18n();
 const activityStore = useActivityStore();

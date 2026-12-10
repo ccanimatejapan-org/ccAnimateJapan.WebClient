@@ -60,11 +60,24 @@
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
 
-.product-lightbox__close:hover {
+@media (hover: hover) {
+  .product-lightbox__close:hover {
+    background: rgba(255, 255, 255, 0.28);
+  }
+}
+
+.product-lightbox__close:active {
   background: rgba(255, 255, 255, 0.28);
+  transform: scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-lightbox__close:active {
+    transform: none;
+  }
 }
 
 .product-lightbox__close-icon {

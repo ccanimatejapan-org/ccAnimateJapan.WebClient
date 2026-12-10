@@ -34,11 +34,13 @@
   display: grid;
   gap: 12px;
   padding-bottom: 4px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
+// 勾選中的活動：印章橘外框＋左側一條橘線
 .cart-group.is-selected {
-  border-color: #b98f42;
-  box-shadow: 0 0 0 1px #b98f42;
+  border-color: rgba($color-stamp, 0.6);
+  box-shadow: inset 4px 0 0 $color-stamp, 0 0 0 1px rgba($color-stamp, 0.6), $shadow-card;
 }
 
 .cart-group__header {
@@ -68,8 +70,14 @@
   width: 22px;
   height: 22px;
   margin: 0;
-  accent-color: #b98f42;
+  accent-color: $color-stamp;
   cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+// 手機按勾選列：勾選框縮一下，放開彈回
+.cart-group:not(.is-ended) .cart-group__select:active .cart-group__checkbox {
+  transform: scale(0.85);
 }
 
 .cart-group.is-ended .cart-group__select,
@@ -111,11 +119,23 @@
 
 .cart-group__header .app-price {
   flex: 0 0 auto;
-  font-size: 1rem;
+  color: $color-primary;
+  font-size: 1.05rem;
 }
 
 .cart-group :deep(.cart-item:last-child) {
   padding-bottom: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-group,
+  .cart-group__checkbox {
+    transition: none;
+  }
+
+  .cart-group:not(.is-ended) .cart-group__select:active .cart-group__checkbox {
+    transform: none;
+  }
 }
 
 @media (min-width: 860px) {

@@ -28,6 +28,24 @@ describe('unwrapApiResponse', () => {
     }
   });
 
+  it('keeps the failure data so callers can tell 409 reasons apart', () => {
+    const data = { reason: 'couponBelowMinAmount', shortfall: 520, minAmount: 3000 };
+    try {
+      unwrapApiResponse({ status: '409', message: '未達優惠券使用門檻', data });
+      assert.fail('expected unwrapApiResponse to throw');
+    } catch (error) {
+      assert.equal(error.apiStatus, '409');
+      assert.deepEqual(error.data, data);
+    }
+
+    try {
+      unwrapApiResponse({ status: '409', message: 'conflict' });
+      assert.fail('expected unwrapApiResponse to throw');
+    } catch (error) {
+      assert.equal(error.data, null);
+    }
+  });
+
   it('throws backend message from failed ApiResponse envelopes', () => {
     assert.throws(
       () => unwrapApiResponse({ status: '404', message: 'Activity order form not found' }),

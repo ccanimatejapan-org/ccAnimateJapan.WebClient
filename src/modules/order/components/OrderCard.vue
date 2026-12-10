@@ -1,5 +1,5 @@
 <template>
-  <article class="order-card">
+  <article v-in-view="{ threshold: 0.1 }" v-focus-band class="order-card reveal-up">
     <div class="order-card__main">
       <div class="order-card__heading">
         <p>{{ order.orderNo || `#${order.id}` }}</p>
@@ -19,6 +19,10 @@
       <div class="order-card__total">
         <span>{{ t('order.total') }}</span>
         <AppPrice :value="order.grandTotal" />
+        <small v-if="discountAmount > 0" class="order-card__discount">
+          {{ order.couponName ? t('order.couponLabel', { name: order.couponName }) : t('order.couponLabelUnnamed') }}
+          −{{ formatMoney(discountAmount) }}
+        </small>
       </div>
       <RouterLink
         class="app-button app-button--secondary order-card__detail"
@@ -52,7 +56,10 @@ import { useI18n } from 'vue-i18n';
 import AppPrice from '@/shared/components/AppPrice.vue';
 import OfficialShippingCard from '@/shared/components/OfficialShippingCard.vue';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
+import { vFocusBand } from '@/shared/directives/focusBand';
+import { vInView } from '@/shared/directives/inView';
 import { formatDateTime } from '@/shared/utils/date';
+import { formatMoney } from '@/shared/utils/money';
 import { getBankReportHint } from '../utils/bankReport';
 import OrderStatusBadge from './OrderStatusBadge.vue';
 
@@ -67,12 +74,21 @@ const { t } = useI18n();
 
 // 可以回填匯款後五碼的訂單，卡片下方提示還沒回報或已回報、確認中。
 const bankHint = computed(() => getBankReportHint(props.order));
+
+// 用了優惠券的訂單在金額下面註明折了多少（金額本身是後端扣過折扣的 grandTotal）。
+const discountAmount = computed(() => Number(props.order.discountAmount) || 0);
 </script>
 
 <style scoped lang="scss">
+@use '@/styles/variables' as *;
 @use '../styles/order-card';
 
 .order-card__shipping {
   margin-top: 6px;
+}
+
+.order-card__total .order-card__discount {
+  color: $color-danger;
+  font-size: 0.72rem;
 }
 </style>

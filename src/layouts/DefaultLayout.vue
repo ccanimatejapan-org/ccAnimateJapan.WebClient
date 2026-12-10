@@ -60,6 +60,7 @@
           :key="item.name"
           :ref="(el) => setMenuItemRef(el, index)"
           class="site-mobile-menu__item"
+          :style="{ '--i': index }"
           :to="{ name: item.name }"
           :aria-current="isNavActive(item) ? 'page' : undefined"
           @click="closeMenu"

@@ -1,4 +1,5 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .member-home {
   width: 100%;
@@ -8,44 +9,123 @@
   margin: 0 auto;
 }
 
-.member-home__hero {
+// ── 會員卡：和集點卡同一套紙卡（上緣印章橘、點點紋）──
+.member-home__card {
+  position: relative;
   display: grid;
-  justify-items: center;
-  padding: 12px 0 10px;
-  text-align: center;
+  gap: 16px;
+  padding: 20px 18px 16px;
+  overflow: hidden;
+  border-radius: $radius-card;
+  @include paper-card;
 }
 
-.member-home__hero h1 {
+.member-home__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.member-home__identity-text {
+  min-width: 0;
+  display: grid;
+}
+
+.member-home__identity .eyebrow {
+  margin-bottom: 2px;
+}
+
+.member-home__identity h1 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.4rem;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .member-home__avatar {
-  width: 68px;
-  height: 68px;
+  flex: none;
+  width: 60px;
+  height: 60px;
   display: grid;
   place-items: center;
-  margin-bottom: 12px;
+  border: 3px solid $color-paper;
   border-radius: 50%;
-  background: #f1dfae;
-  font-size: 1.5rem;
-  font-weight: 700;
+  background: linear-gradient(150deg, $color-yellow, $color-stamp-light);
+  box-shadow: 0 0 0 2px rgba($color-stamp, 0.45);
+  color: $color-ink;
+  font-size: 1.4rem;
+  font-weight: 800;
+  overflow: hidden;
+}
+
+// LINE 大頭貼：裁成圓形填滿，外圈白框＋印章橘細環沿用上面的設定
+.member-home__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: $color-paper;
 }
 
 .member-home__email {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: $color-muted;
   font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
 
+// 券數、點數：卡片下半部兩格，中間虛線像撕線
+.member-home__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1.5px dashed rgba($color-stamp, 0.3);
+}
+
+.member-home__stat {
+  min-height: 64px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 12px 8px 2px;
+  color: $color-ink;
+  transition: background-color 0.15s ease;
+}
+
+.member-home__stat + .member-home__stat {
+  border-left: 1.5px dashed rgba($color-stamp, 0.3);
+}
+
+.member-home__stat strong {
+  color: $color-primary;
+  font-family: $font-number;
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.member-home__stat span {
+  color: $color-muted;
+  font-size: 0.76rem;
+}
+
+@media (hover: hover) {
+  .member-home__stat:hover strong {
+    color: $color-ink;
+  }
+}
+
+// 手機按下：那一格底色變淡橘
+.member-home__stat:active {
+  background: rgba($color-stamp, 0.08);
+}
+
+// ── 我的訂單 ──
 .member-home__panel-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: -12px 0 4px;
+  margin: -12px 0 6px;
 }
 
 .member-home__panel-head .panel__title {
@@ -56,26 +136,87 @@
   font-size: 0.8rem;
 }
 
-.member-home__order-list {
+// 四個訂單狀態排一列：圖示（有訂單時右上角橘色數字）＋名稱
+.member-home__stages {
   display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
 }
 
-.member-home__row-value {
-  display: flex;
-  align-items: center;
+.member-home__stage {
+  min-height: 80px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
   gap: 8px;
+  padding: 8px 2px;
+  border-radius: $radius-control;
+  color: $color-ink;
+  font-size: 0.76rem;
+  text-align: center;
+  transition: background-color 0.15s ease;
 }
 
-.member-home__order-count {
-  font-weight: 700;
-  font-size: 0.82rem;
+@media (hover: hover) {
+  .member-home__stage:hover {
+    background: #fbf4ea;
+  }
 }
 
-.member-home__order-count.is-empty {
-  color: $color-muted;
-  font-weight: 400;
+// 手機按下：底色變淡、圖示縮一下
+.member-home__stage:active {
+  background: #fbf4ea;
 }
 
+.member-home__stage:active .member-home__stage-icon {
+  transform: scale(0.9);
+}
+
+.member-home__stage-icon {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #f3eddf;
+  color: #8a7044;
+  transition: transform 0.12s ease;
+}
+
+.member-home__stage.has-orders .member-home__stage-icon {
+  background: rgba($color-stamp, 0.1);
+  color: $color-stamp-icon;
+}
+
+.member-home__stage-count {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid $color-paper;
+  border-radius: 999px;
+  background: $color-stamp;
+  color: $color-ink;
+  font: 800 11px/16px $font-number;
+  text-align: center;
+  animation: member-stage-count-pop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) 0.35s backwards;
+}
+
+// 有訂單的數字小圈：進頁面時從 0 彈出來，提醒「這裡有東西」
+@keyframes member-stage-count-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+.member-home__stage-label {
+  line-height: 1.3;
+}
+
+// ── 選單 ──
 .member-home__menu {
   padding-top: 6px;
   padding-bottom: 6px;
@@ -91,7 +232,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 13px 0;
+  padding: 10px 0;
   border-bottom: 1px solid $color-border;
   font-size: 0.87rem;
 }
@@ -100,26 +241,94 @@
   border-bottom: 0;
 }
 
+@media (hover: hover) {
+  .member-home__row:hover .member-home__arrow {
+    color: $color-stamp;
+    transform: translateX(2px);
+  }
+}
+
+// 手機按下：箭頭往右推、左邊圖示縮一下
+.member-home__row:active .member-home__arrow {
+  color: $color-stamp;
+  transform: translateX(3px);
+}
+
+.member-home__row:active .member-home__icon {
+  transform: scale(0.9);
+}
+
 .member-home__row-label {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
-.member-home__row-label .ui-icon {
-  width: 19px;
-  height: 19px;
-  color: #8a7044;
+.member-home__row-value {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.member-home__icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  @include icon-tile;
+  transition: transform 0.12s ease;
+}
+
+.member-home__icon--green {
+  background: rgba($color-line, 0.1);
+  color: #08773b;
+}
+
+.member-home__icon .ui-icon {
+  width: 18px;
+  height: 18px;
 }
 
 .member-home__arrow {
   width: 16px;
   height: 16px;
   color: #969084;
+  transition: transform 0.15s ease, color 0.15s ease;
 }
 
 .text-link .member-home__arrow {
   width: 14px;
   height: 14px;
   color: inherit;
+}
+
+.member-home__badge {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: $color-yellow-soft;
+  color: $color-primary;
+  font-size: 0.75rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-home__arrow,
+  .member-home__icon,
+  .member-home__stage-icon {
+    transition: none;
+  }
+
+  .member-home__stage-count {
+    animation: none;
+  }
+
+  .member-home__row:hover .member-home__arrow,
+  .member-home__row:active .member-home__arrow,
+  .member-home__row:active .member-home__icon,
+  .member-home__stage:active .member-home__stage-icon {
+    transform: none;
+  }
 }

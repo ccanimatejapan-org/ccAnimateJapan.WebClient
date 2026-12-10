@@ -2,7 +2,7 @@
 
 .info-page {
   display: grid;
-  gap: 0;
+  gap: 10px;
   max-width: 760px;
   margin: 0 auto;
   color: $color-ink;
@@ -11,7 +11,7 @@
 }
 
 .info-page__head {
-  margin-bottom: 18px;
+  margin-bottom: 8px;
 }
 
 .info-page__title {
@@ -26,15 +26,29 @@
 }
 
 .info-page__intro {
-  margin: 0 0 12px;
-  color: #6f695e;
+  margin: 0 0 6px;
+  padding: 12px 14px;
+  border-radius: $radius-control;
+  background: $color-surface;
+  color: #6f5a3d;
+  font-size: 0.88rem;
+  line-height: 1.8;
 }
 
+// 每一節是一張卡片；展開中的那節左邊一條印章橘
 .info-page__section {
   display: grid;
-  gap: 6px;
-  padding: 12px 0;
-  border-bottom: 1px solid $color-border;
+  gap: 2px;
+  padding: 6px 16px;
+  border: 1px solid $color-border;
+  border-radius: $radius-card;
+  background: $color-paper;
+  box-shadow: $shadow-card;
+  transition: box-shadow 0.18s ease;
+}
+
+.info-page__section.is-open {
+  box-shadow: inset 3px 0 0 $color-stamp, $shadow-card;
 }
 
 .info-page__heading {
@@ -64,7 +78,14 @@
   min-width: 0;
 }
 
-.info-page__trigger:hover .info-page__heading-text {
+@media (hover: hover) {
+  .info-page__trigger:hover .info-page__heading-text {
+    color: $color-primary;
+  }
+}
+
+// 手機點標題展開／收合：按下時標題變色
+.info-page__trigger:active .info-page__heading-text {
   color: $color-primary;
 }
 
@@ -119,7 +140,7 @@
   width: 6px;
   height: 6px;
   border-radius: 999px;
-  background: #c69e4e;
+  background: rgba($color-stamp, 0.7);
 }
 
 .info-page__back-bar {
@@ -147,15 +168,29 @@
   color: $color-ink;
   font-size: 0.87rem;
   font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.12s ease;
 }
 
-.info-page__back:hover {
+@media (hover: hover) {
+  .info-page__back:hover {
+    background: #fcf1d1;
+  }
+}
+
+.info-page__back:active {
   background: #fcf1d1;
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .info-page__back:active {
+    transform: none;
+  }
 }
 
 @media (min-width: 760px) {
   .info-page__section {
-    padding: 18px 0;
+    padding: 18px 22px;
   }
 
   .info-page__trigger {
@@ -164,7 +199,8 @@
     cursor: default;
   }
 
-  .info-page__trigger:hover .info-page__heading-text {
+  .info-page__trigger:hover .info-page__heading-text,
+  .info-page__trigger:active .info-page__heading-text {
     color: $color-ink;
   }
 

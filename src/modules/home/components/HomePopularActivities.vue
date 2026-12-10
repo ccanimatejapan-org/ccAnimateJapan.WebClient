@@ -1,9 +1,9 @@
 <template>
   <section v-if="popularActivities.length" class="home-popular">
-    <div class="section-head">
+    <div v-in-view class="section-head">
       <h2>{{ t('home.popular.title') }}</h2>
     </div>
-    <AppCarousel :gap="12">
+    <AppCarousel v-in-view="{ threshold: 0.5 }" class="home-popular__carousel" :gap="12">
       <div
         v-for="(activity, index) in popularActivities"
         :key="activity.id"
@@ -21,6 +21,8 @@ import { storeToRefs } from 'pinia';
 import { useI18n } from 'vue-i18n';
 import { useActivityStore } from '@/modules/activity/stores/activityStore';
 import AppCarousel from '@/shared/components/AppCarousel.vue';
+import { vInView } from '@/shared/directives/inView';
+
 import HomeActivityCard from './HomeActivityCard.vue';
 
 const { t } = useI18n();

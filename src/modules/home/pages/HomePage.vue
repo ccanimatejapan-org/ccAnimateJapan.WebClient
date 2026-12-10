@@ -13,12 +13,19 @@
 
     <HomeBannerCarousel />
 
+    <HomePulseStrip
+      :ending-soon-count="activityStore.endingSoonActivities.length"
+      :latest-count="activityStore.latestActivities.length"
+      :loading="activityStore.isEndingSoonLoading || activityStore.isLatestLoading"
+    />
+
     <nav class="home-shortcuts" :aria-label="t('home.shortcuts.label')">
       <RouterLink
-        v-for="item in shortcuts"
+        v-for="(item, index) in shortcuts"
         :key="item.label"
         class="home-shortcuts__item"
-        :class="`home-shortcuts__item--${item.tone}`"
+        :class="{ 'home-shortcuts__item--twinkle': item.twinkle }"
+        :style="{ '--i': index }"
         :to="item.to"
       >
         <span class="home-shortcuts__symbol" aria-hidden="true">
@@ -61,6 +68,7 @@ import HomeAnimateTypeRow from '../components/HomeAnimateTypeRow.vue';
 import HomePopularActivities from '../components/HomePopularActivities.vue';
 import HomeOngoingActivities from '../components/HomeOngoingActivities.vue';
 import HomeEndingSoonActivities from '../components/HomeEndingSoonActivities.vue';
+import HomePulseStrip from '../components/HomePulseStrip.vue';
 
 const { t } = useI18n();
 const router = useRouter();
@@ -70,27 +78,25 @@ const keyword = ref('');
 const shortcuts = [
   {
     label: 'home.shortcuts.works',
-    tone: 'sand',
     icon: 'M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3ZM14 14h7v7h-7Z',
     to: { name: ROUTE_NAMES.WORK_LIST }
   },
   {
     label: 'home.shortcuts.inStock',
-    tone: 'green',
     icon: 'm3 7 9-4 9 4v11l-9 4-9-4ZM3 7l9 4 9-4M12 11v11M7 5l9 4',
     to: { name: ROUTE_NAMES.ACTIVITY_LIST, query: { availability: 'inStock' } }
   },
   {
     label: 'home.shortcuts.latest',
-    tone: 'rose',
     icon: 'M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
     to: { name: ROUTE_NAMES.ACTIVITY_LIST }
   },
   {
     label: 'home.shortcuts.wish',
-    tone: 'lilac',
     icon: 'm12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6Z',
-    to: { name: ROUTE_NAMES.WISH_POOL }
+    to: { name: ROUTE_NAMES.WISH_POOL },
+    // 許願池的星星每隔幾秒閃一下，吸引手機使用者點進去
+    twinkle: true
   }
 ];
 

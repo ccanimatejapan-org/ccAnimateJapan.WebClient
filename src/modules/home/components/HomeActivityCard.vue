@@ -1,5 +1,7 @@
 <template>
   <RouterLink
+    v-in-view="{ threshold: 0.1 }"
+    v-focus-band
     class="home-activity-card"
     :class="`home-activity-card--${variant}`"
     :to="{ name: ROUTE_NAMES.ACTIVITY_PRODUCTS, params: { activityId: activity.id } }"
@@ -14,7 +16,9 @@
       <div v-else class="home-activity-card__placeholder" aria-hidden="true" />
       <span
         v-if="rank"
+        v-in-view
         class="home-activity-card__rank"
+        :class="rank <= 3 ? `home-activity-card__rank--${rank}` : ''"
         :aria-label="t('home.popular.rank', { rank })"
       >
         <svg class="home-activity-card__rank-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -28,6 +32,7 @@
       >
         {{ badgeLabel }}
       </span>
+      <span v-if="countdownLabel" class="home-activity-card__countdown">{{ countdownLabel }}</span>
     </div>
 
     <div class="home-activity-card__body">
@@ -39,13 +44,13 @@
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l3 2M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0" /></svg>
         {{ dateRange }}
       </p>
-      <div v-if="showGroupBuyProgress" class="home-activity-card__progress">
+      <div v-if="showGroupBuyProgress" v-in-view class="home-activity-card__progress">
         <div class="home-activity-card__progress-track">
           <div class="home-activity-card__progress-fill" :style="{ width: progressPercent + '%' }"></div>
         </div>
         <span class="home-activity-card__progress-label">{{ progressLabel }}</span>
       </div>
-      <span v-else-if="isGroupFormed" class="home-activity-card__formed">{{ t('home.groupBuyFormed') }}</span>
+      <span v-else-if="isGroupFormed" v-in-view class="home-activity-card__formed">{{ t('home.groupBuyFormed') }}</span>
     </div>
   </RouterLink>
 </template>
@@ -56,6 +61,9 @@ import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
 import { GROUP_BUY_STATUS } from '@/shared/constants/groupBuy';
+import { vInView } from '@/shared/directives/inView';
+import { vFocusBand } from '@/shared/directives/focusBand';
+import { getDaysLeft } from '../utils/countdown';
 
 const props = defineProps({
   activity: {
@@ -69,6 +77,11 @@ const props = defineProps({
   rank: {
     type: Number,
     default: 0
+  },
+  // 「快結束活動」區用：圖片左下角顯示「剩 N 天／今天截止」＋呼吸燈
+  showCountdown: {
+    type: Boolean,
+    default: false
   }
 });
 
@@ -77,6 +90,13 @@ const { locale, t } = useI18n();
 // 活動狀態 2＝已結束（AdminAPI docs/STATUS_CODES.md）。
 const ACTIVITY_STATUS_ENDED = 2;
 const isEnded = computed(() => props.activity.status === ACTIVITY_STATUS_ENDED);
+
+const countdownLabel = computed(() => {
+  if (!props.showCountdown || isEnded.value) return '';
+  const days = getDaysLeft(props.activity.activeEndTime);
+  if (days === null) return '';
+  return days === 0 ? t('home.countdown.today') : t('home.countdown.days', { days }, days);
+});
 
 const badgeLabel = computed(() => {
   if (isEnded.value) return t('home.badge.ended');

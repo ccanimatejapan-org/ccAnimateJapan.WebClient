@@ -1,6 +1,6 @@
 <template>
   <section id="activities" class="home-ongoing">
-    <div class="section-head">
+    <div v-in-view class="section-head">
       <h2>{{ t('home.ongoing.title') }}</h2>
       <RouterLink class="section-head__more" :to="{ name: ROUTE_NAMES.ACTIVITY_LIST }">
         {{ t('home.ongoing.viewAll') }}
@@ -8,7 +8,7 @@
       </RouterLink>
     </div>
 
-    <AppLoading v-if="loading" :label="t('common.loading')" />
+    <HomeActivitySkeleton v-if="loading" :count="4" />
     <AppEmpty v-else-if="!activities.length" :message="t('activity.empty')" />
     <div v-else class="card-grid">
       <HomeActivityCard
@@ -26,8 +26,9 @@ import { RouterLink } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
 import AppEmpty from '@/shared/components/AppEmpty.vue';
-import AppLoading from '@/shared/components/AppLoading.vue';
+import { vInView } from '@/shared/directives/inView';
 import HomeActivityCard from './HomeActivityCard.vue';
+import HomeActivitySkeleton from './HomeActivitySkeleton.vue';
 
 defineProps({
   activities: {

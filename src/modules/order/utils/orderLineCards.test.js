@@ -132,6 +132,31 @@ describe('buildNewOrderMessages', () => {
     assert.ok(texts.includes('NT$ 0'));
     assert.equal(message.altText, '【新訂單】#9 NT$0');
   });
+
+  // 商品小計 2,480、95 折券折 124 → 後端 grandTotal 2,356
+  const couponOrder = () => makeOrder({ total: 2480, shippingFee: 0, discountAmount: 124, couponName: '95 折券', grandTotal: 2356 });
+
+  it('shows the coupon discount and the discounted grandTotal', () => {
+    const [message] = buildNewOrderMessages([couponOrder()]);
+    const texts = collectTexts(message.contents);
+    assert.ok(texts.includes('優惠券'));
+    assert.ok(texts.includes('95 折券 −NT$ 124'));
+    assert.ok(texts.includes('NT$ 2,356'));
+    assert.ok(!texts.includes('NT$ 2,480'));
+    assert.equal(message.altText, '【新訂單】咒術迴戰 POP UP 預購 CC261208K7Q2MX NT$2,356');
+  });
+
+  it('adds the discount row to carousel bubbles and sums discounted amounts', () => {
+    const [message] = buildNewOrderMessages([couponOrder(), makeOrder({ id: 2, grandTotal: 680, discountAmount: 0 })]);
+    assert.ok(collectTexts(message.contents.contents[0]).includes('95 折券 −NT$ 124'));
+    assert.ok(!collectTexts(message.contents.contents[1]).includes('優惠券'));
+    assert.equal(message.altText, '【新訂單】共 2 張，合計 NT$3,036');
+  });
+
+  it('has no discount row without a coupon', () => {
+    const texts = collectTexts(buildNewOrderMessages([makeOrder({ discountAmount: 0, couponName: null })])[0].contents);
+    assert.ok(!texts.includes('優惠券'));
+  });
 });
 
 describe('buildBankReportMessages', () => {
@@ -159,5 +184,12 @@ describe('buildBankReportMessages', () => {
   it('returns no message without an order or a code', () => {
     assert.deepEqual(buildBankReportMessages(null, '12345'), []);
     assert.deepEqual(buildBankReportMessages(makeOrder(), ''), []);
+  });
+
+  it('shows the coupon discount and the discounted amount due', () => {
+    const order = makeOrder({ total: 2480, shippingFee: 60, discountAmount: 124, couponName: '95 折券', grandTotal: 2416 });
+    const texts = collectTexts(buildBankReportMessages(order, '12345')[0].contents);
+    assert.ok(texts.includes('95 折券 −NT$ 124'));
+    assert.ok(texts.includes('NT$ 2,416'));
   });
 });

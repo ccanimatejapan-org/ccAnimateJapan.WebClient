@@ -14,6 +14,7 @@
       v-for="(section, index) in sections"
       :key="index"
       class="info-page__section"
+      :class="{ 'is-open': section.heading && isExpanded(index) }"
     >
       <h2 v-if="section.heading" :id="headingId(index)" class="info-page__heading">
         <button

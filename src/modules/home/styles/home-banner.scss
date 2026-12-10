@@ -2,7 +2,6 @@
 
 .home-banner {
   display: grid;
-  gap: 10px;
 }
 
 .home-banner__viewport {
@@ -10,11 +9,20 @@
   overflow: hidden;
   border-radius: 20px;
   background: #f4dfb2;
+  // 左右滑交給 HomeBannerCarousel（手指滑動換頁），上下仍是瀏覽器原生捲動
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .home-banner__track {
   display: flex;
-  transition: transform 0.4s ease;
+  transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+// 拖曳中要即時跟著手指，不能有過場
+.home-banner__track--dragging {
+  transition: none;
 }
 
 .home-banner__slide {
@@ -26,6 +34,7 @@
   aspect-ratio: 5 / 2;
   object-fit: cover;
   display: block;
+  -webkit-user-drag: none;
 }
 
 .home-banner__dots {
@@ -33,15 +42,26 @@
   justify-content: center;
   align-items: center;
   gap: 2px;
+  // 圓點按鈕加高到 44px 後，底下多出來的 10px 收回去，和下一個區塊的距離維持原樣
+  margin-bottom: -10px;
 }
 
+// 按鈕本身 28×44（手機觸控目標至少 44px），看得到的圓點只有 5px
 .home-banner__dot {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 44px;
+  display: grid;
+  place-items: center;
   padding: 0;
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+// ::before＝圓點（目前這張拉長成軌道），::after＝計時條；兩個疊在同一格
+.home-banner__dot::before,
+.home-banner__dot::after {
+  grid-area: 1 / 1;
 }
 
 .home-banner__dot::before {
@@ -49,15 +69,56 @@
   display: block;
   width: 5px;
   height: 5px;
-  margin: auto;
   border-radius: 5px;
   background: #d7cdbb;
   transition: width 0.2s ease;
 }
 
+// 目前這張：拉長的淡橘軌道，計時條 5 秒內由左往右填滿印章橘（和自動換頁的 5 秒同步）
 .home-banner__dot--active::before {
   width: 18px;
-  background: #756044;
+  background: rgba($color-stamp, 0.25);
+}
+
+.home-banner__dot--active::after {
+  content: '';
+  width: 18px;
+  height: 5px;
+  border-radius: 5px;
+  background: $color-stamp;
+  transform-origin: left center;
+  animation: home-banner-timer 5s linear both;
+}
+
+// 手指按住 Banner 時計時條停住，放開彈回原位再接著跑（和元件裡暫停的計時同步）
+.home-banner--paused .home-banner__dot--active::after {
+  animation-play-state: paused;
+}
+
+@keyframes home-banner-timer {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-banner__track {
+    transition: none;
+  }
+
+  .home-banner__dot--active::after {
+    animation: none;
+  }
+}
+
+.home-banner__dot:focus-visible,
+.home-banner__arrow:focus-visible {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
 }
 
 .home-banner__arrow {

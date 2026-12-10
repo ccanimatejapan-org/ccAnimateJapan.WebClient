@@ -76,7 +76,7 @@ const display = computed(() =>
   border: 0;
   border-radius: $radius-control;
   background: $color-surface;
-  color: #796549;
+  color: $color-notice-ink;
 }
 
 .official-shipping-card__heading {
@@ -95,7 +95,7 @@ const display = computed(() =>
 
 .official-shipping-card__title {
   margin: 0;
-  color: #796549;
+  color: $color-notice-ink;
   font-weight: 700;
   font-size: 0.8rem;
 }
@@ -109,7 +109,7 @@ const display = computed(() =>
 
 .official-shipping-card__description {
   margin: 0;
-  color: #796549;
+  color: $color-notice-ink;
   font-size: 0.78rem;
   line-height: 1.6;
 }

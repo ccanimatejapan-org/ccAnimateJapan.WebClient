@@ -1,5 +1,5 @@
 <template>
-  <article v-if="product" class="product-card">
+  <article v-if="product" v-in-view="{ threshold: 0.1 }" v-focus-band class="product-card reveal-up">
     <ProductImageCarousel :images="product.imageUrls" :alt="product.name" />
     <div class="product-card__body">
       <p v-if="product.productTypeName">{{ product.productTypeName }}</p>
@@ -23,6 +23,8 @@
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import AppPrice from '@/shared/components/AppPrice.vue';
+import { vFocusBand } from '@/shared/directives/focusBand';
+import { vInView } from '@/shared/directives/inView';
 import { isActivityOrderable } from '@/shared/utils/activityOrderable.js';
 import { stripHtml } from '@/shared/utils/html.js';
 import ProductImageCarousel from './ProductImageCarousel.vue';

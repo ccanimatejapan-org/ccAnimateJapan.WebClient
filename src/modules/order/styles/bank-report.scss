@@ -1,12 +1,19 @@
 @use '@/styles/variables' as *;
 
+// 匯款回報和金額有關：上緣同收據一條細印章橘
 .bank-report {
   scroll-margin-top: 16px;
+  border-top: 3px solid rgba($color-stamp, 0.75);
 }
 
 .bank-report__amount {
   padding-top: 0;
   font-weight: 750;
+}
+
+.bank-report__amount .app-price {
+  color: $color-primary;
+  font-size: 1.25rem;
 }
 
 .bank-report__hint {
@@ -19,11 +26,18 @@
   margin-top: 14px;
 }
 
+// 後五碼輸入框：和邀請碼框同款的橘色虛線。只在平常狀態改顏色，focus／錯誤時的邊框色仍由 .form-grid 決定
 .bank-report .bank-report__input {
+  border-width: 2px;
+  border-style: dashed;
   font-family: $font-number;
   font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: 0.35em;
+}
+
+.bank-report .bank-report__input:not(:focus):not([aria-invalid='true']) {
+  border-color: rgba($color-stamp, 0.5);
 }
 
 .bank-report__actions {
@@ -60,7 +74,13 @@
   font-size: 0.78rem;
 }
 
+// 已回報的後五碼：虛線小框
 .bank-report__code {
+  width: fit-content;
+  padding: 2px 10px;
+  border: 1.5px dashed rgba($color-stamp, 0.45);
+  border-radius: 8px;
+  background: $color-paper-warm;
   color: $color-ink;
   font-family: $font-number;
   font-size: 1.3rem;

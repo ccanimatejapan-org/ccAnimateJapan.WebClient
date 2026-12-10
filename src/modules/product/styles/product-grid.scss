@@ -1,4 +1,5 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .product-list__back {
   width: fit-content;
@@ -12,16 +13,40 @@
 }
 
 .product-list__cover {
+  position: relative;
   height: 156px;
   overflow: hidden;
   border-radius: 18px;
   background: #ece9e1;
+  box-shadow: $shadow-card;
 }
 
 .product-list__cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+// 封面角落的預購／現貨標籤（同首頁活動卡的徽章配色）。
+.product-list__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 253, 242, 0.94);
+  box-shadow: 0 2px 8px rgba(48, 45, 39, 0.12);
+  font-size: 0.72rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+.product-list__badge--preorder {
+  color: $color-preorder;
+}
+
+.product-list__badge--instock {
+  color: $color-instock;
 }
 
 .product-list__body {
@@ -45,49 +70,65 @@
   display: none;
 }
 
+// 截止日／募集進度做成淡橘底膠囊，和印章點綴同一組色。
 .product-list__fact {
+  min-height: 34px;
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 0;
-  color: #8a6131;
+  padding: 5px 12px;
+  border: 1px solid rgba($color-stamp, 0.18);
+  border-radius: 999px;
+  background: $color-stamp-soft;
+  color: $color-stamp-ink;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 650;
 }
 
 .product-list__fact .ui-icon {
   width: 16px;
   height: 16px;
+  color: $color-stamp;
 }
 
 .product-list__fact--formed {
+  border-color: rgba(65, 103, 78, 0.2);
+  background: #eef5ef;
   color: $color-instock;
 }
 
 .product-list__progress {
   flex: 1 1 200px;
-  color: #807257;
+  color: #7a5a37;
 }
 
 .product-list__progress-track {
   flex: 1;
   max-width: 220px;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 5px;
-  background: #eee9df;
+  height: 6px;
+  @include progress-track;
 }
 
 .product-list__progress-track span {
   display: block;
   height: 100%;
-  background: #c69e4e;
+  @include progress-fill;
 }
 
 .product-list__count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: -4px 0 -6px;
   color: $color-muted;
   font-size: 0.8rem;
+}
+
+.product-list__count::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed rgba($color-stamp, 0.28);
 }
 
 @media (min-width: 700px) {

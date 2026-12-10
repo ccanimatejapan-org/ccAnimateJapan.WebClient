@@ -27,6 +27,7 @@ defineEmits(['update:modelValue']);
 
 <style scoped lang="scss">
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .method-picker {
   display: grid;
@@ -45,16 +46,14 @@ defineEmits(['update:modelValue']);
   background: $color-paper;
   color: $color-ink;
   cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+  @include option-pressable;
 }
 
-.method-picker__option:hover {
-  border-color: #e7cf8e;
-}
-
+// 選中：印章橘框＋淡橘底（和購物車勾選中的活動同一組色），選到時彈一下
 .method-picker__option.is-selected {
-  border-color: #b98f42;
-  background: #fcf1d1;
+  @include selected-option;
+  @include select-pop;
 }
 
 .method-picker__option input {
@@ -62,11 +61,11 @@ defineEmits(['update:modelValue']);
   height: 20px;
   flex-shrink: 0;
   margin: 0;
-  accent-color: #b98f42;
+  accent-color: $color-stamp;
 }
 
 .method-picker__option:focus-within {
-  outline: 3px solid #966419;
+  outline: 3px solid $color-focus;
   outline-offset: 2px;
 }
 

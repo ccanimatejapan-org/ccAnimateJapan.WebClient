@@ -1,0 +1,277 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.member-invite {
+  display: grid;
+  gap: 16px;
+}
+
+.member-invite .page-head {
+  margin-bottom: 0;
+}
+
+.member-invite__back {
+  width: fit-content;
+  margin: -12px 0 4px -6px;
+  font-size: 0.8rem;
+}
+
+.member-invite__back .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.member-invite__error {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+.member-invite__error p {
+  margin: 0;
+  color: $color-danger;
+}
+
+// ── 我的邀請碼：做成一張邀請卡（和集點卡同款：上緣印章橘、點點紋）──
+.member-invite__code-panel {
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 20px 18px 18px;
+  overflow: hidden;
+  @include paper-card;
+}
+
+.member-invite__brand {
+  margin: 0;
+  color: $color-primary;
+  font-family: $font-number;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.member-invite__code-panel .panel__title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+// 邀請碼分大小寫、有 @ $ -：等寬字、拉開字距，好讀也好對。
+.member-invite__code {
+  margin: 6px 0 0;
+  padding: 16px 12px;
+  border: 2px dashed rgba($color-stamp, 0.5);
+  border-radius: $radius-control;
+  background: $color-paper;
+  color: $color-ink;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.member-invite__code-hint {
+  margin: 0;
+  color: $color-muted;
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+.member-invite__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.member-invite__actions .app-button {
+  min-height: 44px;
+}
+
+.member-invite__copied {
+  min-height: 1.2em;
+  margin: 0;
+  color: $color-accent;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.member-invite__copied:empty {
+  display: none;
+}
+
+.member-invite__fallback {
+  display: grid;
+  gap: 8px;
+}
+
+.member-invite__fallback p {
+  margin: 0;
+  color: $color-danger;
+  font-size: 0.82rem;
+}
+
+.member-invite__fallback textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid $color-border;
+  border-radius: $radius-control;
+  background: $color-paper;
+  color: $color-ink;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  resize: vertical;
+  user-select: text;
+}
+
+// 標題前的印章橘小條由全域 .panel__title 提供
+.member-invite__rewards .panel__title,
+.member-invite__friends .panel__title {
+  margin: 0 0 12px;
+}
+
+// ── 獎勵：兩張小券，左邊票根寫「你拿到／好友拿到」──
+.member-invite__reward-list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.member-invite__reward {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  border: 1px solid rgba($color-stamp, 0.26);
+  border-radius: 14px;
+  background: $color-paper-warm;
+}
+
+.member-invite__reward dt {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 12px 6px;
+  border-right: 1.5px dashed rgba($color-paper, 0.75);
+  border-radius: 13px 0 0 13px;
+  background: linear-gradient(160deg, $color-stamp, $color-stamp-light);
+  color: $color-ink;
+  font-size: 0.8rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+// 好友那張用淺一點的黃票根，一眼分得出兩張（黃底配深字，對比才夠）
+.member-invite__reward + .member-invite__reward dt {
+  border-right-color: rgba($color-primary, 0.35);
+  background: linear-gradient(160deg, $color-yellow-deep, $color-yellow);
+  color: $color-ink;
+}
+
+// 票的缺口：面板是白色，半圓也填白色
+.member-invite__reward dt {
+  @include tear-notches-y(-8px, rgba($color-stamp, 0.26), $color-paper, 14px);
+}
+
+.member-invite__reward dd {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  margin: 0;
+  padding: 12px 14px 12px 16px;
+}
+
+.member-invite__reward strong {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.member-invite__reward small {
+  color: $color-muted;
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+// ── 已邀請的好友：圓形頭像（名字第一個字）＋名字與日期＋「已拿券」膠囊 ──
+.member-invite__friend-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.member-invite__friend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px dashed $color-border;
+}
+
+.member-invite__friend:first-child {
+  border-top: 0;
+}
+
+.member-invite__avatar {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid rgba($color-stamp, 0.35);
+  border-radius: 50%;
+  background: rgba($color-stamp, 0.08);
+  color: $color-primary;
+  font-weight: 800;
+}
+
+.member-invite__friend-text {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.member-invite__friend-name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.member-invite__friend-date {
+  color: $color-muted;
+  font-size: 0.76rem;
+}
+
+.member-invite__friend-badge {
+  flex: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba($color-accent, 0.1);
+  color: $color-accent;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.member-invite__empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 20px 8px;
+  border: 1.5px dashed rgba($color-stamp, 0.3);
+  border-radius: 14px;
+}
+
+.member-invite__empty p,
+.member-invite__more {
+  margin: 0;
+  color: $color-muted;
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.member-invite__more {
+  padding-top: 8px;
+}

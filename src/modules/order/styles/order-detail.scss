@@ -1,4 +1,5 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .order-detail__heading {
   display: flex;
@@ -16,6 +17,20 @@
 .order-detail__meta {
   font-family: $font-number;
   overflow-wrap: anywhere;
+}
+
+// 訂單編號：和訂單卡同款的虛線小標籤
+.order-detail__no {
+  display: inline-block;
+  margin-right: 2px;
+  padding: 0 7px;
+  border: 1px dashed rgba($color-primary, 0.35);
+  border-radius: 6px;
+  background: $color-paper-warm;
+  color: $color-primary;
+  font-family: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  font-size: 0.8em;
+  letter-spacing: 0.04em;
 }
 
 .order-detail__grid {
@@ -64,6 +79,11 @@
   overflow-wrap: anywhere;
 }
 
+// 購買明細＝收據：上緣細印章橘、商品之間虛線，總計前撕線＋兩端半圓缺口（同購物車摘要）
+.order-detail__receipt {
+  border-top: 3px solid rgba($color-stamp, 0.75);
+}
+
 .order-detail__items {
   display: grid;
 }
@@ -73,7 +93,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 0;
-  border-top: 1px solid $color-border;
+  border-top: 1px dashed $color-border;
 }
 
 .order-detail__item:first-child {
@@ -107,9 +127,25 @@
   font-size: 0.95rem;
 }
 
+.order-detail__receipt .summary-row:has(+ .order-detail__total) {
+  border-bottom: 0;
+}
+
+// 撕線兩端缺口：panel padding 18 + 邊框 1 + 半徑 8；面板放在頁面底色上，填 canvas 色
 .order-detail__total {
+  position: relative;
+  align-items: center;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1.5px dashed $color-border;
   border-bottom: 0;
   font-weight: 750;
+  @include tear-notches-x(-27px);
+}
+
+.order-detail__total .app-price {
+  color: $color-primary;
+  font-size: 1.35rem;
 }
 
 .order-detail__empty-hint {
@@ -131,4 +167,13 @@
   .order-detail__value {
     max-width: 260px;
   }
+}
+
+.order-detail__discount {
+  color: $color-danger;
+}
+
+.order-detail__discount > span:last-child {
+  flex: none;
+  white-space: nowrap;
 }

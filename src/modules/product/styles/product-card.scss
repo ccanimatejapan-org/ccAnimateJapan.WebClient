@@ -1,4 +1,5 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .product-card {
   min-width: 0;
@@ -9,6 +10,19 @@
   border-radius: $radius-card;
   background: $color-paper;
   box-shadow: $shadow-card;
+  transition: $card-glow-transition;
+}
+
+// 浮起來，同時底色變奶油（#f3eddf）、不要外框、圓角變圓、商品名稱變深橘棕：
+// 電腦滑鼠滑過；手機捲到畫面中間（v-focus-band）時亮起
+.product-card {
+  @include hover-or-focus-band {
+    @include card-raised;
+
+    .product-card__body h3 {
+      color: $color-stamp-ink;
+    }
+  }
 }
 
 .product-card :deep(.product-image-carousel__track),
@@ -21,14 +35,24 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 12px;
+  gap: 5px;
+  padding: 12px 12px 10px;
 }
 
-.product-card__body p {
+// 商品分類做成小標籤。
+.product-card__body > p {
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
   margin: 0;
-  color: $color-muted;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: $color-stamp-soft;
+  color: $color-stamp-ink;
   font-size: 0.68rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .product-card__body h3 {
@@ -40,6 +64,7 @@
   font-size: 0.87rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
+  transition: color 0.25s ease;
 }
 
 .product-card__note {
@@ -55,23 +80,27 @@
 .product-card__body .app-price {
   margin-top: auto;
   padding-top: 4px;
+  color: $color-primary;
 }
 
+// 加入購物車：卡片底部內縮的黃色圓角按鈕。
 .product-card__buy {
-  width: 100%;
+  width: calc(100% - 24px);
   min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  margin: 0 12px 12px;
   padding: 6px 8px;
   border: 0;
-  border-top: 1px solid $color-border;
-  background: #fffdf7;
-  color: #765520;
+  border-radius: 999px;
+  background: $color-yellow;
+  color: $color-ink;
   font-size: 0.8rem;
-  font-weight: 650;
+  font-weight: 700;
   cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
 .product-card__buy .ui-icon {
@@ -79,21 +108,52 @@
   height: 17px;
 }
 
-.product-card__buy:hover:not(:disabled) {
-  background: $color-yellow-soft;
+@media (hover: hover) {
+  .product-card__buy:hover:not(:disabled) {
+    background: $color-yellow-deep;
+  }
+}
+
+.product-card__buy:active:not(:disabled) {
+  background: $color-yellow-deep;
+  transform: scale(0.96);
+}
+
+.product-card__buy:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: 2px;
 }
 
 .product-card__buy:disabled {
+  background: $color-surface;
   color: $color-muted;
   cursor: not-allowed;
 }
 
 @media (min-width: 700px) {
   .product-card__body {
-    padding: 16px;
+    padding: 16px 16px 12px;
   }
 
   .product-card__body h3 {
     font-size: 0.95rem;
+  }
+
+  .product-card__buy {
+    width: calc(100% - 32px);
+    margin: 0 16px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card__buy {
+    transition: none;
+  }
+
+  .product-card:hover,
+  .product-card[data-focus],
+  .product-card__buy:active:not(:disabled) {
+    transform: none;
   }
 }

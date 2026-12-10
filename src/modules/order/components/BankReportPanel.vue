@@ -6,6 +6,9 @@
       <span>{{ t('order.bankReport.amountLabel') }}</span>
       <AppPrice :value="order.grandTotal" />
     </div>
+    <p v-if="discountAmount > 0" class="bank-report__hint bank-report__discount">
+      {{ t('order.bankReport.discountIncluded', { amount: formatMoney(discountAmount) }) }}
+    </p>
     <p v-if="mode === 'form'" class="bank-report__hint">{{ t('order.bankReport.accountHint') }}</p>
 
     <form v-if="mode === 'form' && isEditing" class="form-grid bank-report__form" novalidate @submit.prevent="submit">
@@ -56,6 +59,7 @@ import AppButton from '@/shared/components/AppButton.vue';
 import AppPrice from '@/shared/components/AppPrice.vue';
 import { useUiStore } from '@/shared/stores/uiStore';
 import { sendToOfficialAccount } from '@/shared/composables/liffClient';
+import { formatMoney } from '@/shared/utils/money';
 import { reportBankLast5 } from '../api/orderApi';
 import { getBankReportMode, isValidBankLast5, normalizeBankLast5Input } from '../utils/bankReport';
 import { buildBankReportMessages } from '../utils/orderLineCards';
@@ -81,6 +85,8 @@ const isSubmitting = ref(false);
 const isEditing = ref(!props.order.subscriberBank);
 
 const mode = computed(() => getBankReportMode(props.order));
+// 應付總額是後端扣過優惠券的 grandTotal；用了券就註明已扣多少，免得顧客以為金額算錯。
+const discountAmount = computed(() => Number(props.order.discountAmount) || 0);
 
 watch(
   () => props.order.subscriberBank,

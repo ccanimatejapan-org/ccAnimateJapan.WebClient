@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-const source = fs.readFileSync(new URL('./WishPoolForm.vue', import.meta.url), 'utf8');
+// 換行統一成 \n：.vue 檔是 CRLF，下面有比對跨行字串
+const source = fs.readFileSync(new URL('./WishPoolForm.vue', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 test('WishPool form keeps existing validation, submit, and reset contract', () => {
   assert.equal(source.includes('validateWishPoolDraft'), true);

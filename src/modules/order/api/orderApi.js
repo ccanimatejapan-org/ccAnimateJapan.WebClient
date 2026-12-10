@@ -17,6 +17,8 @@ export async function reportBankLast5(id, bankLast5) {
   return unwrapApiResponse(response, 'order.bankReport.submitFailed');
 }
 
+// shipping.coupon：可選，{ memberCouponId, activityId }（一次結帳一張券，只折那個活動的訂單）；不用券為 null。
+// 券被拒時整筆不建單：ApiResponseError.apiStatus '409'，error.data.reason 為 couponUnavailable / couponBelowMinAmount。
 export async function createOrderFromCartItems(items, shipping = {}) {
   if (!Array.isArray(items) || items.length === 0) {
     throw new Error('cart.toast.submitFailedMessage');
@@ -38,7 +40,8 @@ export async function createOrderFromCartItems(items, shipping = {}) {
     saveAddress: Boolean(shipping.saveAddress),
     addressName: shipping.addressName ?? null,
     address: shipping.address ?? null,
-    recipientPhone: shipping.recipientPhone ?? null
+    recipientPhone: shipping.recipientPhone ?? null,
+    coupon: shipping.coupon ?? null
   };
 
   const response = await httpClient.post('/orders', payload);

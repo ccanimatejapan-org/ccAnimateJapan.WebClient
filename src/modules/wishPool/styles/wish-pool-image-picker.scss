@@ -1,12 +1,17 @@
 @use '@/styles/variables' as *;
 
 .wish-pool-image-picker {
+  position: relative;
   display: grid;
+  align-content: start;
   gap: 10px;
 }
 
+// 隱藏的 file input 用絕對定位，不佔 grid 列（不然外層 min-height 會把那一列撐成一段空白）
 .wish-pool-image-picker__input {
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 1px;
   height: 1px;
   opacity: 0;
@@ -29,14 +34,17 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+// 選圖格：橘色虛線框（像還沒蓋章的格子，同 AppEmpty 圖示）
 .wish-pool-image-picker__picker {
   display: grid;
   align-content: center;
   justify-items: center;
   gap: 6px;
   text-align: center;
-  border: 1px dashed $color-border;
+  border: 1.5px dashed rgba($color-stamp, 0.38);
+  background: $color-paper-warm;
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .wish-pool-image-picker__preview {
@@ -45,12 +53,36 @@
   place-items: center;
   margin: 0;
   border: 1px solid $color-border;
+  background: $color-canvas;
 }
 
-.wish-pool-image-picker__preview,
-.wish-pool-image-picker__picker:hover,
+// 預覽格平常是淡色框；放了圖才換成橘框
+.wish-pool-image-picker__preview:has(img),
+.wish-pool-image-picker__picker:active,
 .wish-pool-image-picker__picker:focus-visible {
-  border-color: $color-primary;
+  border-color: rgba($color-stamp, 0.6);
+}
+
+@media (hover: hover) {
+  .wish-pool-image-picker__picker:hover {
+    border-color: rgba($color-stamp, 0.6);
+    background: $color-stamp-soft;
+  }
+}
+
+.wish-pool-image-picker__empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  text-align: center;
+  color: $color-muted;
+  font-size: 0.8rem;
+}
+
+// 手機按下選圖格：底色變淡橘
+.wish-pool-image-picker__picker:active {
+  background: $color-stamp-soft;
 }
 
 .wish-pool-image-picker__picker:focus-visible {
@@ -58,24 +90,16 @@
   box-shadow: 0 0 0 3px rgba($color-primary, 0.15);
 }
 
-.wish-pool-image-picker__empty {
-  display: grid;
-  justify-items: center;
-  gap: 6px;
-  text-align: center;
-  color: $color-muted;
-}
-
 .wish-pool-image-picker__plus {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid $color-border;
+  border: 1.5px dashed rgba($color-stamp, 0.45);
   border-radius: 999px;
-  background: #fff;
-  color: $color-primary;
+  background: rgba($color-stamp, 0.06);
+  color: $color-stamp;
 }
 
 .wish-pool-image-picker__picker-label {

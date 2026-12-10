@@ -1,0 +1,129 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// 券面（我的優惠券、集點卡兌換確認共用）：左邊低彩度橘票根寫折扣（深色字，白字在淡橘上對比不夠），虛線加上下兩個缺口，右邊券名、條件、到期日。
+// 缺口是用「外面的底色」畫的半圓：預設是頁面底色（我的優惠券頁、AppModal 都是 $color-canvas）；
+// 要放進白色面板時，外層把 --coupon-notch-bg 設成白色。
+.coupon-ticket {
+  position: relative;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  border: 1px solid rgba($color-stamp, 0.28);
+  border-radius: $radius-card;
+  background: $color-paper-warm;
+  box-shadow: 0 8px 20px rgba($color-stamp, 0.1);
+}
+
+.coupon-ticket__stub {
+  position: relative;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 16px 8px;
+  border-right: 2px dashed rgba($color-paper, 0.75);
+  border-radius: calc(#{$radius-card} - 1px) 0 0 calc(#{$radius-card} - 1px);
+  background: linear-gradient(160deg, $color-stamp, $color-stamp-light);
+  color: $color-ink;
+  text-align: center;
+}
+
+.coupon-ticket__stub strong {
+  font-family: $font-number;
+  font-size: 1.4rem;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.coupon-ticket__stub small {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+// 票的缺口：半圓蓋在虛線上下兩端（只露出票裡面那一半）
+.coupon-ticket__stub {
+  @include tear-notches-y(-9px, rgba($color-stamp, 0.28), var(--coupon-notch-bg, #{$color-canvas}));
+}
+
+.coupon-ticket__body {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  padding: 14px 16px 14px 18px;
+  border-radius: 0 calc(#{$radius-card} - 1px) calc(#{$radius-card} - 1px) 0;
+  overflow: hidden;
+}
+
+.coupon-ticket__body h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.coupon-ticket__body p {
+  margin: 0;
+  color: $color-muted;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.coupon-ticket__body .coupon-ticket__expiry {
+  color: $color-primary;
+  font-weight: 700;
+}
+
+
+.coupon-ticket__order {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: -8px 0;
+  font-size: 0.8rem;
+}
+
+// 已使用／已過期：整張變灰，右上角蓋狀態章
+.coupon-ticket--dim {
+  border-color: $color-border;
+  background: $color-paper;
+  box-shadow: none;
+}
+
+.coupon-ticket--dim .coupon-ticket__stub {
+  border-right-color: rgba($color-paper, 0.8);
+  background: linear-gradient(160deg, #b5ad9f, #cdc6b9);
+}
+
+.coupon-ticket--dim .coupon-ticket__stub::before,
+.coupon-ticket--dim .coupon-ticket__stub::after {
+  border-color: $color-border;
+}
+
+.coupon-ticket--dim h3 {
+  padding-right: 64px;
+  color: $color-muted;
+}
+
+.coupon-ticket__status {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 2px 8px;
+  border: 2px solid currentColor;
+  border-radius: 6px;
+  color: rgba($color-danger, 0.7);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+  transform: rotate(-10deg);
+}
+
+.coupon-ticket__status.is-expired {
+  color: rgba($color-muted, 0.85);
+}

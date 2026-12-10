@@ -169,7 +169,7 @@ src/assets/
 資料夾功能：
 
 - `icons/`：放專案自有 icon 檔，例如 SVG、PNG icon。
-- `images/`：放產品以外的前端靜態圖片，例如 banner、視覺素材、預設空狀態圖片。
+- `images/`：放產品以外的前端靜態圖片，例如 banner、視覺素材、預設空狀態圖片。`images/points/cc-stamp.png` 是集點卡蓋好格子的印章圖（`StampGrid` 用；圖本身是 #ec6014，`StampGrid` 用 `filter: saturate(0.7)` 降彩度配合 `$color-stamp`）。
 - `logo/`：放品牌 logo、商標相關圖檔。`brand-logo.jpg` 同時用於頁首／登入頁品牌區，以及 `index.html` 的 favicon。
 
 放置規則：
@@ -190,7 +190,7 @@ src/layouts/
 
 資料夾功能：
 
-- `DefaultLayout.vue`：正式商城一般頁面外框。包含 mobile-first 單行 sticky header、品牌 logo 與品牌名稱「CC日本動漫代購」、導覽、購物車 icon（標準購物車圖示，`NAV_ICONS.cart`，手機選單的「購物車」項目共用同一個 icon）與數量 badge、手機版漢堡選單（`useMobileMenu`）、`RouterView` 與 footer。頁首右側的語言切換按鈕（`LanguageSwitcher`）由 `SHOW_LANGUAGE_SWITCHER` 旗標控制，**目前隱藏**，見下方「styles/」的說明。
+- `DefaultLayout.vue`：正式商城一般頁面外框。包含 mobile-first 單行 sticky header（上緣一條印章橘細帶、桌面版目前頁面的導覽底下一條橘線）、品牌 logo 與品牌名稱「CC日本動漫代購」、導覽、購物車 icon（標準購物車圖示，`NAV_ICONS.cart`，手機選單的「購物車」項目共用同一個 icon）與數量 badge、手機版漢堡選單（`useMobileMenu`）、`RouterView` 與 footer（上緣一條印章橘虛線，像收據撕線）。頁首右側的語言切換按鈕（`LanguageSwitcher`）由 `SHOW_LANGUAGE_SWITCHER` 旗標控制，**目前隱藏**，見下方「styles/」的說明。
 - `AuthLayout.vue`：登入與相關頁面的簡化 layout，頁首為品牌 logo 與品牌名稱；語言切換按鈕同樣受 `SHOW_LANGUAGE_SWITCHER` 控制（目前隱藏）。
 - `styles/default-layout.scss`：一般頁面外框與 header 樣式。
 - `styles/auth-layout.scss`：登入頁外框樣式。
@@ -252,6 +252,9 @@ src/router/
   /member                      -> member center home（ROUTE_NAMES.MEMBER_CENTER）
   /member/profile              -> member profile
   /member/addresses            -> member address book
+  /member/coupons              -> my coupons（ROUTE_NAMES.MEMBER_COUPONS，modules/coupon）
+  /member/points               -> stamp card（ROUTE_NAMES.MEMBER_POINTS，modules/points）
+  /member/invite               -> invite friends（ROUTE_NAMES.MEMBER_INVITE，1D 邀請碼）
   /wish-pool                   -> wish pool（需 LINE 登入與加官方好友）
 
 /auth                          -> AuthLayout
@@ -271,6 +274,7 @@ src/router/
 ```text
 src/styles/
 ├─ index.scss
+├─ mixins.scss
 ├─ reset.scss
 ├─ utilities.scss
 └─ variables.scss
@@ -280,14 +284,34 @@ src/styles/
 
 - `reset.scss`：瀏覽器預設樣式重置。
 - `variables.scss`：全域設計 token，例如顏色、間距、陰影、字體或斷點。
+- `mixins.scss`：共用的樣式 mixin（見下方「全站統一規則」）。只產生 CSS，沒有全域 `additionalData`，要用的檔案自己 `@use '@/styles/mixins' as *;`（和 `variables` 一樣）。
 - `utilities.scss`：可跨頁面使用的 utility class。
 - `index.scss`：全域樣式入口，集中引入 reset、variables、utilities，並定義基本元素樣式。
 
 視覺設計依 `mobile-ui-preview/DESIGN-PLAN.md`（V1.2）：
 
-- token：`$color-paper`、`$color-yellow`（主要 CTA）、`$color-danger`、`$radius-card/control/sheet`、`$shadow-card`、`$content-max`、`$font-sans`、`$font-number`。
+- token：`$color-paper`、`$color-yellow`（主要 CTA，低彩度黃 #ebcf8c；按鈕一律用黃，不改成橘）、`$color-yellow-deep`（黃色按鈕滑過／按下、黃色漸層深端）、`$color-danger`、`$radius-card/control/sheet`、`$shadow-card`、`$content-max`、`$font-sans`、`$font-number`。
 - 共用 utility：`.page-head`、`.section-head`、`.panel`、`.text-link`、`.search-field`、`.ui-chips`／`.ui-chip`（`aria-selected`／`aria-pressed` 表示選取，`--wrap` 換行）、`.notice`（`--green`／`--rose`）、`.work-tiles`、`.card-grid`。
 - 按鈕變體：`--primary`（黃）、`--dark`、`--secondary`、`--ghost`、`--line`。
+- **CC 印章品牌點綴（2026-12）**：`$color-stamp`（#d0784a，低彩度橘；2026-12 從 #ec6014 調降，原本太顯色）只當裝飾色（卡片邊、票根、橘條、橘點、光暈），不拿來寫小字；放在橘底上的字（優惠券／邀請碼／兌換票根、會員中心訂單數字徽章）用深色 `$color-ink`，不用白字（低彩度橘配白字對比不夠）。**整體風格是低彩度的橘黃色系**：按鈕用低彩度黃，卡片邊和票根用低彩度橘，不要用更深的陶土色或高彩度的橘／黃。全站共用的點綴：`.eyebrow` 前一顆橘點、`.section-head h2` 與 `.panel__title` 前一小條橘（各頁不要再自己加 `::before`）、`AppEmpty` 圖示是橘色虛線圈（像還沒蓋章的格子）、頁首上緣一條橘→黃細帶、頁尾上緣一條橘色虛線。**印章圖 `cc-stamp.png` 只用在集點卡的 8 格（`StampGrid`）**，其他頁面不再貼印章圖當裝飾，只用顏色、虛線、半圓缺口這些元素維持同一套風格。需要「卡片感」的頁面（集點卡、邀請卡、會員卡）用同一套紙卡（`@include paper-card`）：底色 `$color-paper-warm` ＋點點紋、上緣 5px 印章橘（不貼印章圖）；票券類（優惠券、兌換、邀請獎勵、訂單卡撕線、購物車／結帳摘要的總計撕線）用半圓缺口，缺口填色要等於外層底色。可選項目（購物車勾選的活動、結帳的物流方式／地址／優惠券）選中時一律印章橘框＋淡橘底 `$color-stamp-soft`（`@include selected-option`）、`accent-color: $color-stamp`；金額重點（商品價、小計、應付）用 `$color-primary`。動畫都要有 `prefers-reduced-motion` 的關閉版本。
+- **全站統一規則（2026-12）**：各頁不要再自己寫顏色或重做一次這些樣式，改用 token 與 `mixins.scss`：
+  - 顏色 token：`$color-stamp-soft`（淡橘底）、`$color-stamp-ink`（橘底上的深色字）、`$color-stamp-icon`（圖示）、`$color-stamp-light`（#e09a6c，漸層亮端：頁首頂線、進度條）、`$color-paper-warm`（紙卡底）、`$color-notice-ink`（`.notice` 字色）、`$color-warn/success/danger-soft` ＋對應 `-ink`、`$color-neutral-soft`、`$color-focus`（`:focus-visible` 外框）、`$color-field-focus`（輸入框聚焦框線）。
+  - 一般區塊＝白色 `.panel`，標題前一小條橘；紙卡（`paper-card`）只給身分類卡片（集點卡、會員卡、邀請碼、許願箋）；半圓缺口（`tear-notches-x` 上下兩端、`tear-notches-y` 左右兩端）只給票券和金額總計（優惠券、兌換、訂單卡、購物車／結帳摘要、訂單詳情的總計）。缺口用 `::before`／`::after`，同一個元素不能再用這兩個偽元素。
+  - 選取狀態：chip、分頁頁碼用 `chip-active`；卡片式選項用 `selected-option`；下拉選單（`CustomSelect`、地址表單物流方式）選中的項目同樣淡橘底＋深橘字。
+  - 狀態標籤：`status-pill(warn|success|danger|neutral)` 四種色調。訂單狀態的 `status-badge.scss`、許願池決議、訂單卡的匯款提示都用它。
+  - 輸入框聚焦：一律 `@include field-focus`（黃色框線＋淡黃光暈），`.form-grid`、`CustomSelect`、數量控制、結帳欄位、加入購物車視窗、許願表單共用。
+  - 圖示底色塊（首頁捷徑、會員中心、作品無圖時）用 `icon-tile`；成團進度條用 `progress-track`／`progress-fill`；小膠囊標籤（地址「預設」）用 `stamp-pill`；載入中骨架用 `skeleton-shimmer`。
+  - 加了 `v-in-view` 的 `.section-head`（目前只有首頁）標題前的橘條會在捲進畫面時往上長出來；其他頁面不受影響。作品磚滑過（手機是捲到畫面中間，`v-focus-band` 的 `data-focus`）時底色變奶油 `$color-surface`（#f3eddf，不要外框、外圈 3px 淡橘光暈，和卡片同一套）、作品名稱變深橘棕、作品圖外圈亮起淡橘並微放大，按下微縮。
+  - **手機互動（2026-12，全站）**：前台多數人用手機，手機沒有 hover，所以每個滑過效果都要有手機版：
+    - 滑過樣式一律包在 `@media (hover: hover)`，另外給 `:active` 按下回饋（縮一下 `scale(.9～.98)`、底色變淡橘、箭頭右推）。`AppButton`／`.app-button`、`.ui-chip`、`.text-link`、Header 圖示鈕、手機選單、頁尾連結、分頁頁碼、輪播箭頭、數量 ＋／－、地址卡按鈕、商品圖放大鈕都有。
+    - 卡片的「浮起來」用 `@include hover-or-focus-band { … }`：電腦是 `:hover`，手機是捲到畫面中間（元素要加 `v-focus-band`）。卡片亮起來時**顏色和造型一起變**：`@include card-glow`（底色變奶油 `$color-surface` #f3eddf、**不要外框**（框線和底色同色）、外圈一圈 3px 淡橘光暈、圓角由 `$radius-card` 16px 變 `$radius-card-raised` 22px、陰影加深），標題變深橘棕 `$color-stamp-ink`（各卡片自己寫）。活動卡、商品卡、許願卡用 `@include card-raised`（`card-glow` ＋上移 3px；許願卡左側圖片圓角要跟著變）；訂單卡只用 `card-glow`、上緣那條印章橘保留並變實心，不上浮（整張不能點）。卡片本體的 transition 用 `mixins.scss` 的 `$card-glow-transition`。首頁人氣／快結束輪播的軌道會切掉超出部分，所以軌道用 padding 留空間、負 margin 抵銷（`home-popular.scss`、`home-ending-soon.scss`），不然亮起來的卡片上緣會被切平。
+    - 列表卡片捲進畫面淡入上浮：元素加 `v-in-view` 和全域 class `.reveal-up`（`utilities.scss`，每個只播一次）。`.card-grid`／`.work-tiles` 兩欄時右欄晚 80ms，其他列表自己設 `--reveal-delay`（訂單、許願池在 ≥700px 兩欄時右欄晚 80ms；優惠券前 6 張依序晚 60ms，切分頁會重播）。目前用在商品卡、訂單卡、許願卡、我的優惠券。
+    - 可點的選項卡（結帳物流方式、地址、優惠券）用 `@include option-pressable`（滑過框變淡橘、按下縮一下＋淡橘底），選中規則裡加 `@include select-pop`（選到時彈一下；`@keyframes option-select-pop` 在 `shared/styles/index.scss`，全域）。
+    - 換頁時 `<main>` 內容淡入上移 12px（`default-layout.scss` 的 `site-page-in`；首頁有自己的分段動畫所以排除）；手機選單打開時選項依序滑下（`--i` 由 `DefaultLayout` 帶入，每項晚 35ms）。
+    - 數字從 0 跳上去用 `shared/composables/useCountUp.js`：首頁活動快報、會員中心的可用券數／點數、集點卡的點數（跳動中的數字不給報讀器唸，`aria-label` 用最終數字）。會員中心訂單分類的數字小圈進頁面時彈出來。
+    - 每個動畫都有 `prefers-reduced-motion` 關閉版本；不加 fixed/sticky，觸控範圍至少 44px（商品圖放大鈕 34px，用隱形 `::after` 補到 44px）。
+  - 空狀態＝`AppEmpty`（橘色虛線圈＋一句話）；金額一律 `$color-primary`。
+  - 滑過效果放在 `@media (hover: hover)` 裡（觸控不會卡住），可點擊元件都要有 `:focus-visible` 外框（`$color-focus`）。
 - Header、手機選單與操作列皆在頁面流中，不使用 fixed/sticky，也不鎖 body 捲動；可點擊元件至少 44px、輸入框 16px 字級。
 - `LanguageSwitcher`（`src/shared/components/LanguageSwitcher.vue`）為地球 icon 按鈕，點擊後開啟語系選擇 sheet（`AppModal` 手機為 bottom sheet、≥700px 置中）。**目前在畫面上隱藏**：`DefaultLayout.vue` 與 `AuthLayout.vue` 以 `v-if="SHOW_LANGUAGE_SWITCHER"` 讀取 `src/shared/constants/features.js` 的旗標，預設 `false`。元件、語系 store（`useLocale`／`appStore`）、i18n 切換邏輯與 `en`／`zh-TW` 語系檔都完整保留；要重新開啟只要把 `SHOW_LANGUAGE_SWITCHER` 改成 `true`（兩個 layout 同時恢復，不需改其他檔案）。隱藏期間新增畫面文字仍須同步補齊 `zh-TW.json` 與 `en.json`。
 
@@ -307,6 +331,7 @@ src/shared/
 ├─ components/
 ├─ composables/
 ├─ constants/
+├─ directives/
 ├─ stores/
 ├─ styles/
 └─ utils/
@@ -324,7 +349,7 @@ src/shared/api/
 ```
 
 - `httpClient.js`：建立 Axios instance。預設 `baseURL` 為 `VITE_API_BASE_URL`（未設用 `/api`）；timeout 15 秒。**request interceptor** 會從 localStorage `ccAnimateJapan.auth` 取 `accessToken` 帶上 `Authorization: Bearer`；**response interceptor** 成功時回傳 `response.data`，遇 401（HTTP 狀態或 body `status` 皆然）會先嘗試靜默續期並重試，失敗才清掉 token 並導回登入頁（動態 import 避免與 authStore 形成循環相依；auth 端點本身帶 `skipAuthHandling`，不走此續期流程以免遞迴卡死）。
-- `apiResponse.js`：提供 `unwrapApiResponse()` 與 `ApiResponseError`，處理後端包裝格式 `{ status, data, message }`；`status !== '200'` 時丟出帶 `apiStatus` 的 `ApiResponseError`（呼叫端／router 可依狀態碼分流，例如 403 → 加好友頁），成功時回傳 `data`。
+- `apiResponse.js`：提供 `unwrapApiResponse()` 與 `ApiResponseError`，處理後端包裝格式 `{ status, data, message }`；`status !== '200'` 時丟出帶 `apiStatus` 的 `ApiResponseError`（呼叫端／router 可依狀態碼分流，例如 403 → 加好友頁），成功時回傳 `data`。失敗回應的 `data`（後端 `errorData`，例如結帳 409 的 `{ reason, shortfall, minAmount }`）存在 `error.data`，沒有時為 `null`。
 - `apiResponse.test.js`：API response helper 的測試。
 
 > 已移除 mock 切換層：沒有 `mockMode.js`，各 API 檔直接呼叫 `httpClient`，不要再加回假資料分支。
@@ -346,11 +371,11 @@ src/shared/components/
 
 - `AppButton`：共用按鈕元件。
 - `AppCarousel`：共用水平輪播／捲動容器，首頁多個區塊使用。
-- `AppEmpty`：空狀態元件。
+- `AppEmpty`：空狀態元件（圖示在印章橘虛線圈裡，略微傾斜）。
 - `AppLoading`：載入狀態元件。
-- `AppModal`：共用 modal 元件，目前被商品加入購物車 dialog 使用。
+- `AppModal`：共用 modal 元件，目前被商品加入購物車 dialog 使用。標題前一小條印章橘（和 `.panel__title` 同款），關閉鈕滑過淡橘底、有 `:focus-visible` 外框。
 - `AppPrice`：金額顯示元件。
-- `CustomSelect`：下拉控制項 shared shell，提供 listbox/option、鍵盤導航與外部點擊關閉語義。
+- `CustomSelect`：下拉控制項 shared shell，提供 listbox/option、鍵盤導航與外部點擊關閉語義。觸發鈕聚焦／展開時用 `field-focus`，選中的選項淡橘底深橘字。
 - `AppToast`：全站 toast 顯示容器，搭配 `shared/stores/uiStore.js`。
 - `OfficialShippingCard`：統一顯示預購活動的官方出貨時程，支援完整與 compact 版型。
 
@@ -360,20 +385,37 @@ src/shared/components/
 src/shared/composables/
 ├─ liffClient.js
 ├─ useConfirm.js
+├─ useCountUp.js
 ├─ useLoading.js
 └─ usePagination.js
 ```
 
 - `liffClient.js`：封裝 LINE LIFF SDK，供 router guard 與 auth store 使用：`isLiffConfigured()`（檢查 `VITE_LIFF_ID`）、`ensureLiffReady()`（幂等 `liff.init()`）、`isLoggedIn()`、`login(redirectUri)`（外部瀏覽器導向 LINE）、`getFriendFlag()`（官方帳號好友）、`getAccessToken()`、`buildLiffUrl(path)`（`https://liff.line.me/{LIFF ID}/{path}`，未設定回 `null`）。送訊息到官方帳號：`rememberEntrySource(query)`（進站帶 `from=oa` 就記在 sessionStorage）、`canMessageOfficialAccount()`、`sendToOfficialAccount(messages)`（規則見「LINE LIFF 登入流程」）。
 - `useConfirm.js`：封裝確認對話框流程。
+- `useCountUp.js`：`useCountUp(source, duration = 700)`，數字從 0 跳到目標值（回傳 ref）；目標值改變時重新從 0 跳。用 `utils/countUp.js` 配 `requestAnimationFrame`，減少動態效果、沒有 `requestAnimationFrame`、或目標值是 0／負數時直接顯示目標值。用在首頁活動快報、會員中心券數／點數、集點卡點數。
 - `useLoading.js`：封裝 loading 狀態控制。
 - `usePagination.js`：封裝分頁狀態與計算。
+
+### shared/directives/
+
+```text
+src/shared/directives/
+├─ focusBand.js
+├─ focusBand.test.js
+├─ inView.js
+└─ inView.test.js
+```
+
+- `inView.js`：`v-in-view`，元素第一次捲進畫面（IntersectionObserver，預設 threshold 0.2，可傳 `{ threshold }`）時加上 `data-inview` 屬性，只加一次就停止觀察。掛上時先加 `data-reveal`，CSS 只在 `[data-reveal]:not([data-inview])` 時藏起最終狀態，所以不支援 IntersectionObserver 或使用者開了「減少動態效果」時直接是最終畫面。沒有全域註冊，要用的元件在 `<script setup>` 裡 `import { vInView } from '@/shared/directives/inView'`。目前用在首頁：區段標題橘條、活動卡與作品磚捲進畫面時淡入上浮、成團進度條、「已成團」、人氣第 1 名獎盃、人氣輪播的「可以滑」提示；其他頁面搭配全域 `.reveal-up`：商品卡、訂單卡、許願卡、我的優惠券。
+- `focusBand.js`：`v-focus-band`，手機上代替滑鼠 hover。元素進到畫面正中間那一條（`rootMargin: -40% 0px -40% 0px`，中間 20% 高）時加上 `data-focus`，離開就拿掉，CSS 用 `@media (hover: none)` 配 `[data-focus]` 套上和電腦版 hover 同一套樣式（捲到哪張，哪張就浮起來／亮起來）。有滑鼠的裝置、減少動態效果、或不支援 IntersectionObserver 時完全不做事。用在 `HomeActivityCard`（所以活動列表、作品活動頁也有）、首頁作品磚、`WorkListPage` 作品磚、`ProductCard`、`OrderCard`、`WishPoolCard`。樣式寫法用 `mixins.scss` 的 `hover-or-focus-band`。
 
 ### shared/constants/
 
 ```text
 src/shared/constants/
 ├─ addressKind.js
+├─ couponTypes.js
+├─ couponTypes.test.js
 ├─ externalLinks.js
 ├─ features.js
 ├─ features.test.js
@@ -383,6 +425,7 @@ src/shared/constants/
 ├─ locales.js
 ├─ locales.test.js
 ├─ orderStatus.js
+├─ pointLedger.js
 ├─ quantity.js
 ├─ quantity.test.js
 └─ routes.js
@@ -392,6 +435,7 @@ src/shared/constants/
 - `orderStatus.js`：訂單狀態代碼、狀態翻譯 key、badge variant 與 helper。
 - `addressKind.js`：物流方式的地址類型 `ADDRESS_KIND`（1 賣貨便取貨、2 面交免地址、3 宅配）與 `requiresAddress()`，後端 `deliveryTypes.addressKind` 的鏡像。
 - `groupBuy.js`：開團狀態 `GROUP_BUY_STATUS`（`NotRequired` / `Recruiting` / `Formed` / `Failed`）與運費模式 `SHIPPING_MODE`（`PerItemPrepaid` / `FreeOverAmount` / `NoShipping`），後端的鏡像。
+- `couponTypes.js`：優惠方式 `DISCOUNT_TYPE`（1 固定金額、2 百分比），後端 `couponTypes.discountType` 的鏡像。`pointLedger.js`：點數原因 `POINT_LEDGER_REASON`（1 活動發點、2 取消／退款收回、3 後台手動調整、4 兌換扣點），後端 `memberPointLedger.reason` 的鏡像，顯示文字放語系檔。兩者值由 `couponTypes.test.js` 覆蓋。
 - `inputLimits.js`：自由文字欄位的長度上限（地址 200、地址標籤 60、電話 20），須與後端 WebAPI `Application/Common/InputLimits.cs` 一致（`inputLimits.test.js` 覆蓋）。
 - `locales.js`：支援語系清單（`zh-TW` / `en`）、預設語系、localStorage key `ccAnimateJapan.locale` 與 `<html lang>` 對應（`locales.test.js` 覆蓋）。
 - `quantity.js`：單一商品可購買數量上限 `MAX_ORDER_QUANTITY`（10）與 `clampQuantity()`；後端加購與結帳也會檢查，前端只是預先限制（`quantity.test.js` 覆蓋）。
@@ -423,23 +467,29 @@ src/shared/styles/
 ```text
 src/shared/utils/
 ├─ activityOrderable.js
+├─ clipboard.js
+├─ countUp.js
 ├─ date.js
 ├─ debounce.js
 ├─ entrySource.js
 ├─ html.js
 ├─ money.js
 ├─ officialShipping.js
+├─ pendingInvite.js
 ├─ storage.js
 └─ validation.js
 ```
 
 - `activityOrderable.js`：`isActivityOrderable(activity)` 僅在活動 `status === 1`（進行中）時回傳可下單。
-- `date.js`：日期與日期時間格式化 helper。
+- `clipboard.js`：`copyText(text)` 先用 `navigator.clipboard.writeText`，不行就退回隱藏 textarea ＋ `execCommand('copy')`，兩個都失敗回 `false`（呼叫端改成展開文字讓人長按複製）。要在點擊事件裡直接呼叫（`clipboard.test.js` 覆蓋）。
+- `countUp.js`：`countUpValue(target, progress)`，數字跳動的 ease-out 中間值（整數，0～target）；`shared/composables/useCountUp.js` 用它（`countUp.test.js` 覆蓋）。
+- `date.js`：日期與日期時間格式化 helper；`getTaipeiDateString(value)` 取台灣時間的 `yyyy-MM-dd`（優惠券到期天數、生日上限用，`date.test.js` 覆蓋）。
 - `debounce.js`：`debounce(fn, wait = 300)`，回傳的函式帶 `.cancel()`（`debounce.test.js` 覆蓋）。
-- `entrySource.js`：`isOfficialAccountEntry(query)` 判斷進站網址是否帶 `from=oa`（也會從還沒轉址的 `liff.state` 裡找）；`hasPendingLiffState(query)` 判斷網址是否還帶 `liff.state`（LIFF 深連結還沒轉到真正頁面）。見「LINE LIFF 登入流程」的深連結與官方帳號訊息（`entrySource.test.js` 覆蓋）。
+- `entrySource.js`：`isOfficialAccountEntry(query)` 判斷進站網址是否帶 `from=oa`（也會從還沒轉址的 `liff.state` 裡找）；`readInviteParam(query)` 讀邀請連結的 `invite`（先看真正網址，再看 `liff.state`；只去頭尾空白、不改大小寫，`%40`/`%24` 解回 `@`/`$`）；`hasPendingLiffState(query)` 判斷網址是否還帶 `liff.state`（LIFF 深連結還沒轉到真正頁面）。見「LINE LIFF 登入流程」的深連結與官方帳號訊息（`entrySource.test.js` 覆蓋）。
 - `html.js`：商品說明（受限 HTML）的清洗與轉純文字，**不依賴 DOM**（`html.test.js` 以 node:test 覆蓋 XSS 案例）。`sanitizeHtml(value)` 只留 `P/BR/STRONG/B/EM/I/U/UL/OL/LI/DIV` 且去掉全部屬性，`script`/`style` 連內容一起刪，其餘標籤拆掉只留文字，不是標籤的 `<` 轉成 `&lt;`，未閉合的標籤／註解會丟掉後面全部內容，輸出標籤一定成對；`stripHtml(value)` 回傳純文字（`<br>`、`</p>`、`</div>`、`</li>` 等換行，解 `&amp; &lt; &gt; &nbsp; &quot; &#39;`）。凡是要把後端的 HTML 字串 `v-html` 出來，都必須先過 `sanitizeHtml`。**白名單必須與 AdminClient `src/shared/utils/html.js` 的 `allowedTags` 一致**（後台編輯器新增標籤時，前台要同步，否則新標籤會被默默拆掉、只剩文字）；兩邊同名的 `stripHtml` 行為不同（後台收合成單行、前台保留換行）。放在 `shared/utils` 是因為它是無 DOM、無業務知識的通用工具（後台同樣放在 shared），目前的使用者都在 `product` 模組。
 - `money.js`：金額格式化 helper。
 - `officialShipping.js`：`getOfficialShippingDisplay({ isPreOrder, startTime, endTime }, locale)` 回傳 `hidden` / `pending` / `ready`，並固定以 `Asia/Taipei` 格式化日期。
+- `pendingInvite.js`：邀請連結帶來的碼（1D）暫存在 localStorage `ccAnimateJapan.pendingInvite` = `{ code, savedAt }`，7 天過期（讀到過期或壞掉的順便刪）。`rememberPendingInvite(query)`（router guard 最前面呼叫，新碼蓋舊碼）、`savePendingInvite`、`readPendingInvite`、`clearPendingInvite`；讀寫都包 try/catch，storage 丟錯當作沒有。用 localStorage 不用 sessionStorage：還不是好友的人會先被導去加好友頁，加完通常從官方帳號重新打開（新的 webview）。什麼時候清見 `modules/member/` 的邀請碼說明（`pendingInvite.test.js` 覆蓋）。
 - `storage.js`：localStorage/sessionStorage 讀寫封裝。
 - `validation.js`：表單驗證 helper，例如必填、email 格式。
 
@@ -451,10 +501,12 @@ src/modules/
 ├─ auth/
 ├─ cart/
 ├─ checkout/
+├─ coupon/
 ├─ home/
 ├─ info/
 ├─ member/
 ├─ order/
+├─ points/
 ├─ product/
 └─ wishPool/
 ```
@@ -500,8 +552,8 @@ src/modules/wishPool/
 
 - `api/wishPoolApi.js`：封裝 `GET /wish-pools`、`GET /wish-pools/animate-types`、`POST /wish-pools` 與 `POST /wish-pools/{id}/reaction`，所有回應先經 `unwrapApiResponse()`；新增使用原生 `FormData`，欄位為 `AnimateTypeId`、`ActivityName`、`ProductUrl`、可選的 `ImageFile`。
 - `stores/wishPoolStore.js`：以 `useServerPagination` 管理每頁 12 筆許願，使用 `useSingleFlight` 防止重複新增，reaction 以 item id 管理 pending，成功只套用 API 回傳的 `reacted` 與 `reactionCount`。
-- `components/WishPoolForm.vue`、`WishPoolImagePicker.vue`、`WishPoolCard.vue`：`WishPoolForm` 負責許願欄位狀態與表單送出，`WishPoolImagePicker` 負責圖片選擇與預覽 tile，`WishPoolCard` 負責單筆許願呈現。前端不顯示許願者資訊、留言串或子留言，不推論開團狀態。
-- `pages/WishPoolPage.vue`、`routes.js`：提供 `/wish-pool`，掛在 `DefaultLayout`，沿用 router 的 LINE／LIFF 登入與加好友守衛。
+- `components/WishPoolForm.vue`、`WishPoolImagePicker.vue`、`WishPoolCard.vue`：`WishPoolForm` 負責許願欄位狀態與表單送出，`WishPoolImagePicker` 負責圖片選擇與預覽 tile，`WishPoolCard` 負責單筆許願呈現（做成一張票：圖片｜內容｜支持票根，票根前虛線撕線＋上下半圓缺口，缺口填 canvas 色，所以卡片不能 `overflow: hidden`、圖片自己切左側圓角；已支持的愛心填印章橘、有 pop 動畫並受 `prefers-reduced-motion` 關閉）。`WishPoolImagePicker` 的隱藏 file input 是絕對定位、不佔 grid 列；選圖格是橘色虛線框，預覽格放了圖才換橘框。前端不顯示許願者資訊、留言串或子留言，不推論開團狀態。
+- `pages/WishPoolPage.vue`、`routes.js`：提供 `/wish-pool`，掛在 `DefaultLayout`，沿用 router 的 LINE／LIFF 登入與加好友守衛。頁首下方的每日提示＋「新增許願」按鈕包成一張許願箋（和集點卡同一套紙卡：上緣印章橘、點點紋，提示前一個橘色虛線圈星星圖示；桌機版按鈕在右）。「新增許願」按鈕沿用全站低彩度黃（`AppButton` primary），加一點暖色陰影讓它浮在奶油色許願箋上，「＋」放在半透明白圓裡。
 - `utils/`：純函式驗證表單、商品連結、圖片格式／大小、開團決策 mapping、reaction guard 與 multipart payload；以 Node 內建測試覆蓋這些契約規則。
 
 功能邊界：清單的 `canReact`、`hasReacted`、`reactionCount` 與 `groupBuyDecision` 以 API 回傳為準；未知決策顯示中性狀態。前端不建立 mock、不自行建立活動或商品，也不保存或渲染 memberId、姓名、LINE 暱稱與頭像。
@@ -545,8 +597,11 @@ src/modules/home/
 │  ├─ HomeAnimateTypeRow.vue
 │  ├─ HomeBannerCarousel.vue
 │  ├─ HomeCategoryChips.vue
+│  ├─ HomeActivitySkeleton.vue
+│  ├─ HomeEndingSoonActivities.vue
 │  ├─ HomeOngoingActivities.vue
-│  └─ HomePopularActivities.vue
+│  ├─ HomePopularActivities.vue
+│  └─ HomePulseStrip.vue
 ├─ config/
 │  └─ homeBanners.js
 ├─ pages/
@@ -555,20 +610,27 @@ src/modules/home/
 ├─ styles/
 │  └─ *.scss
 └─ utils/
-   └─ activityFilters.js
+   ├─ activityFilters.js
+   ├─ countdown.js
+   └─ swipe.js
 ```
 
 資料夾功能：
 
-- `pages/HomePage.vue`：首頁，由下列區塊元件組合，並以「可預購／現貨」篩選 chip 過濾進行中活動。
-- `components/HomeBannerCarousel.vue`：輪播 banner（資料來自 `config/homeBanners.js`）。
+- `pages/HomePage.vue`：首頁，由下列區塊元件組合，並以「可預購／現貨」篩選 chip 過濾進行中活動。搜尋列下方四個捷徑（作品分類／現貨專區／最新活動／一起許願）統一用 `icon-tile` 淡橘底色塊（不再各自一種顏色），滑過微微上浮。**首頁動畫（2026-12）**：各區塊依序淡入上浮（`home-page.scss` 的 `home-rise`，間隔 70ms、fill-mode `backwards` 播完不留 transform）；四顆捷徑圖示依序輕彈一次（`--i` 由 HomePage 帶入）。所有首頁動畫都有 `prefers-reduced-motion` 關閉版本，只動 transform／opacity，會一直重複的只有 Banner 計時條、兩個呼吸燈和「一起許願」的星星（每 3.2 秒閃一下）。**手機互動（2026-12）**：前台多數人用手機、手機沒有 hover，所以每個「滑過」效果都要有手機對應——捷徑、「查看全部」、提示卡按下有回饋（`:active` 縮一下／變色／箭頭右推）；卡片與作品磚改用 `v-focus-band`（捲到畫面中間自己浮起來）；Banner 可以手指左右滑；人氣輪播會停在卡片邊緣（`scroll-snap`），第一次捲進畫面時整排往左探一下再彈回，提示可以滑（只在 `hover: none`）。
+- `components/HomeBannerCarousel.vue`：輪播 banner（資料來自 `config/homeBanners.js`）。目前這張的圓點是計時條：5 秒內由左往右填滿印章橘（CSS 動畫，和 `setTimeout` 5 秒自動換頁同步；點目前這張的圓點不重算計時，避免兩者不同步）。**手指滑動**：手機看不到左右箭頭（< 700px 隱藏），所以 Banner 用 pointer events 支援左右滑——圖片跟著手指移動，按住時計時暫停、計時條也停住（`home-banner--paused`），放開時滑超過寬度 18% 或快速一甩就換頁，否則彈回並從剩下的時間繼續；第一張往右、最後一張往左拉會變重。上下捲頁面交給瀏覽器（`touch-action: pan-y`）。判斷邏輯在 `utils/swipe.js`（`detectSwipeAxis`、`resolveSwipe`，有測試）。圓點按鈕是 28×44 觸控目標（看得到的點只有 5px）。
 - `components/HomeCategoryChips.vue`：可用狀態篩選 chip。
-- `components/HomePopularActivities.vue`：「熱門活動」區塊，mount 時 `fetchPopularActivities(5)`。
+- `components/HomePopularActivities.vue`：「熱門活動」區塊，mount 時 `fetchPopularActivities(5)`。輪播加了 `scroll-snap`（停在卡片左邊緣），手機第一次捲進畫面時卡片整排往左探一下（`v-in-view`，只播一次）。
 - `components/HomeAnimateTypeRow.vue`：「依作品逛」區塊，mount 時 `fetchHomeWorks(10)`；完整作品頁另以 `fetchAllWorks()` 取資料，不共用 preview cache。圈圈為作品圖片圓形頭像＋名稱＋活動檔數徽章（`work.imageUrl`，無圖退回名稱首字），`WorkListPage` 同款。
-- `components/HomeOngoingActivities.vue`：進行中活動列表，由 HomePage 傳入篩選後的活動。
-- `components/HomeActivityCard.vue`：首頁活動卡片（含作品標籤、預購／現貨 badge、排名），由熱門、進行中、作品頁共用。
-- `config/homeBanners.js`：首頁輪播 banner 設定（圖片放 `src/assets/images/banners/`）。`HomeBannerCarousel` 依陣列長度運作、不寫死張數：增減 banner 只需改此檔並增刪圖檔；只有 1 張時隱藏箭頭與圓點，空陣列時整個輪播區隱藏。
+- `components/HomeOngoingActivities.vue`：進行中活動列表，由 HomePage 傳入篩選後的活動。載入中顯示 `HomeActivitySkeleton`（4 張）。
+- `components/HomeEndingSoonActivities.vue`：「快結束活動」區塊（`id="ending-soon"`，活動快報的連結會捲到這裡），卡片帶 `show-countdown`；載入中顯示 2 張骨架。
+- `components/HomePulseStrip.vue`：Banner 下方的「活動快報」：「N 檔活動一週內截止」（呼吸燈，連到 `#ending-soon`）、「近兩週新上架 N 檔」（連到 `#activities`）。數字直接用首頁已抓的 `endingSoonActivities`／`latestActivities` 筆數（不另外打 API），用 `shared/composables/useCountUp.js` 從 0 跳上去；兩份都在載入時顯示兩顆骨架膠囊（不會跳版），載入完兩個都是 0 就整條不顯示。連結的 `aria-label` 是最終數字，跳動中的數字對螢幕閱讀器隱藏。文字在 `home.pulse.*`（英文用 `|` 單複數）。
+- `components/HomeActivitySkeleton.vue`：和活動卡同尺寸的灰色閃光骨架（`card-grid`、`role="status"`），取代首頁活動區的轉圈圈。閃光用 `mixins.scss` 的 `skeleton-shimmer`（`@keyframes skeleton-shimmer` 定義在 `shared/styles/index.scss`，全域才讓 scoped 樣式找得到）。
+- `components/HomeActivityCard.vue`：首頁活動卡片（含作品標籤、預購／現貨 badge、排名），由熱門、進行中、作品頁共用。滑過上浮只在 `@media (hover: hover)`；手機用 `v-focus-band`，捲到畫面中間的卡片自己浮起來、圖片微放大，底色／框／圓角／活動名稱顏色跟著變（樣式用 `mixins.scss` 的 `hover-or-focus-band` ＋ `card-raised`，和其他卡片同一套）；按下微縮。整張卡片捲進畫面時淡入上浮（`v-in-view`，兩欄時右邊晚 80ms）。排名獎盃前三名金／銀／銅（`$color-rank-gold/silver/bronze`，第 4 名以後 `$color-rank`），第 1 名捲進畫面時彈一下、閃金光。成團進度條捲進畫面才從 0 長到實際百分比；「已成團」是綠色 `status-pill` 膠囊，捲進畫面掃過一道光（都用 `v-in-view`）。`showCountdown`（快結束區用）時圖片左下角顯示「剩 N 天／今天截止」深色膠囊＋呼吸燈，天數用 `utils/countdown.js` 的 `getDaysLeft()`（台灣日期，已過期／無截止時間不顯示；已結束的活動也不顯示）。
+- `config/homeBanners.js`：首頁輪播 banner 設定（圖片放 `src/assets/images/banners/`）。每筆是 `{ image, altKey }`，替代文字放語系檔 `home.bannerAlt.*`（zh-TW／en 都要補）；圖上有說明文字（價格說明、取貨方式、注意事項、未成年規範、邀請朋友得優惠券）時，替代文字要完整寫出那些文字，換圖時一起改。`HomeBannerCarousel` 依陣列長度運作、不寫死張數：增減 banner 只需改此檔並增刪圖檔；只有 1 張時隱藏箭頭與圓點，空陣列時整個輪播區隱藏。
 - `utils/activityFilters.js`：`filterByAvailability()` 等首頁活動篩選純函式（依 `isPreOrder`）。
+- `utils/swipe.js`：Banner 手指滑動判斷，`detectSwipeAxis(dx, dy)`（移動 8px 後判斷左右滑還是上下捲）、`resolveSwipe({ dx, width, durationMs })`（放開時換下一張／上一張／彈回）；有測試。
+- `utils/countdown.js`：`getDaysLeft(endTime, now)`，用台灣日期算還剩幾天（0＝今天截止，過期／無效回 `null`）；有測試。
 - `routes.js`：定義首頁路由 `path: ''`、`name: ROUTE_NAMES.HOME`。
 
 ### modules/product/
@@ -603,9 +665,9 @@ src/modules/product/
 
 - `api/productApi.js`：封裝活動商品列表（`getProductsByActivity(activityId)` 打 `GET /api/activities/{id}/products`）。目前活動資訊改由 `activityStore.getOrFetchActivity()` 提供（快取優先、未命中才打單筆 `GET /api/activities/{id}`），不再重撈整包活動清單。
 - `stores/productStore.js`：管理目前活動、活動商品清單、載入狀態、錯誤狀態與分類狀態。
-- `pages/ProductListPage.vue`：活動商品頁，路由為 `/activities/:activityId/products`。
-- `components/ProductCard.vue`：商品卡片，顯示圖片、分類、名稱、價格、商品說明的純文字摘要（`stripHtml(product.note)`，兩行截斷，清洗後為空則不顯示）與加入購物車按鈕。
-- `components/ProductAddDialog.vue`：加入購物車 dialog，先顯示完整商品說明（`product-add-dialog__description`，`sanitizeHtml` 後 `v-html`，清洗後無文字則整塊不渲染），再讓顧客選數量、填訂購備註，確認後交給 cart store；`isAdding` pending 時立即 disabled 且 confirm early-return。
+- `pages/ProductListPage.vue`：活動商品頁，路由為 `/activities/:activityId/products`。封面左上角有預購／現貨標籤（活動已不能下單時不顯示）；截止日、募集進度做成淡橘膠囊，「N 件商品」後接一條橘色虛線。
+- `components/ProductCard.vue`：商品卡片，顯示圖片、分類、名稱、價格、商品說明的純文字摘要（`stripHtml(product.note)`，兩行截斷，清洗後為空則不顯示）與加入購物車按鈕（卡片底部內縮的黃色圓角鈕；分類是淡橘小標籤、價格用 `$color-primary`，hover 微浮起）。
+- `components/ProductAddDialog.vue`：加入購物車 dialog，先顯示完整商品說明（`product-add-dialog__description`，`sanitizeHtml` 後 `v-html`，清洗後無文字則整塊不渲染），再讓顧客選數量、填訂購備註，確認後交給 cart store；`isAdding` pending 時立即 disabled 且 confirm early-return。小計是橘色虛線框（收據感）；相簿加 `isolation: isolate`，放大鈕捲動時不會壓到 `AppModal` 的 sticky 標題列。
 - `components/ProductImageCarousel.vue`：商品圖片輪播（橫向 scroll-snap；多張時有前後箭頭與圓點，右上角放大鏡開啟 lightbox），`ProductCard` 與 `ProductAddDialog` 共用。
 - `components/ProductImageLightbox.vue`：全螢幕看圖（Teleport 到 `body` 的 dialog，支援 Esc 關閉、左右鍵換圖，開啟時鎖住頁面捲動），由 `ProductImageCarousel` 開啟。
 - `composables/useActivityProducts.js`：包住「載入某活動商品」的流程，提供 `products` / `isLoading` / `loadFailed` / `load(activityId)` / `reset()`，以 request sequence 丟掉過期的回應與錯誤（`ProductListPage` 使用；`useActivityProducts.test.js` 覆蓋競態、失敗與 reset）。
@@ -658,9 +720,9 @@ src/modules/cart/
 - `utils/cartMapper.js`：伺服器購物車 → 前端 item / 依活動分組的 group。後端 `activityOrderable`（活動目前能否結帳）帶進 item 與 group；欄位缺少時當作可結帳（舊版後端相容，送出時後端仍會再擋）。
 - `utils/cartSelection.js`：勾選規則的純函式（`parseActivityIds` / `formatActivityIds` 處理結帳網址 `?activities=8,15`、`toggleActivityId`、`selectableActivityIds`、`pruneSelection`、`pickGroups`、`summarizeGroups`）。只有 `activityOrderable` 的活動能被選；`pickGroups` 即使收到已結束活動的編號也不會回傳它。
 - `api/cartApi.js`：購物車 4 支端點封裝（`GET /cart`、`POST /cart/items`、`PUT/DELETE /cart/items/{id}`）。
-- `pages/CartPage.vue`：購物車頁。進頁時呼叫 `cartStore.hydrate()` 重拿一次購物車，讓活動是否已結束以當下為準。上方「全選 / 取消全選」按鈕與「已選 N 個活動」；每個活動標題前有勾選框，後端標示不能結帳的活動整塊灰底（商品圖維持原色）、右上角以紅色「已結束」標籤取代活動小計、標題下一行說明可自行刪除商品、不顯示官方出貨期間卡片、勾選框停用、「全選」會跳過；該活動的商品以 `CartItem` 的 `locked` 呈現：數量不能改、刪除鈕紅色凸顯（第一版不提供整個活動移除，顧客可逐件刪除）。勾選 2 個以上活動時提示會拆成幾張訂單。「前往結帳」導向 `/checkout?activities=<勾選的活動編號>`。
+- `pages/CartPage.vue`：購物車頁。進頁時呼叫 `cartStore.hydrate()` 重拿一次購物車，讓活動是否已結束以當下為準。上方「全選 / 取消全選」按鈕與「已選 N 個活動」；每個活動標題前有勾選框，後端標示不能結帳的活動整塊灰底（商品圖維持原色）、右上角以紅色「已結束」標籤取代活動小計、標題下一行說明可自行刪除商品、不顯示官方出貨期間卡片、勾選框停用、「全選」會跳過；該活動的商品以 `CartItem` 的 `locked` 呈現：數量不能改、刪除鈕紅色凸顯（第一版不提供整個活動移除，顧客可逐件刪除）。勾選中的活動外框為印章橘、左側一條橘線，商品之間用虛線分隔。勾選 2 個以上活動時提示會拆成幾張訂單。「前往結帳」導向 `/checkout?activities=<勾選的活動編號>`。
 - `components/CartItem.vue`：單筆購物車項目，顯示商品名稱、活動名稱、單價、數量、備註、小計與刪除。prop `locked`（活動已結束）時數量控制停用、刪除鈕改紅色凸顯。
-- `components/CartSummary.vue`：購物車摘要，只算勾選的活動：已選活動數、總數量、小計；一個都沒勾時「前往結帳」停用並提示「請先勾選要結帳的活動」（購物車裡的活動都已結束時改提示沒有可結帳的活動）。
+- `components/CartSummary.vue`：購物車摘要，只算勾選的活動：已選活動數、總數量、小計；一個都沒勾時「前往結帳」停用並提示「請先勾選要結帳的活動」（購物車裡的活動都已結束時改提示沒有可結帳的活動）。外觀是收據：上緣細印章橘、小計前虛線撕線＋兩端半圓缺口（填 canvas 色，位置依 `.panel` padding 18px 算）。
 - `components/QuantityControl.vue`：數量調整控制；prop `disabled` 時加減鈕與輸入框都停用並呈灰色。
 - `routes.js`：定義 `/cart`。
 
@@ -702,15 +764,85 @@ src/modules/checkout/
 │  └─ DeliveryMethodPicker.vue
 ├─ pages/
 │  └─ CheckoutPage.vue
-└─ routes.js
+├─ routes.js
+└─ utils/
+   ├─ couponCheckout.js
+   └─ couponCheckout.test.js
 ```
 
 資料夾功能：
 
-- `pages/CheckoutPage.vue`：結帳頁（`/checkout?activities=8,15`，沿用 `DefaultLayout`）。要結帳的活動**以網址為準**：進頁時用 `parseActivityIds(route.query.activities)` 寫回 `cartStore.setSelection()`，已不在購物車或已不能結帳的活動會被略過；一個都不剩就提示「請先勾選要結帳的活動」並導回購物車，**絕不退回成整台購物車結帳**。摘要只列勾選的活動與其數量、小計，並有「修改要結帳的活動」連結回購物車（勾選保留）。同時載入物流方式、會員資料與地址簿，顧客選物流方式與收件地址（依 `addressKind` 決定是否需要地址）後，以 `cartStore.selection.items` 呼叫 `order/api/orderApi.js` 的 `createOrderFromCartItems()` 建單（`POST /orders`，依活動拆單、部分成功）；送出有結果後（重拿購物車之後）清空勾選（失敗的活動回到購物車且不勾選），有任何一張訂單成立時不等結果地送「新訂單」卡片到官方帳號（見「送訊息到官方帳號」），再導向 `/orders`；送出出錯（例如 409）重拿購物車後若勾選的活動都已不能結帳，就導回購物車重選；會員 email / 姓名 / 電話未填完整時導去會員資料頁補齊。
+- `pages/CheckoutPage.vue`：結帳頁（`/checkout?activities=8,15`，沿用 `DefaultLayout`）。要結帳的活動**以網址為準**：進頁時用 `parseActivityIds(route.query.activities)` 寫回 `cartStore.setSelection()`，已不在購物車或已不能結帳的活動會被略過；一個都不剩就提示「請先勾選要結帳的活動」並導回購物車，**絕不退回成整台購物車結帳**。摘要只列勾選的活動與其數量、小計，並有「修改要結帳的活動」連結回購物車（勾選保留）。同時載入物流方式、會員資料與地址簿，顧客選物流方式與收件地址（依 `addressKind` 決定是否需要地址）後，以 `cartStore.selection.items` 呼叫 `order/api/orderApi.js` 的 `createOrderFromCartItems()` 建單（`POST /orders`，依活動拆單、部分成功）；送出有結果後（重拿購物車之後）清空勾選（失敗的活動回到購物車且不勾選），有任何一張訂單成立時不等結果地送「新訂單」卡片到官方帳號（見「送訊息到官方帳號」），再導向 `/orders`；送出出錯（例如 409）重拿購物車後若勾選的活動都已不能結帳，就導回購物車重選；會員 email / 姓名 / 電話未填完整時導去會員資料頁補齊。摘要和 `CartSummary` 同一套收據外觀（應付金額前虛線撕線＋缺口），多個活動之間用虛線隔開。
 - `components/DeliveryMethodPicker.vue`：物流方式選擇（props `deliveryTypes`，v-model 為物流方式 id）。
 - `components/AddressPicker.vue`：已存地址選擇（props `addresses`，v-model 為地址 id）。
+- **優惠券**（一次結帳最多用一張券、只套在其中一個活動的訂單）：頁面準備好後打 `coupon/api/couponApi.js` 的 `getCouponOptions(activityIds)`（`GET /checkout/coupon-options`），後端算好每張券能不能用、每個活動的折抵與最划算組合（`best`），前端**不自己算折扣**。第一次載入預設選 `best`；之後重拿（例如 409 之後）用 `reconcileSelection` 盡量保留顧客原本的選擇、選過「不使用」就維持不用。券區塊由 `coupon/components/CheckoutCouponPicker.vue` 顯示（載入完、沒有任何券也沒有錯誤時不顯示）；摘要在該活動小計下列「優惠券（名稱）−$X」，最後列優惠折抵與應付金額，並註明實際金額以訂單為準。送出時 `buildCouponRequest()` 組成 `shipping.coupon = { memberCouponId, activityId }`（沒選就是 `null`）由 `createOrderFromCartItems` 帶給 `POST /orders`。券載入中不能送出。
+- 送出時券被拒（後端 409，`error.data.reason` 為 `couponUnavailable` 或 `couponBelowMinAmount`）：`utils/couponCheckout.js` 的 `getCouponRejection()` 判斷，**留在結帳頁**顯示原因、跳警告提示、重拿購物車與 coupon-options 讓顧客重選；其他 409（購物車衝突，`data` 為 `null`）照舊處理。部分成功時，失敗活動若帶 `couponReturned`（券套在建單失敗的活動上、沒被用掉），`buildPartialFailureMessage()` 在原本的部分失敗訊息後補「優惠券「名稱」沒有用掉，下次結帳還能用」（`couponCheckout.test.js` 覆蓋）。
 - `routes.js`：定義 `/checkout`。
+
+### modules/coupon/
+
+```text
+src/modules/coupon/
+├─ api/
+│  └─ couponApi.js
+├─ components/
+│  ├─ CheckoutCouponPicker.vue
+│  └─ CouponTicket.vue
+├─ pages/
+│  └─ MemberCouponsPage.vue
+├─ routes.js
+├─ styles/
+│  ├─ checkout-coupon.scss
+│  ├─ coupon-ticket.scss
+│  └─ member-coupons.scss
+└─ utils/
+   ├─ couponDisplay.js
+   ├─ couponDisplay.test.js
+   ├─ couponPicker.js
+   └─ couponPicker.test.js
+```
+
+資料夾功能：
+
+- `api/couponApi.js`：`getMyCoupons(status)` → `GET /member/coupons`（可帶 `usable` / `used` / `expired`）、`getCouponOptions(activityIds)` → `GET /checkout/coupon-options?activities=8,15`。
+- `pages/MemberCouponsPage.vue`：我的優惠券（`/member/coupons`）。一次載入全部券，用 chips 切「可使用／已使用／已過期」並顯示各自張數；已使用的券連到該訂單（訂單已被刪除時寫「用於已刪除的訂單」）。空狀態是橘色虛線框加一句話。底部說明：在結帳頁選用；訂單在「預購已完成」之前被取消，券會自動退回（退券由後端取消流程處理）。
+- `components/CouponTicket.vue`：票券卡片（左側金額／折數、右側名稱、折抵與門檻、到期日或使用的訂單）。左側票根是低彩度橘漸層（`$color-stamp` → `$color-stamp-light`）、深色字、虛線分隔，上下兩個半圓缺口（缺口填色 `var(--coupon-notch-bg, $color-canvas)`，放進白色面板時外層要把它設成白色）。已使用／已過期時票根變灰、右上角蓋一個斜的「已使用／已過期」章（文字用 `coupon.tabs.*`）。`expiryText` 有值時取代到期日那行（集點卡兌換確認用，券還沒發出）。
+- `components/CheckoutCouponPicker.vue`：結帳頁的券選擇（`v-model` 為 `{ memberCouponId, activityId }` 或 `null`）。「不使用」＋每張券的 radio；不能用的券灰掉並寫原因（例如「未達門檻：還差 NT$520（滿 NT$3,000 可用）」）。選了券且結帳有 2 個以上活動時，才出現「套用在哪個活動」，標出最划算的活動，未達門檻的活動不能選。載入失敗可重試。
+- `utils/couponDisplay.js`：券的顯示文字（`NT$` 金額、百分比券顯示成「95 折」、門檻、還差多少、台灣日期到期與剩餘天數（14 天內顯示）、各狀態張數），走 i18n（`couponDisplay.test.js` 用真的語系檔驗證）。
+- `utils/couponPicker.js`：結帳選券的純函式：`getDefaultSelection`、`selectCoupon`、`selectActivity`、`reconcileSelection`、`getSelectionDiscount`、`shouldShowActivityPicker`、`buildCouponRequest`。不能用的券（`usable=false` 或沒有符合門檻的活動）永遠不會被預設或選到（`couponPicker.test.js` 覆蓋）。
+- `routes.js`：定義 `/member/coupons`（掛在 `DefaultLayout`）。
+
+> 折扣怎麼算（百分比券 `ceil(小計 × % / 100)` 並受 `maxDiscount` 限制、固定金額券不超過小計、門檻看活動小計）全部在後端 WebAPI；前端只顯示後端回傳的 `discount` / `shortfall`。
+
+### modules/points/
+
+```text
+src/modules/points/
+├─ api/
+│  └─ pointApi.js
+├─ components/
+│  ├─ RedeemSheet.vue
+│  └─ StampGrid.vue
+├─ pages/
+│  └─ PointCardPage.vue
+├─ routes.js
+├─ styles/
+│  └─ point-card.scss
+└─ utils/
+   ├─ pointDisplay.js
+   └─ pointDisplay.test.js
+```
+
+資料夾功能（1B：點數與紀錄；1C：兌換區塊與確認面板）：
+
+- `api/pointApi.js`：`getMyPoints({ page, pageSize })` → `GET /member/points`，回 `{ balance, page, pageSize, totalCount, items }`（紀錄新的在前）；`getRedemptionRules()` → `GET /member/points/rules`（只回上架中且券種啟用的規則，點數由小到大）；`redeemPoints(ruleId)` → `POST /member/points/redeem`，成功回 `{ memberCouponId, couponName, points, balance, expiresAt }`。
+- `pages/PointCardPage.vue`：集點卡（`/member/points`，畫面 F6）。上方是一張「紙卡」（上緣印章橘條、點點紋、內圈虛線，顏色 token `$color-stamp`）：左上「CC SHOPPING · STAMP CARD」、右上大數字是目前點數、下面 8 格，8 格下面是進度條加一行「再 N 點可兌換「X」」（`findNextRedemption`：點數比目前多的規則裡最便宜的，沒有就整段不顯示；進度條 `getRedeemProgress`＝目前點數 / 該門檻）；中間「兌換」區塊（沒有上架的兌換項目時整塊不出現；讀取失敗只影響這塊，可重試），每個項目做成一張票（左邊票根寫要幾點，點數夠時票根變印章橘），本體寫券名、「無門檻．兌換後 60 天內有效」與按鈕（夠點數「5 點兌換」、不夠時停用寫「還差 3 點」），右上連到我的優惠券；點數紀錄是一條時間線（左邊圖示依 `getPointLedgerKind`：活動發點是印章橘的「＋」、收回／調整／兌換各一個線條圖示（`LEDGER_ICONS`）；右邊點數膠囊加綠、扣紅），每次 20 筆，「載入更多」接下一頁（`mergeLedgerPages` 以 `id` 去重，避免載入期間有新紀錄時 offset 分頁重複）。收回的紀錄可以點進該訂單。兌換送出後**不論成敗都關面板並重抓**第一頁紀錄與兌換項目（網路錯誤時伺服器可能已經換成功，不讓顧客停在面板上再按一次）；成功用 toast「「X」已放進「我的優惠券」」，409 依 `data.reason`（`insufficientPoints` / `ruleUnavailable`，`getRedeemRejection` / `formatRedeemRejection`）顯示原因。
+- `components/RedeemSheet.vue`：兌換確認（畫面 F7，用 `AppModal` 底部面板，不用瀏覽器 `confirm()`）：標題「用 N 點兌換「X」？」、券面（共用 `coupon/components/CouponTicket.vue`，還沒發出所以用 `expiryText` 寫「兌換後 N 天內有效」）、兌換後剩餘點數、「兌換後不能取消；券會出現在「我的優惠券」」、取消／確認兌換；送出中不能關。
+- `components/StampGrid.vue`：固定 8 格（4×2），點數 8 以內蓋幾格，超過 8 全滿、實際點數看大數字；格數和兌換門檻無關。蓋好的格子顯示印章圖 `src/assets/images/points/cc-stamp.png`（256×256 透明底 PNG，由設計原圖縮小；要換圖直接覆蓋這個檔），每格固定歪一點角度（`getStampTilt`，不用亂數，重新整理不會跳），進頁面時依序播「蓋下去」動畫（系統設定減少動態時不播）；沒蓋的格子是虛線圓圈加格號。
+- `utils/pointDisplay.js`：`buildStampSlots`、`getStampTilt`、`formatPointDelta`（`+1` / `−5` / `0`）、每筆紀錄的標題與小字（`getPointLedgerTitle` / `getPointLedgerMeta` / 圖示種類 `getPointLedgerKind`，依 `shared/constants/pointLedger.js` 的原因：活動發點＝活動名、收回＝「活動名，訂單取消或退款收回」（點數已用掉、記 0 時另一句）、後台調整＝「點數調整」（原因是後台內部紀錄，後端不回）、兌換＝「兌換 券名」；日期用台灣時區）；兌換用的 `canRedeem` / `getRedeemShortfall` / `findNextRedemption` / `getRedeemProgress` / `formatRedeemTerms`（使用條件借 `coupon/utils/couponDisplay.formatCouponCondition`）/ `toRedeemTicket` / `getRedeemRejection` / `formatRedeemRejection`，`pointDisplay.test.js` 覆蓋。
+- `routes.js`：定義 `/member/points`（掛在 `DefaultLayout`）。
+
+> 點數怎麼發、怎麼收回、能不能兌換全部在後端（AdminAPI 後台發點、取消／退款時收回、兌換規則；WebAPI 兌換時在點數鎖裡算餘額、發券與扣點同一交易）；前端只顯示 `GET /member/points` 的結果，不自己加總，按鈕停用只是提示。`points` 依賴 `coupon` 的 `CouponTicket` 與 `couponDisplay`（領域相依，`coupon` 不 import `points`）。
 
 ### modules/order/
 
@@ -748,12 +880,12 @@ src/modules/order/
 - `api/orderApi.js`：封裝訂單列表、訂單詳情、`createOrderFromCartItems()` 與 `reportBankLast5(id, bankLast5)`，打後端 `GET /orders`、`GET /orders/{id}`、`POST /orders`、`PUT /orders/{id}/bank-report`（皆需登入帶 token）。
 - `pages/OrderListPage.vue`：訂單列表頁。讀取 `route.query.stage` 決定初始階段（會員中心捷徑使用），階段篩選是 `components/OrderStageTabs.vue` 的 4 顆 chips（單列、可橫向捲動）。
 - `utils/orderStages.js`：4 個分頁（尚未結單=狀態 1、尚未付款=2、**待出貨=3、4、5、6**、已完成=7、8 含取消）與狀態碼的分組、`normalizeOrderStage`、`buildOrderListQuery`、`countOrdersByStage`（會員中心徽章用）。**這份對照是後端 WebAPI `Application/Orders/OrderStages.cs` 的鏡像**：訂單列表由**後端**依請求的 `orderStage` 參數過濾（`buildOrderListQuery` 只負責帶參數，前端不過濾），只有會員中心的徽章是前端用本檔的 `countOrdersByStage` 對全部訂單計算；兩邊分組不一致就會出現「徽章有數字、點進去列表卻缺訂單」，所以本檔必須與後端保持一致。每個狀態 1 到 8 必須恰好屬於一個分頁。「待出貨」分頁卡片上的狀態標籤仍是各訂單的實際狀態（例如「商品已入庫」）。
-- `pages/OrderDetailPage.vue`：訂單詳情簡版，接收 `id` route param。「未成團自行補日本境內運」依 `shippingFee > 0` 顯示需要／不需要，無運費時補運費付款狀態顯示不適用。有補運費時另列「補運費」一行；訂單總額顯示後端算好的 `order.grandTotal`。第一欄最上方是 `components/BankReportPanel.vue`（匯款回報）；網址帶 `?report=bank`（Email / LINE 卡片的「回填匯款後五碼」連結、列表卡片的提示）時，載入後捲到這個區塊並聚焦輸入框。
-- `components/BankReportPanel.vue`：匯款回報區塊，顯示應付總額（`grandTotal`）。顯示方式看 `utils/bankReport.js` 的 `getBankReportMode(order)`：`form`（後端 `canReportBank` 為 true：還沒回報直接顯示輸入框，回報過先顯示後五碼與「修改」）、`readonly`（不能再改但有回報過）、`hidden`（狀態 1、8，或沒回報又不能填）。輸入只留數字、全形轉半形，貼上整串帳號取最後 5 碼；送出 `reportBankLast5()` 成功後把回應的訂單交回頁面（付款狀態變「已回報匯款，確認中」），並用 `sendToOfficialAccount()` 不等結果地送「匯款回報」卡片（`orderLineCards.js` 的 `buildBankReportMessages`，條件同下單通知）。後端回 `409` 顯示「目前不能回報」、`400` 顯示格式錯。樣式在 `styles/bank-report.scss`。
+- `pages/OrderDetailPage.vue`：訂單詳情簡版，接收 `id` route param。「未成團自行補日本境內運」依 `shippingFee > 0` 顯示需要／不需要，無運費時補運費付款狀態顯示不適用。有補運費時另列「補運費」一行；訂單總額顯示後端算好的 `order.grandTotal`。訂單編號是虛線框等寬字小標籤（同訂單卡）；商品明細面板做成收據：上緣細印章橘、品項之間虛線、總計前撕線＋兩端半圓缺口。第一欄最上方是 `components/BankReportPanel.vue`（匯款回報）；網址帶 `?report=bank`（Email / LINE 卡片的「回填匯款後五碼」連結、列表卡片的提示）時，載入後捲到這個區塊並聚焦輸入框。
+- `components/BankReportPanel.vue`：匯款回報區塊，顯示應付總額（`grandTotal`）。顯示方式看 `utils/bankReport.js` 的 `getBankReportMode(order)`：`form`（後端 `canReportBank` 為 true：還沒回報直接顯示輸入框，回報過先顯示後五碼與「修改」）、`readonly`（不能再改但有回報過）、`hidden`（狀態 1、8，或沒回報又不能填）。輸入只留數字、全形轉半形，貼上整串帳號取最後 5 碼；送出 `reportBankLast5()` 成功後把回應的訂單交回頁面（付款狀態變「已回報匯款，確認中」），並用 `sendToOfficialAccount()` 不等結果地送「匯款回報」卡片（`orderLineCards.js` 的 `buildBankReportMessages`，條件同下單通知）。後端回 `409` 顯示「目前不能回報」、`400` 顯示格式錯。樣式在 `styles/bank-report.scss`：上緣細印章橘、應付金額 `$color-primary`、輸入框橘色虛線（只改平常狀態的框色，聚焦／錯誤時仍由 `.form-grid` 決定）。
 - `utils/bankReport.js`：`normalizeBankLast5Input`、`isValidBankLast5`（剛好 5 位半形數字）、`getBankReportMode`、`getBankReportHint`（列表卡片提示：`todo` 還沒回報、`reported` 已回報確認中）。能不能填只看後端 `order.canReportBank`（WebAPI `BankReportRules.CanReport`：訂單狀態 2 且付款狀態 1 / 2），前端不自己用狀態碼推算（`bankReport.test.js` 覆蓋）。
-- `components/OrderCard.vue`：訂單摘要卡片，顯示訂單編號、活動名稱、總金額、付款狀態、處理狀態、建立時間。**總金額用後端 `grandTotal`（= 商品 `total` + 補運費 `shippingFee`），前端不自行加總。** 可以回填匯款後五碼的訂單（`canReportBank`），卡片下方多一條提示（還沒回報 →「前往填寫」；已回報 → 後五碼與「確認中」），點了開訂單詳情 `?report=bank`。
+- `components/OrderCard.vue`：訂單摘要卡片，顯示訂單編號、活動名稱、總金額、付款狀態、處理狀態、建立時間。外觀像收據：上緣細的印章橘、訂單編號是虛線框等寬字小標籤、總計那段用虛線撕線＋兩端半圓缺口（填 `$color-canvas`，卡片只放在頁面底色上）。**總金額用後端 `grandTotal`（= 商品 `total` − 優惠券 `discountAmount` + 補運費 `shippingFee`），前端不自行加總。** 可以回填匯款後五碼的訂單（`canReportBank`），卡片下方多一條提示（還沒回報 →「前往填寫」；已回報 → 後五碼與「確認中」），點了開訂單詳情 `?report=bank`。
 - `components/OrderStageTabs.vue`：訂單頁的 4 個階段分頁（chips，單列、可橫向捲動），直接使用 `utils/orderStages.js` 的 `ORDER_STAGES`，樣式在 `styles/order-stage-tabs.scss`。
-- `components/OrderStatusBadge.vue`：訂單狀態 badge，搭配 `shared/constants/orderStatus.js`（由狀態碼取 i18n label 與 badge variant）。
+- `components/OrderStatusBadge.vue`：訂單狀態 badge（`status-pill` 膠囊：處理中類＝warn、已付款／完成＝success、取消＝danger、其他＝neutral），搭配 `shared/constants/orderStatus.js`（由狀態碼取 i18n label 與 badge variant）。
 - `components/StatusBadge.vue`：純顯示用的通用 badge，只接 `variant` 與 `label` props、不認得任何狀態碼；`OrderDetailPage` 用它顯示付款狀態、補運費付款狀態等非訂單狀態，樣式與 `OrderStatusBadge` 共用 `styles/status-badge.scss`。
 - `utils/paymentStatus.js`：`mapPaymentStatus(status)` 把後端 `paymentStatus`（`paid` 已付款 / `reported` 已回報匯款、確認中 / `unpaid` 待付款，其餘當 `unpaid`）對應成 i18n label key 與 badge variant（`paymentStatus.test.js` 覆蓋）。
 - `utils/orderLineCards.js`：`buildNewOrderMessages(orders, { orderUrl })` 把 `POST /orders` 回傳的 `orders` 組成要給 `liff.sendMessages()` 的 LINE Flex 訊息（「新訂單」卡片，藍色標題）。一張訂單用 bubble：活動、訂單編號、出貨方式、商品（最多 3 項，其餘寫「等共 N 項」）、訂單金額（`grandTotal`），`orderUrl` 有回網址時加「查看訂單」按鈕；多張用 carousel，每張只放活動、編號、金額，最多 12 張，超過的寫在最後一張「另外還有 N 張」。`altText` 最多 400 字。不放地址、電話。`buildBankReportMessages(order, bankLast5)` 組「匯款回報」卡片（綠色標題），沒有訂單或後五碼回空陣列。卡片是給店家看的通知，文字固定繁體中文、不走 i18n（`orderLineCards.test.js` 覆蓋）。
@@ -761,7 +893,7 @@ src/modules/order/
 - `styles/order-detail.scss`：訂單詳情頁樣式（標題列、`order-detail__meta` 與資訊 grid）。
 - `routes.js`：定義 `/orders` 與 `/orders/:id`。
 
-> 訂單金額欄位：後端 `OrderResult` 回傳 `total`（商品）、`shippingFee`（補運費）、`shippingPaymentStatus`（none/unpaid/paid）與計算好的 `grandTotal`（= total + shippingFee）。前端一律顯示 `grandTotal`，衍生加總在後端完成。
+> 訂單金額欄位：後端 `OrderResult` 回傳 `total`（商品）、`shippingFee`（補運費）、`shippingPaymentStatus`（none/unpaid/paid）、`discountAmount`（優惠券折抵，沒用券為 0）、`couponName`（用了哪張券由後端 JOIN 券種帶出目前名稱，沒用券為 `null`）與計算好的 `grandTotal`（= total − discountAmount + shippingFee）。前端一律顯示 `grandTotal`，衍生加總在後端完成。有折抵時：訂單詳情多列「商品小計」與「優惠券（名稱）−$X」；列表卡片在總金額下小字寫折抵；匯款回報區塊註明應付總額已扣優惠券；LINE 新訂單／匯款回報卡片多一列「優惠券」（`orderLineCards.js` 的 `discountRow`）。
 
 ### modules/auth/
 
@@ -790,7 +922,7 @@ src/modules/auth/
 - `utils/loginFailure.js`：`resolveLoginFailureRoute(error)`（router guard 的登入失敗導向，純函式、有測試）與 `LOGIN_ERROR`（`/auth/login?error=` 的值：`liff`、`disabled`）。
 - `pages/LoginPage.vue`：登入頁／重試入口（LIFF 流程主要由 router guard 驅動）。`?error=disabled` 時顯示「此帳號目前無法使用，如有疑問請聯絡客服。」並隱藏登入按鈕（帳號被後台停用，重試也只會回到這裡）。
 - `pages/LineCallbackPage.vue`：LINE callback 防呆頁（LIFF 不走 OAuth callback，僅作降級導回）。
-- `pages/AddFriendPage.vue`：非官方帳號好友時的加好友頁，連到 `VITE_LINE_ADD_FRIEND_URL`。
+- `pages/AddFriendPage.vue`：非官方帳號好友時的加好友頁，連到 `VITE_LINE_ADD_FRIEND_URL`。有暫存的邀請碼（`shared/utils/pendingInvite.js`）時多一行「加好友後回來填會員資料，邀請碼已經幫你記住了」。
 - `routes.js`：定義 `/auth/login`、`/auth/line/callback`、`/auth/add-friend`，並將 `/auth` redirect 到 login。
 
 > 登入流程的編排（LIFF init／好友檢查／dev-login 分支）集中在 `src/router/index.js` 的 `beforeEach`，見「LINE LIFF 登入流程」一節。
@@ -807,21 +939,37 @@ src/modules/member/
 ├─ pages/
 │  ├─ AddressBookPage.vue
 │  ├─ MemberHomePage.vue
+│  ├─ MemberInvitePage.vue
 │  └─ ProfilePage.vue
 ├─ routes.js
-└─ styles/
-   ├─ address-book.scss
-   ├─ address-form.scss
-   └─ member-home.scss
+├─ styles/
+│  ├─ address-book.scss
+│  ├─ address-form.scss
+│  ├─ member-home.scss
+│  └─ member-invite.scss
+└─ utils/
+   ├─ birthday.js
+   ├─ birthday.test.js
+   ├─ inviteCodeFormat.js
+   ├─ inviteCodeFormat.test.js
+   ├─ inviteProfile.js
+   ├─ inviteProfile.test.js
+   ├─ inviteShareText.js
+   └─ inviteShareText.test.js
 ```
 
 資料夾功能：
 
-- `api/memberApi.js`：封裝會員資料、更新會員資料與地址清單 API。
-- `pages/MemberHomePage.vue`：會員中心首頁（`/member`），提供訂單階段捷徑（導向 `/orders?stage=`）、個人資料／地址／指南／公告選單與客服連結。
+- `api/memberApi.js`：封裝會員資料、更新會員資料與地址清單 API；邀請好友（1D）`getMemberInvite()` → `GET /member/invite`、`checkInviteCode(code)` → `GET /member/invite/check?code=`（碼一定 `encodeURIComponent`）。
+- `pages/MemberHomePage.vue`：會員中心首頁（`/member`）。最上面是會員卡（紙卡，頭像、名字、email，頭像用 `GET /member/profile` 的 `pictureUrl`（LINE 大頭貼，登入／背景刷新時同步），沒有、非 http(s) 或圖片載入失敗就退回名字首字；下半部「可用優惠券」「目前點數」兩格連到各自頁面；讀不到顯示「–」不顯示 0）；訂單階段是一列四格圖示捷徑（導向 `/orders?stage=`，有訂單時圖示右上角橘色數字，`aria-label` 帶筆數）；個人資料／地址／我的優惠券（徽章＝可使用張數，`coupon/api/couponApi` 的 `getMyCoupons('usable')`）／集點卡（徽章＝目前點數，`points/api/pointApi` 的 `getMyPoints({ pageSize: 1 })`，0 點不顯示）／邀請好友（只在 `profile.inviteEnabled` 時出現）／指南／公告選單與客服連結。
+- `pages/MemberInvitePage.vue`：邀請好友頁（`/member/invite`，1D，畫面 F8）。顯示我的邀請碼（等寬字、分大小寫）、「複製邀請碼」「複製連結」（`utils/inviteShareText.js` 組整段邀請訊息 → `shared/utils/clipboard.js` 的 `copyText`；成功按鈕變「✓ 已複製」2 秒並出現提示，失敗就展開文字讓人長按複製；沒設 `VITE_LIFF_ID` 時組不出連結，「複製連結」不出現）、兩邊的獎勵券（`coupon/utils/couponDisplay` 的折扣與門檻文字）、已邀請的人（名字由後端遮字，最多回 100 筆，總數看 `invitedCount`）。外觀和集點卡同一套：邀請碼區塊是紙卡（上緣印章橘、點點紋、`member.invite.cardBrand` 小字），邀請碼框是橘色虛線；獎勵做成兩張小券（左側票根寫「你拿到」橘色／「好友拿到」黃色，有半圓缺口）；好友名單左邊是圓形頭像（遮字後名字的第一個字，`friendInitial`）＋名字與日期，右邊綠色「已拿券」膠囊；沒有好友時只顯示一句說明。`enabled=false`（後台關閉）時只顯示說明與已邀請的人。
 - `pages/ProfilePage.vue`：會員資料頁。
-- `pages/AddressBookPage.vue`：會員地址簿頁。
-- `components/ProfileForm.vue`：會員資料表單。
+- `pages/AddressBookPage.vue`：會員地址簿頁。「預設」標籤用 `stamp-pill`；編輯／刪除等按鈕滑過淡橘底（刪除滑過淡紅），樣式在 `styles/address-book.scss`。
+- `components/ProfileForm.vue`：會員資料表單。生日選填（`<input type="date">`，範圍 1900-01-01～台灣今天）；後端 `birthdayLocked` 為 true（填過）就唯讀並提示「填錯請聯絡客服」，送出時不帶 `birthday`。`utils/birthday.js` 的 `toBirthdayPayload`：鎖住 → 不送、空白 → `null`（後端當「不改」）（`birthday.test.js` 覆蓋）。`ProfilePanel` 收到 400 時顯示後端訊息，送過生日就重拿會員資料。
+- **邀請碼欄位（1D，畫面 F9）**：只在後端 `canEnterInviteCode=true` 時出現（第一次填會員資料、沒有訂單、沒被邀請過，且功能開著）；`autocapitalize="off"`、`autocorrect="off"`、`spellcheck="false"`、等寬字。`utils/inviteCodeFormat.js` 的 `isInviteCodeFormat` 和 WebAPI `InviteCodeRules` 同一組規則（10 碼、大寫小寫數字 `@ $ -` 各至少一個、去掉 `I O l o 0 1`），**格式對了才打 `invite/check`，而且停手 0.5 秒才送**（每分鐘只能 3 次）；打滿 10 碼或按儲存時才提示格式不對。檢查通過顯示「✓ 王＊明 的邀請碼．儲存後你會拿到「券名」」。`notFound` / `ownCode` 會擋住儲存（要改碼或清空），`tooManyAttempts`（429）與網路錯誤不擋（存檔時後端會再檢查）。`utils/inviteProfile.js` 的 `withInviteCode` 只在能填且有填時帶 `inviteCode`（不能填的人帶碼會整筆被 400 `alreadyUsed` 擋下）。
+  - 暫存碼：`ProfilePanel` 打開時用 `resolvePendingInvite(profile)`：能填 → 帶入 `pendingInvite`；`inviteCodeClosedReason='alreadyUsed'` → 清掉暫存；`'disabled'` → 保留暫存（後台可能只是暫時關）。帶碼存檔成功也清掉。
+  - 檢查或存檔回 `alreadyUsed` / `disabled`：只在畫面上收起欄位（`inviteClosed`），不重拿會員資料，免得蓋掉還沒存的輸入；`alreadyUsed` 同時清暫存。帶碼存檔被擋時會員資料也沒存，提示文字用語系檔 `member.invite.reason.*`（和 WebAPI `InviteRejectReasons` 同一組值）。
+- `utils/inviteShareText.js`：`buildInviteLink(buildLiffUrl(), code)` → `https://liff.line.me/{LIFF ID}?invite=`＋`encodeURIComponent(code)`；`buildInviteShareText({ mode, code, link, couponName }, t)` 組兩段邀請訊息（文字在 `member.invite.share.link` / `.code`）：都以「CC日本動漫代購歡迎你的加入！🎁」開頭；連結版網址自己一行放最後、後面不接字；邀請碼版碼放最後一行、不附網址也不附大小寫提醒（`inviteShareText.test.js` 用真的兩份語系檔檢查）。
 - `components/AddressForm.vue`：地址表單。`useAddressDraft` 只在明確成功 reset token 後清空，API failure 保留完整輸入並保留目前物流方式。
 - `components/AddressPanel.vue`：地址 mutation 共用 `useAddressBook` lock；save/default/delete 成功後以 GET reconciliation，mutation 開始即讓舊 reload response 失效。
 - `routes.js`：定義 `/member`、`/member/profile` 與 `/member/addresses`。
@@ -849,7 +997,7 @@ src/modules/info/
 資料夾功能：
 
 - `pages/*`：四個靜態內容頁——隱私權政策（`/privacy`）、服務條款（`/terms`）、購物須知（`/purchase-notice`）、使用指南（`/guide`）。
-- `components/InfoArticle.vue`：這些頁面共用的文章版型（標題、更新日期、可展開收合的章節）。
+- `components/InfoArticle.vue`：這些頁面共用的文章版型（標題、更新日期、可展開收合的章節）。每節是一張卡片，展開中的那節（`.is-open`）左邊一條印章橘；開頭說明是奶油色底的提示框。
 - `routes.js`：定義上述四條路由；路由名稱列在 `router/index.js` 的 `PUBLIC_ROUTE_NAMES`（路由守衛不要求先登入）。
 
 ## LINE LIFF 登入流程
@@ -865,6 +1013,10 @@ src/modules/info/
 ### LIFF 深連結
 
 從 `https://liff.line.me/{LIFF ID}/orders/1?from=oa` 打開時，LINE 先落在 endpoint `?liff.state=%2Forders%2F1%3Ffrom%3Doa`，要等 `liff.init()` 用 `location.replace` 轉到真正的頁面。所以 guard 在「已有 session」時，只要網址還帶 `liff.state`（`shared/utils/entrySource.js` 的 `hasPendingLiffState`）就先 `ensureLiffReady()`，不然會停在首頁。沒有 session 時 LIFF 流程本來就會 `ensureLiffReady()`。
+
+### 邀請連結（1D）
+
+邀請連結是 `https://liff.line.me/{LIFF ID}?invite=Kq7%40Xm3%24Tn`（碼 `encodeURIComponent`，`@`→`%40`、`$`→`%24`）。guard 每次導頁在 `rememberEntrySource` 之後馬上呼叫 `rememberPendingInvite(to.query)`（`shared/utils/pendingInvite.js`）：網址上的 `invite`，或還沒轉址的 `liff.state` 裡的 `invite`（`entrySource.js` 的 `readInviteParam`），存進 localStorage 7 天。一定要在導去 `/auth/add-friend` **之前**存：新朋友多半還不是好友，加完好友通常從官方帳號重新打開，網址上的碼已經不在了。到會員資料頁時自動帶入邀請碼欄位，綁定成功或 `inviteCodeClosedReason='alreadyUsed'` 時清掉，`disabled` 時保留（見 `modules/member/`）。
 
 ### 送訊息到官方帳號（下單通知、匯款回報）
 
@@ -905,7 +1057,7 @@ shared
 規則：
 
 - `shared` 不能 import `modules`。**唯一的既有例外**：`shared/api/httpClient.js` 在處理 401 時以**動態 import** 取用 `modules/auth/stores/authStore`（以及 `app/router`），目的是避免與 authStore 形成循環相依；不要在其他 shared 檔案仿效。
-- module 之間盡量不要直接互相 import；若真的有跨 module 共用需求，優先抽到 `shared`。既有的例外：`member/pages/MemberHomePage.vue` 直接 import `order/utils/orderStages`（`ORDER_STAGES`、`countOrdersByStage`）與 `order/api/orderApi`（`getOrders`）來計算會員中心的訂單徽章；`checkout/pages/CheckoutPage.vue` 直接使用 `member/api/memberApi`（物流方式、會員資料、地址）、`order/api/orderApi`（建單）、`order/utils/orderLineCards`（下單後送官方帳號的新訂單卡片）、`cart/stores/cartStore`（購物車與勾選狀態）與 `cart/utils/cartSelection`（`parseActivityIds`，解析結帳網址）。若之後要整理，可把 `orderStages.js` 移到 `shared`。
+- module 之間盡量不要直接互相 import；若真的有跨 module 共用需求，優先抽到 `shared`。既有的例外：`member/pages/MemberHomePage.vue` 直接 import `order/utils/orderStages`（`ORDER_STAGES`、`countOrdersByStage`）與 `order/api/orderApi`（`getOrders`）來計算會員中心的訂單徽章；`checkout/pages/CheckoutPage.vue` 直接使用 `member/api/memberApi`（物流方式、會員資料、地址）、`order/api/orderApi`（建單）、`order/utils/orderLineCards`（下單後送官方帳號的新訂單卡片）、`cart/stores/cartStore`（購物車與勾選狀態）與 `cart/utils/cartSelection`（`parseActivityIds`，解析結帳網址）、`coupon/api/couponApi`、`coupon/utils/couponPicker` 與 `coupon/components/CheckoutCouponPicker`（結帳選券）；`member/pages/MemberHomePage.vue` 也用 `coupon/api/couponApi`（可使用券張數徽章）；`member/pages/MemberInvitePage.vue` 用 `coupon/utils/couponDisplay`（邀請獎勵券的折扣、門檻與日期文字）。若之後要整理，可把 `orderStages.js` 移到 `shared`。
 - page 可以協調 store、API、route params 與元件，但應避免塞入過多可重用邏輯。
 - component 應以 props/emit 為主要介面，避免直接知道太多外部狀態。
 - API function 應隱藏 endpoint 細節，讓 page/store 呼叫語意化函式。
@@ -1055,9 +1207,19 @@ src/modules/activity/composables/useWorksCatalog.test.js
 src/modules/auth/utils/loginFailure.test.js
 src/modules/cart/stores/cartHydration.test.js
 src/modules/cart/utils/cartMapper.test.js
+src/modules/checkout/utils/couponCheckout.test.js
+src/modules/coupon/utils/couponDisplay.test.js
+src/modules/coupon/utils/couponPicker.test.js
+src/modules/points/utils/pointDisplay.test.js
 src/modules/home/utils/activityFilters.test.js
+src/modules/home/utils/countdown.test.js
+src/modules/home/utils/swipe.test.js
 src/modules/member/composables/useAddressBook.test.js
 src/modules/member/composables/useAddressDraft.test.js
+src/modules/member/utils/birthday.test.js
+src/modules/member/utils/inviteCodeFormat.test.js
+src/modules/member/utils/inviteProfile.test.js
+src/modules/member/utils/inviteShareText.test.js
 src/modules/order/utils/bankReport.test.js
 src/modules/order/utils/orderLineCards.test.js
 src/modules/order/utils/orderStages.test.js
@@ -1077,7 +1239,11 @@ src/shared/constants/features.test.js
 src/shared/constants/inputLimits.test.js
 src/shared/constants/locales.test.js
 src/shared/constants/quantity.test.js
+src/shared/directives/focusBand.test.js
+src/shared/directives/inView.test.js
 src/shared/utils/activityOrderable.test.js
+src/shared/utils/clipboard.test.js
+src/shared/utils/countUp.test.js
 src/shared/utils/date.test.js
 src/shared/utils/debounce.test.js
 src/shared/utils/entrySource.test.js
@@ -1085,6 +1251,7 @@ src/shared/utils/html.test.js
 src/shared/utils/htmlRenderingGuard.test.js
 src/shared/utils/money.test.js
 src/shared/utils/officialShipping.test.js
+src/shared/utils/pendingInvite.test.js
 src/shared/utils/storage.test.js
 ```
 

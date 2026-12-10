@@ -82,6 +82,7 @@ const pageItems = computed(() => {
 
 <style scoped lang="scss">
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .app-pagination {
   display: flex;
@@ -116,12 +117,40 @@ const pageItems = computed(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
 }
 
+@media (hover: hover) {
+  .app-pagination__arrow:hover:not(:disabled),
+  .app-pagination__page:hover:not(.is-active) {
+    border-color: rgba($color-stamp, 0.32);
+  }
+}
+
+// 手機按下：框變淡橘、縮一下
+.app-pagination__arrow:active:not(:disabled),
+.app-pagination__page:active:not(.is-active) {
+  border-color: rgba($color-stamp, 0.32);
+  background: $color-stamp-soft;
+  transform: scale(0.93);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-pagination__arrow:active:not(:disabled),
+  .app-pagination__page:active:not(.is-active) {
+    transform: none;
+  }
+}
+
+.app-pagination__arrow:focus-visible,
+.app-pagination__page:focus-visible {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
+}
+
+// 目前頁：和篩選 chip 同一組印章橘
 .app-pagination__page.is-active {
-  background: $color-ink;
-  border-color: $color-ink;
-  color: #fff;
+  @include chip-active;
   cursor: default;
 }
 

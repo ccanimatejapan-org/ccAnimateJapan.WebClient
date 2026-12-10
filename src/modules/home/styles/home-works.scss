@@ -1,3 +1,29 @@
 .home-works {
   min-width: 0;
 }
+
+// 作品磚捲進畫面時依序淡入上浮（每塊只播一次，v-in-view）；右欄晚 70ms
+.work-tile[data-reveal]:not([data-inview]) {
+  opacity: 0;
+}
+
+.work-tile[data-inview] {
+  animation: home-tile-in 0.45s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+.work-tile:nth-child(2n)[data-inview] {
+  animation-delay: 70ms;
+}
+
+@keyframes home-tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-tile[data-inview] {
+    animation: none;
+  }
+}

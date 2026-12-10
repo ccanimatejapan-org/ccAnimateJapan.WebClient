@@ -39,7 +39,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #966419;
+  outline: 3px solid $color-focus;
   outline-offset: 3px;
 }
 

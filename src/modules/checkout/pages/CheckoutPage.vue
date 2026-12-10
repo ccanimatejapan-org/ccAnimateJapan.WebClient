@@ -59,6 +59,19 @@
             autocomplete="tel"
           />
         </div>
+
+        <div v-if="showCouponBlock" class="checkout__block panel">
+          <h2 class="panel__title">{{ t('checkout.coupon.title') }}</h2>
+          <CheckoutCouponPicker
+            :model-value="couponSelection"
+            :options="couponOptions"
+            :loading="couponLoading"
+            :failed="couponFailed"
+            :notice="couponNotice"
+            @update:model-value="onCouponChange"
+            @retry="loadCouponOptions"
+          />
+        </div>
       </div>
 
       <aside class="checkout__summary panel">
@@ -72,6 +85,10 @@
             <div class="summary-row checkout__group-row">
               <span>{{ group.activityName || t("activity.unnamed") }}</span>
               <AppPrice :value="group.subtotal" />
+            </div>
+            <div v-if="couponDiscount > 0 && couponSelection?.activityId === group.activityId" class="summary-row checkout__group-row checkout__discount">
+              <span>{{ t('checkout.coupon.summaryLine', { name: couponName }) }}</span>
+              <span>−<AppPrice :value="couponDiscount" /></span>
             </div>
             <OfficialShippingCard
               class="checkout__group-shipping"
@@ -92,11 +109,22 @@
           <span>{{ t('cart.totalQuantity') }}</span>
           <strong>{{ cart.selection.totalQuantity }}</strong>
         </div>
-        <div class="summary-row checkout__total">
+        <div class="summary-row" :class="{ checkout__total: couponDiscount === 0 }">
           <span>{{ t('cart.subtotal') }}</span>
           <AppPrice :value="cart.selection.subtotal" />
         </div>
-        <AppButton class="checkout__submit" :disabled="isSubmitting" @click="placeOrder">
+        <template v-if="couponDiscount > 0">
+          <div class="summary-row checkout__discount">
+            <span>{{ t('checkout.coupon.discountTotal') }}</span>
+            <span>−<AppPrice :value="couponDiscount" /></span>
+          </div>
+          <div class="summary-row checkout__total">
+            <span>{{ t('checkout.coupon.payable') }}</span>
+            <AppPrice :value="payableTotal" />
+          </div>
+          <p class="checkout__hint">{{ t('checkout.coupon.previewHint') }}</p>
+        </template>
+        <AppButton class="checkout__submit" :disabled="isSubmitting || couponLoading" @click="placeOrder">
           {{ isSubmitting ? t('checkout.submitting') : t('checkout.placeOrder') }}
         </AppButton>
       </aside>
@@ -123,8 +151,19 @@ import { getAddresses, getDeliveryTypes, getProfile } from '@/modules/member/api
 import { createOrderFromCartItems } from '@/modules/order/api/orderApi';
 import { buildNewOrderMessages } from '@/modules/order/utils/orderLineCards';
 import { buildLiffUrl, sendToOfficialAccount } from '@/shared/composables/liffClient';
+import { getCouponOptions } from '@/modules/coupon/api/couponApi';
+import CheckoutCouponPicker from '@/modules/coupon/components/CheckoutCouponPicker.vue';
+import {
+  buildCouponRequest,
+  findCoupon,
+  getCoupons,
+  getDefaultSelection,
+  getSelectionDiscount,
+  reconcileSelection
+} from '@/modules/coupon/utils/couponPicker';
 import DeliveryMethodPicker from '../components/DeliveryMethodPicker.vue';
 import AddressPicker from '../components/AddressPicker.vue';
+import { buildPartialFailureMessage, formatCouponRejection, getCouponRejection } from '../utils/couponCheckout';
 
 const route = useRoute();
 const router = useRouter();
@@ -144,6 +183,24 @@ const newAddress = ref('');
 const newAddressName = ref('');
 const saveAddress = ref(false);
 const recipientPhone = ref('');
+
+// 優惠券：選項由後端試算（coupon-options），selection 為 { memberCouponId, activityId } 或 null（不使用）。
+const couponOptions = ref(null);
+const couponSelection = ref(null);
+const couponLoading = ref(false);
+const couponFailed = ref(false);
+const couponChoseNone = ref(false);
+const couponNotice = ref('');
+let couponRequestId = 0;
+
+const checkoutActivityIds = computed(() => cart.selectedGroups.map((group) => group.activityId));
+const couponDiscount = computed(() => getSelectionDiscount(couponOptions.value, couponSelection.value));
+const couponName = computed(() => findCoupon(couponOptions.value, couponSelection.value?.memberCouponId)?.name || '');
+const payableTotal = computed(() => Math.max(0, cart.selection.subtotal - couponDiscount.value));
+// 沒有任何券（也沒在載入、沒出錯）就不顯示這一區。
+const showCouponBlock = computed(
+  () => couponLoading.value || couponFailed.value || Boolean(couponNotice.value) || getCoupons(couponOptions.value).length > 0
+);
 
 const selectedMethod = computed(() => deliveryTypes.value.find((type) => type.id === selectedMethodId.value) || null);
 const selectedKind = computed(() => selectedMethod.value?.addressKind ?? ADDRESS_KIND.NONE);
@@ -203,7 +260,38 @@ onMounted(async () => {
   recipientPhone.value = profile.value.phone || '';
   selectedMethodId.value = deliveryTypes.value[0]?.id ?? null;
   ready.value = true;
+  loadCouponOptions();
 });
+
+// 第一次載入帶入最划算的組合；之後重拿（例如送出時券被拒）時保留仍有效的選擇或顧客選的「不使用」。
+async function loadCouponOptions() {
+  const requestId = ++couponRequestId;
+  const isFirstLoad = couponOptions.value === null;
+  couponLoading.value = true;
+  couponFailed.value = false;
+  try {
+    const options = await getCouponOptions(checkoutActivityIds.value);
+    if (requestId !== couponRequestId) return;
+    couponOptions.value = options;
+    couponSelection.value = isFirstLoad
+      ? getDefaultSelection(options)
+      : reconcileSelection(options, couponSelection.value, { choseNone: couponChoseNone.value });
+  } catch (error) {
+    if (requestId !== couponRequestId) return;
+    console.warn('[checkout] load coupon options failed', error);
+    couponFailed.value = true;
+    couponOptions.value = null;
+    couponSelection.value = null;
+  } finally {
+    if (requestId === couponRequestId) couponLoading.value = false;
+  }
+}
+
+function onCouponChange(selection) {
+  couponSelection.value = selection;
+  couponChoseNone.value = selection === null;
+  couponNotice.value = '';
+}
 
 async function placeOrder() {
   const checkoutItems = cart.selection.items;
@@ -225,7 +313,8 @@ async function placeOrder() {
 
   const shipping = {
     deliveryTypeId: selectedMethodId.value,
-    recipientPhone: recipientPhone.value.trim() || null
+    recipientPhone: recipientPhone.value.trim() || null,
+    coupon: buildCouponRequest(couponOptions.value, couponSelection.value, checkoutActivityIds.value)
   };
 
   if (needsAddress.value) {
@@ -283,6 +372,22 @@ async function placeOrder() {
       router.replace({ name: ROUTE_NAMES.MEMBER_PROFILE });
       return;
     }
+
+    // 券不能用或不到門檻：整筆沒建單。留在結帳頁、顯示原因，重拿購物車與券的選項讓顧客重選。
+    const rejection = getCouponRejection(error);
+    if (rejection) {
+      const message = formatCouponRejection(rejection, t);
+      couponNotice.value = message;
+      ui.showToast({ type: 'warning', title: t('checkout.coupon.rejectedTitle'), message, duration: 5200 });
+      await cart.hydrate();
+      if (!cart.selection.activityCount) {
+        router.replace({ name: ROUTE_NAMES.CART });
+        return;
+      }
+      await loadCouponOptions();
+      return;
+    }
+
     await cart.hydrate();
     ui.showToast({
       type: 'warning',
@@ -312,16 +417,13 @@ function notifyOfficialAccount(orders) {
   }
 }
 
+// 套券的活動沒成立時（couponReturned），提示券沒有用掉、下次還能用。
 function showPartialFailureToast(failures, options = {}) {
-  const names = failures
-    .map((failure) => failure.activityName || failure.activityId || t('activity.unnamed'))
-    .join('、');
-
   ui.showToast({
     type: 'warning',
     queue: Boolean(options.queue),
     title: t('cart.toast.submitFailedTitle'),
-    message: t('checkout.partialFailureMessage', { names }),
+    message: buildPartialFailureMessage(failures, t),
     duration: 5200
   });
 }
@@ -329,6 +431,7 @@ function showPartialFailureToast(failures, options = {}) {
 
 <style scoped lang="scss">
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .checkout__layout {
   display: grid;
@@ -369,9 +472,7 @@ function showPartialFailureToast(failures, options = {}) {
 }
 
 .checkout__field:focus {
-  border-color: #b98f42;
-  box-shadow: 0 0 0 3px rgba(245, 207, 102, 0.35);
-  outline: none;
+  @include field-focus;
 }
 
 .checkout__save {
@@ -387,12 +488,14 @@ function showPartialFailureToast(failures, options = {}) {
 .checkout__save input {
   width: 20px;
   height: 20px;
-  accent-color: #b98f42;
+  accent-color: $color-stamp;
 }
 
+// 訂單摘要做成收據：上緣細印章橘，應付金額前用虛線撕線＋兩端半圓缺口（同 CartSummary／OrderCard）
 .checkout__summary {
   display: grid;
   gap: 10px;
+  border-top: 3px solid rgba($color-stamp, 0.75);
 }
 
 .checkout__summary .panel__title {
@@ -419,10 +522,16 @@ function showPartialFailureToast(failures, options = {}) {
   gap: 8px;
 }
 
+.checkout__group + .checkout__group {
+  padding-top: 12px;
+  border-top: 1px dashed $color-border;
+}
+
 .checkout__group-row {
   padding-top: 0;
   border-bottom: 0;
   padding-bottom: 0;
+  font-weight: 650;
 }
 
 .checkout__group-row span {
@@ -434,13 +543,43 @@ function showPartialFailureToast(failures, options = {}) {
   align-self: start;
 }
 
-.checkout__total {
-  align-items: center;
+.checkout__summary .summary-row:has(+ .checkout__total) {
   border-bottom: 0;
 }
 
+.checkout__total {
+  position: relative;
+  align-items: center;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1.5px dashed $color-border;
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+// 撕線兩端的半圓缺口：panel padding 18 + 邊框 1 + 半徑 8；摘要放在頁面底色上，填 canvas 色
+.checkout__total {
+  @include tear-notches-x(-27px);
+}
+
 .checkout__total .app-price {
-  font-size: 1.3rem;
+  color: $color-primary;
+  font-size: 1.35rem;
+}
+
+.checkout__discount {
+  color: $color-danger;
+}
+
+.checkout__discount > span:last-child {
+  flex: none;
+  white-space: nowrap;
+}
+
+.checkout__hint {
+  margin: 0;
+  color: $color-muted;
+  font-size: 0.76rem;
 }
 
 .checkout__submit {

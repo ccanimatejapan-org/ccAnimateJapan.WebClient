@@ -2,6 +2,7 @@
 // - buildNewOrderMessages：結帳成功後的「新訂單」卡片（POST /orders 回傳的 orders）
 // - buildBankReportMessages：回填匯款後五碼後的「匯款回報」卡片
 // 卡片是給店家看的通知，文字固定用繁體中文（不走 i18n）；訂單內容一律以後台為準。
+// 金額用後端的 grandTotal（已扣優惠券、含補運費）；用了優惠券的訂單多一行「優惠券 券名 −NT$ X」。
 // 不放地址、電話，聊天紀錄裡不留個資。
 
 // LINE 的限制：carousel 最多 12 張、altText 最多 400 字。
@@ -43,6 +44,20 @@ function orderAmount(order) {
 
 function formatAmount(amount) {
   return Math.round(amount).toLocaleString('en-US');
+}
+
+// 優惠券折抵：沒用券回 null。金額（grandTotal）後端已扣過，這一行只是讓店家看得出為什麼比小計少。
+function discountRow(order) {
+  const discount = Number(order?.discountAmount);
+  if (!Number.isFinite(discount) || discount <= 0) return null;
+  const name = String(order?.couponName ?? '').trim();
+  const amount = `−NT$ ${formatAmount(discount)}`;
+  return textRow('優惠券', name ? `${truncate(name, MAX_PRODUCT_NAME_LENGTH)} ${amount}` : amount);
+}
+
+function withDiscountRow(order) {
+  const row = discountRow(order);
+  return row ? [row] : [];
 }
 
 function orderNumber(order) {
@@ -110,6 +125,7 @@ function detailedBubble(order, orderUrl) {
         ...(items.length > 0
           ? [{ type: 'separator' }, { type: 'box', layout: 'vertical', spacing: 'xs', contents: items }, { type: 'separator' }]
           : []),
+        ...withDiscountRow(order),
         textRow('訂單金額', `NT$ ${formatAmount(orderAmount(order))}`)
       ]
     }
@@ -131,6 +147,7 @@ function compactBubble(order, position, extraCount) {
   const contents = [
     textRow('活動', displayText(order?.activityName)),
     textRow('訂單編號', orderNumber(order)),
+    ...withDiscountRow(order),
     textRow('訂單金額', `NT$ ${formatAmount(orderAmount(order))}`)
   ];
   if (extraCount > 0) {
@@ -201,6 +218,7 @@ export function buildBankReportMessages(order, bankLast5) {
         textRow('活動', displayText(order.activityName)),
         textRow('訂單編號', orderNumber(order)),
         textRow('帳號後五碼', code),
+        ...withDiscountRow(order),
         textRow('應付總額', `NT$ ${formatAmount(orderAmount(order))}`),
         { type: 'separator' },
         { type: 'text', text: '我已完成匯款，麻煩幫我確認，謝謝！', size: 'sm', color: COLORS.note, wrap: true }

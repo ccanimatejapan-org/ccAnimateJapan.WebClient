@@ -57,6 +57,12 @@
     "note": "Cart updates will let you know right away",
     "bannerAriaLabel": "Main visual",
     "bannerSlideAriaLabel": "Slide {num}",
+    "bannerAlt": {
+      "main": "CC Shopping, a Japanese anime goods shop. Pricing: item prices require a second payment for international shipping. Pickup options: 7-ELEVEN Myship, home delivery, meet-up in Taichung, meet-up in Tainan.",
+      "notice": "Notes. International shipping: small bumps are unavoidable when shipping from overseas, so please think twice before ordering if box damage bothers you. After-sales: purchases are made to order, so apart from major defects we can't accept returns or exchanges for personal reasons (color differences, wrong purchases). Arrival time: the official release date plus 1–2 weeks of international consolidated shipping. Refund calculation: total paid − total of goods actually purchased = refund amount.",
+      "rule": "Rules for minors. Minors must first get consent from a legal guardian. Once payment is made, consent is considered given, and orders can't be canceled or refunded later because a parent didn't approve.",
+      "invite": "CC Shopping, a Japanese anime goods shop. Invite friends to join and get a coupon. Invite your friends now!"
+    },
     "featuredEyebrow": "Event picks",
     "featuredTitle": "Featured activities",
     "viewProducts": "View goods",
@@ -90,6 +96,15 @@
     "popular": {
       "title": "Popular activities",
       "rank": "No. {rank}"
+    },
+    "pulse": {
+      "label": "Activity updates",
+      "endingSoon": "{count} event ends within a week | {count} events end within a week",
+      "latest": "{count} new event in the last two weeks | {count} new events in the last two weeks"
+    },
+    "countdown": {
+      "today": "Ends today",
+      "days": "{days} day left | {days} days left"
     },
     "searchPlaceholder": "Which title or event are you looking for?",
     "shortcuts": {
@@ -339,9 +354,13 @@
     "shippingRequired": "Required",
     "shippingNotRequired": "Not required",
     "backToList": "Back to my orders",
+    "subtotalLabel": "Items subtotal",
+    "couponLabel": "Coupon ({name})",
+    "couponLabelUnnamed": "Coupon",
     "bankReport": {
       "title": "Payment report",
       "amountLabel": "Amount due",
+      "discountIncluded": "Coupon discount of {amount} already deducted",
       "accountHint": "See the PDF attached to the confirmation email for our bank account",
       "inputLabel": "Last 5 digits of your bank account",
       "inputPlaceholder": "e.g. 12345",
@@ -381,7 +400,8 @@
     "addFriend": "Add Official Account",
     "liffError": "LINE login failed to start. Please refresh and try again.",
     "accountDisabled": "This account is currently unavailable. Please contact customer service if you have any questions.",
-    "recheckFriend": "I've added — re-check"
+    "recheckFriend": "I've added — re-check",
+    "pendingInviteHint": "After adding us as a friend, come back and fill in your profile. We've saved your invite code."
   },
   "member": {
     "eyebrow": "Member",
@@ -424,11 +444,65 @@
       "fallbackName": "Member",
       "viewAllOrders": "View all",
       "orderCount": "{count} orders",
-      "noOrders": "No orders yet",
-      "support": "Support & community"
+      "support": "Support & community",
+      "coupons": "My coupons",
+      "couponCount": "{count} available",
+      "points": "Stamp card",
+      "pointCount": "{count} pts",
+      "statCoupons": "Coupons",
+      "statPoints": "Points",
+      "invite": "Invite friends"
     },
     "profileDesc": "Complete your contact details so every order arrives safely.",
-    "addressBookDesc": "Type less at your next checkout."
+    "addressBookDesc": "Type less at your next checkout.",
+    "birthday": "Birthday",
+    "birthdayHint": "Optional. It can't be changed once saved.",
+    "birthdayLockedHint": "Your birthday can't be changed once saved. Contact us if it's wrong.",
+    "birthdayInvalid": "Please choose a date between 1900/01/01 and today",
+    "invite": {
+      "eyebrow": "INVITE",
+      "cardBrand": "CC SHOPPING · INVITE",
+      "title": "Invite friends",
+      "desc": "When a friend enters your invite code the first time they fill in their profile, you each get a coupon.",
+      "myCode": "My invite code",
+      "codeHint": "Case-sensitive. Friends who open your link get the code filled in automatically.",
+      "copyCode": "Copy code",
+      "copyLink": "Copy link",
+      "copied": "✓ Copied",
+      "copiedCode": "Invite code and message copied. Paste it to your friends on LINE.",
+      "copiedLink": "Link and invite message copied. Paste it to your friends on LINE.",
+      "copyFailed": "Couldn't copy automatically. Long-press the text below, select all and copy.",
+      "rewards": "Rewards",
+      "youGet": "You get",
+      "friendGets": "Your friend gets",
+      "validDays": "Valid for {days} days",
+      "invitedCount": "{count} friends invited",
+      "invitedAt": "Joined {date}",
+      "rewarded": "Coupon received",
+      "noFriends": "No friends invited yet. Send your invite code to a friend!",
+      "latestFriends": "Showing the latest {count}",
+      "notice": "Once a friend enters your code, your coupon shows up in \"My coupons\".",
+      "disabled": "Inviting friends is not available right now.",
+      "loadFailed": "Couldn't load your invites",
+      "retry": "Reload",
+      "share": {
+        "link": "Welcome to CC Japan Anime Proxy! 🎁\nOpen the link below to join. Your invite code is filled in for you, and you get \"{coupon}\" once you complete your profile.\n{link}",
+        "code": "Welcome to CC Japan Anime Proxy! 🎁\nEnter my invite code the first time you fill in your profile to get \"{coupon}\".\nInvite code: {code}"
+      },
+      "field": "Invite code (optional, only this once, case-sensitive)",
+      "fieldHint": "The 10-character code from your friend. Leave it blank if you have none.",
+      "formatInvalid": "Invite codes have 10 characters with an uppercase letter, a lowercase letter, a digit and a symbol ({symbols}). Please check again.",
+      "checking": "Checking invite code…",
+      "checkOk": "✓ {inviter}'s invite code. You'll get \"{coupon}\" after saving.",
+      "checkFailed": "Couldn't check the invite code right now. It will be checked again when you save.",
+      "reason": {
+        "notFound": "Invite code not found",
+        "ownCode": "You can't use your own invite code",
+        "alreadyUsed": "Invite codes can only be entered the first time you fill in your profile",
+        "disabled": "Invite codes are not available right now",
+        "tooManyAttempts": "Too many attempts. Please try again in 1 minute."
+      }
+    }
   },
   "checkout": {
     "eyebrow": "CHECKOUT",
@@ -447,7 +521,116 @@
     "selectAddress": "Please select or enter a shipping address",
     "partialFailureMessage": "Orders for \"{names}\" could not be created; the items remain in your cart.",
     "editSelection": "Change activities to check out",
-    "subtitle": "Choose delivery and recipient details; orders are created per activity."
+    "subtitle": "Choose delivery and recipient details; orders are created per activity.",
+    "sentenceJoiner": " ",
+    "coupon": {
+      "title": "Coupon",
+      "none": "Don't use a coupon",
+      "loading": "Loading coupons",
+      "loadFailed": "Could not load your coupons. You can still check out without one.",
+      "retry": "Reload",
+      "activityTitle": "Which activity should this coupon apply to?",
+      "activitySubtotal": "Subtotal {amount}",
+      "activityShortfall": "{amount} more needed",
+      "best": "Best deal",
+      "oneCouponNotice": "Only one coupon per checkout; the discount applies to this activity's order only.",
+      "summaryLine": "Coupon ({name})",
+      "discountTotal": "Coupon discount",
+      "payable": "Amount due",
+      "previewHint": "The final discount is shown on the created order.",
+      "rejectedTitle": "Order not placed",
+      "unavailable": "This coupon can no longer be used. Please choose again.",
+      "belowMinAmount": "Below the coupon's minimum spend ({shortfall} more needed). Please choose again.",
+      "returned": "Coupon \"{name}\" was not used and can be used next time.",
+      "returnedUnnamed": "Your coupon was not used and can be used next time."
+    }
+  },
+  "coupon": {
+    "eyebrow": "COUPONS",
+    "title": "My coupons",
+    "desc": "Choose one at checkout. One coupon per checkout.",
+    "tabs": {
+      "usable": "Available",
+      "used": "Used",
+      "expired": "Expired"
+    },
+    "empty": {
+      "usable": "No coupons available right now",
+      "used": "You haven't used any coupons yet",
+      "expired": "No expired coupons"
+    },
+    "loadFailed": "Could not load your coupons",
+    "retry": "Reload",
+    "notice": "Choose a coupon at checkout. If the order is canceled before pre-order completion, the coupon is returned automatically.",
+    "usedOrder": "Used on order {orderNo}",
+    "usedOrderDeleted": "Used on a deleted order",
+    "discount": {
+      "fixed": "{amount} off",
+      "percent": "{percent}% off",
+      "percentCapped": "{percent}% off, up to {max}"
+    },
+    "condition": {
+      "none": "No minimum spend",
+      "minAmount": "Min. spend {amount}"
+    },
+    "belowMinAmount": "Below minimum: {shortfall} more needed (min. spend {min})",
+    "expiresOn": "Expires {date}",
+    "expiresToday": "expires today",
+    "daysLeft": "{days} days left",
+    "separator": " · ",
+    "stubFixed": "SAVE",
+    "stubPercent": "SAVE",
+    "stubOff": "OFF"
+  },
+  "points": {
+    "eyebrow": "POINTS",
+    "title": "Stamp card",
+    "desc": "Earn 1 point for each activity you join once its pre-order is complete (multiple orders in one activity still count as 1).",
+    "balance": "Current points",
+    "unit": "pts",
+    "cardBrand": "CC SHOPPING · STAMP CARD",
+    "stampsLabel": "Stamp card: {count} of {total} stamps",
+    "loadFailed": "Could not load your points",
+    "loadMoreFailed": "Could not load more history. Please try again.",
+    "retry": "Reload",
+    "loadMore": "Load more",
+    "separator": " · ",
+    "notice": "Points are issued once all orders in an activity reach pre-order completion. If an order is canceled or refunded, that activity's point is taken back.",
+    "ledger": {
+      "title": "Point history",
+      "empty": "No point history yet",
+      "activityPoint": "Activity point",
+      "activityDeleted": "A past activity",
+      "revoked": "{name}: taken back (order canceled or refunded)",
+      "revokedZero": "{name}: order canceled or refunded (point already used, not taken back)",
+      "adjusted": "Point adjustment",
+      "redeemed": "Redeemed {name}",
+      "redeemedUnnamed": "Redeemed a coupon",
+      "unknown": "Point change"
+    },
+    "redeem": {
+      "title": "Redeem",
+      "myCoupons": "My coupons",
+      "next": "{points} more points to redeem \"{name}\"",
+      "validDays": "Valid for {days} days after redeeming",
+      "button": "Redeem for {points} pts",
+      "shortfall": "{points} pts short",
+      "rulesFailed": "Could not load rewards",
+      "confirmTitle": "Redeem \"{name}\" for {points} points?",
+      "remaining": "Points left after redeeming",
+      "pointsValue": "{points} pts",
+      "notice": "Redemptions can't be undone. The coupon will appear in My coupons.",
+      "cancel": "Cancel",
+      "confirm": "Redeem",
+      "submitting": "Redeeming...",
+      "successTitle": "Redeemed",
+      "successMessage": "\"{name}\" has been added to My coupons",
+      "failedTitle": "Could not redeem",
+      "failedMessage": "Please try again later. Your points have been refreshed.",
+      "insufficient": "Not enough points: {points} more needed",
+      "insufficientUnknown": "Not enough points",
+      "unavailable": "This reward is no longer available"
+    }
   },
   "info": {
     "common": {

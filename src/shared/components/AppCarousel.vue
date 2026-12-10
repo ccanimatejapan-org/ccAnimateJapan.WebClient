@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(120, 100, 30, 0.14);
   transform: translateY(-50%);
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
 }
 
 .app-carousel__arrow-icon {
@@ -179,16 +179,31 @@ onBeforeUnmount(() => {
   stroke-width: 2.5;
 }
 
-.app-carousel__arrow:hover {
+@media (hover: hover) {
+  .app-carousel__arrow:hover {
+    background: $color-yellow;
+    color: $color-ink;
+    box-shadow: 0 6px 14px rgba(120, 100, 30, 0.2);
+  }
+}
+
+// 手機按下：變黃、縮一下（保留置中用的 translateY）
+.app-carousel__arrow:active {
   background: $color-yellow;
   color: $color-ink;
-  box-shadow: 0 6px 14px rgba(120, 100, 30, 0.2);
+  transform: translateY(-50%) scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-carousel__arrow:active {
+    transform: translateY(-50%);
+  }
 }
 
 .app-carousel__arrow:focus-visible {
   background: $color-yellow;
   color: $color-ink;
-  outline: 3px solid #966419;
+  outline: 3px solid $color-focus;
   outline-offset: 2px;
 }
 

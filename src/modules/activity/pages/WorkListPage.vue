@@ -13,6 +13,7 @@
       <RouterLink
         v-for="work in allWorks"
         :key="work.id"
+        v-focus-band
         class="work-tile"
         :to="{ name: ROUTE_NAMES.WORK_ACTIVITIES, params: { animateTypeId: work.id } }"
       >
@@ -36,6 +37,7 @@ import { useActivityStore } from '@/modules/activity/stores/activityStore';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
 import AppEmpty from '@/shared/components/AppEmpty.vue';
 import AppLoading from '@/shared/components/AppLoading.vue';
+import { vFocusBand } from '@/shared/directives/focusBand';
 
 const { t } = useI18n();
 const activityStore = useActivityStore();

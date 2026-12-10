@@ -69,11 +69,31 @@
   background: rgba(45, 42, 36, 0.5);
   color: #fff;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, transform 0.12s ease;
 }
 
-.product-image-carousel__zoom:hover {
+// 圖示 34px，四周各補 5px 隱形點擊範圍，讓手指能點到的範圍有 44px
+.product-image-carousel__zoom::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+@media (hover: hover) {
+  .product-image-carousel__zoom:hover {
+    background: rgba(45, 42, 36, 0.72);
+  }
+}
+
+.product-image-carousel__zoom:active {
   background: rgba(45, 42, 36, 0.72);
+  transform: scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-image-carousel__zoom:active {
+    transform: none;
+  }
 }
 
 .product-image-carousel__zoom-icon {

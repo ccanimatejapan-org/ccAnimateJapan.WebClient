@@ -11,6 +11,13 @@
 
     <div v-if="productStore.activity?.imageUrl" class="product-list__cover">
       <img :src="productStore.activity.imageUrl" :alt="productStore.activity.name || ''" />
+      <span
+        v-if="coverBadge"
+        class="product-list__badge"
+        :class="coverBadge.className"
+      >
+        {{ coverBadge.label }}
+      </span>
     </div>
 
     <AppLoading v-if="productStore.isLoading || isLoading" :label="t('common.loading')" />
@@ -95,6 +102,7 @@ import AppEmpty from '@/shared/components/AppEmpty.vue';
 import AppLoading from '@/shared/components/AppLoading.vue';
 import OfficialShippingCard from '@/shared/components/OfficialShippingCard.vue';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
+import { isActivityOrderable } from '@/shared/utils/activityOrderable.js';
 import { useCartStore } from '@/modules/cart/stores/cartStore';
 import { useUiStore } from '@/shared/stores/uiStore';
 import { useSingleFlight } from '@/shared/composables/useSingleFlight';
@@ -157,6 +165,15 @@ const showGroupBuyProgress = computed(() => {
 });
 
 const isGroupFormed = computed(() => productStore.activity?.groupBuyStatus === GROUP_BUY_STATUS.FORMED);
+
+// 封面角落的預購／現貨標籤；活動已不能下單時不顯示（商品卡按鈕已會寫「活動已結束」）。
+const coverBadge = computed(() => {
+  const activity = productStore.activity;
+  if (typeof activity?.isPreOrder !== 'boolean' || !isActivityOrderable(activity)) return null;
+  return activity.isPreOrder
+    ? { label: t('home.badge.preOrder'), className: 'product-list__badge--preorder' }
+    : { label: t('home.badge.inStock'), className: 'product-list__badge--instock' };
+});
 
 const progressPercent = computed(() =>
   Math.max(0, Math.min(100, Number(productStore.activity?.groupBuyProgressPercent) || 0))

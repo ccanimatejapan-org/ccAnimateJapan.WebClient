@@ -35,3 +35,11 @@
   cursor: pointer;
   font-weight: 700;
 }
+// 從邀請連結進來、還不是好友：提醒邀請碼已經記住了（1D）。
+.auth-form > p.auth-form__invite-hint {
+  padding: 10px 12px;
+  border-radius: $radius-control;
+  background: $color-yellow-soft;
+  color: $color-primary;
+  font-weight: 700;
+}

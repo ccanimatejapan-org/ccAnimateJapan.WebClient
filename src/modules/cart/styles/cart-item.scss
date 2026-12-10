@@ -4,14 +4,15 @@
   display: flex;
   gap: 12px;
   padding: 16px 0;
-  border-top: 1px solid $color-border;
+  border-top: 1px dashed $color-border;
 }
 
 .cart-item img {
   width: 76px;
   height: 86px;
   flex-shrink: 0;
-  border-radius: 10px;
+  border: 1px solid $color-border;
+  border-radius: 12px;
   background: #ece9e1;
   object-fit: cover;
 }
@@ -56,7 +57,8 @@
 }
 
 .cart-item__subtotal {
-  font-size: 0.95rem;
+  color: $color-primary;
+  font-size: 1rem;
 }
 
 .cart-item__remove {
@@ -79,14 +81,25 @@
   height: 16px;
 }
 
-.cart-item__remove:hover {
+@media (hover: hover) {
+  .cart-item__remove:hover {
+    color: $color-danger;
+  }
+}
+
+.cart-item__remove:active {
   color: $color-danger;
+  opacity: 0.7;
 }
 
 // 已結束活動的商品：只剩刪除可以操作，刪除鈕改成紅字凸顯
 .cart-item.is-locked .cart-item__remove {
   color: $color-danger;
   font-weight: 700;
+}
+
+.cart-item.is-locked .cart-item__subtotal {
+  color: $color-muted;
 }
 
 .cart-item__confirm-text {

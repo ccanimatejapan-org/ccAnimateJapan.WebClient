@@ -359,6 +359,7 @@ watch(
 
 <style scoped lang="scss">
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .custom-select {
   position: relative;
@@ -374,16 +375,15 @@ watch(
   gap: 10px;
   padding: 0 14px;
   border: 1px solid $color-border;
-  border-radius: 10px;
-  background: #fff;
+  border-radius: $radius-control;
+  background: $color-paper;
   color: $color-ink;
   cursor: pointer;
 }
 
-.custom-select__trigger:focus-visible {
-  outline: none;
-  border-color: $color-primary;
-  box-shadow: 0 0 0 3px rgba($color-primary, 0.15);
+.custom-select__trigger:focus-visible,
+.custom-select__trigger[aria-expanded='true'] {
+  @include field-focus;
 }
 
 .custom-select__trigger:disabled {
@@ -414,8 +414,8 @@ watch(
   overflow-y: auto;
   padding: 4px;
   border: 1px solid $color-border;
-  border-radius: 10px;
-  background: #fff;
+  border-radius: $radius-control;
+  background: $color-paper;
   box-shadow: 0 10px 24px rgba(50, 35, 20, 0.14);
 }
 
@@ -433,10 +433,16 @@ watch(
 }
 
 .custom-select__option:hover,
-.custom-select__option:focus-visible,
+.custom-select__option:focus-visible {
+  background: $color-surface;
+  outline: none;
+}
+
+// 已選的那一項：和全站「選中」同一組印章橘
 .custom-select__option[aria-selected='true'] {
-  background: #fcf1d1;
-  color: $color-primary;
+  background: $color-stamp-soft;
+  color: $color-stamp-ink;
+  font-weight: 700;
   outline: none;
 }
 
@@ -446,6 +452,7 @@ watch(
 }
 
 .custom-select__option:focus-visible {
-  outline: 2px solid rgba($color-primary, 0.25);
+  outline: 2px solid $color-focus;
+  outline-offset: -2px;
 }
 </style>

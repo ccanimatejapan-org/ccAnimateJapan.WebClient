@@ -22,6 +22,7 @@
   height: 14px;
 }
 
+// 「以下是已結束的活動」分隔：兩側橘色虛線（同收據撕線）
 .activity-list__divider {
   grid-column: 1 / -1;
   display: flex;
@@ -36,7 +37,6 @@
   &::after {
     content: '';
     flex: 1;
-    height: 1px;
-    background: $color-border;
+    border-top: 1.5px dashed rgba($color-stamp, 0.3);
   }
 }

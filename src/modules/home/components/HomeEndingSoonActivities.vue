@@ -1,6 +1,6 @@
 <template>
-  <section class="home-ending-soon">
-    <div class="section-head">
+  <section id="ending-soon" class="home-ending-soon">
+    <div v-in-view class="section-head">
       <h2>{{ t('home.endingSoon.title') }}</h2>
       <RouterLink class="section-head__more" :to="{ name: ROUTE_NAMES.ACTIVITY_LIST }">
         {{ t('home.endingSoon.viewAll') }}
@@ -8,7 +8,7 @@
       </RouterLink>
     </div>
 
-    <AppLoading v-if="loading" :label="t('common.loading')" />
+    <HomeActivitySkeleton v-if="loading" :count="2" />
     <AppEmpty v-else-if="!activities.length" :message="t('activity.empty')" />
     <AppCarousel v-else :gap="12">
       <div
@@ -16,7 +16,7 @@
         :key="activity.id"
         class="home-ending-soon__item"
       >
-        <HomeActivityCard :activity="activity" variant="compact" />
+        <HomeActivityCard :activity="activity" variant="compact" show-countdown />
       </div>
     </AppCarousel>
   </section>
@@ -28,8 +28,9 @@ import { useI18n } from 'vue-i18n';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
 import AppCarousel from '@/shared/components/AppCarousel.vue';
 import AppEmpty from '@/shared/components/AppEmpty.vue';
-import AppLoading from '@/shared/components/AppLoading.vue';
+import { vInView } from '@/shared/directives/inView';
 import HomeActivityCard from './HomeActivityCard.vue';
+import HomeActivitySkeleton from './HomeActivitySkeleton.vue';
 
 defineProps({
   activities: {

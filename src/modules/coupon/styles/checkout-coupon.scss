@@ -1,0 +1,139 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.checkout-coupon {
+  display: grid;
+  gap: 14px;
+}
+
+.checkout-coupon__status {
+  margin: 0;
+  color: $color-muted;
+  font-size: 0.85rem;
+}
+
+.checkout-coupon__status--error {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  color: $color-danger;
+}
+
+.checkout-coupon__notice {
+  margin: 0;
+}
+
+.checkout-coupon__group {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checkout-coupon__activities {
+  padding-top: 14px;
+  border-top: 1px solid $color-border;
+}
+
+.checkout-coupon__legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.checkout-coupon__option {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid $color-border;
+  border-radius: $radius-control;
+  background: $color-paper;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+}
+
+.checkout-coupon__option:not(.is-disabled) {
+  @include option-pressable;
+}
+
+// 選中：印章橘框＋淡橘底（和物流方式／地址選項一致），選到時彈一下
+.checkout-coupon__option:has(input:checked) {
+  @include selected-option;
+  @include select-pop;
+}
+
+.checkout-coupon__option:has(input:focus-visible) {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
+}
+
+.checkout-coupon__option input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: $color-stamp;
+}
+
+.checkout-coupon__option.is-disabled {
+  background: $color-canvas;
+  color: $color-muted;
+  cursor: not-allowed;
+}
+
+.checkout-coupon__text {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.checkout-coupon__name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.checkout-coupon__text small {
+  color: $color-muted;
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.checkout-coupon__option.is-disabled small {
+  color: $color-danger;
+}
+
+// 折抵金額放在右側票根：虛線隔開
+.checkout-coupon__amount {
+  flex: none;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 1px dashed rgba($color-stamp, 0.35);
+  color: $color-danger;
+  font-family: $font-number;
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+
+.checkout-coupon__best {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: $color-yellow;
+  color: $color-ink;
+  font-family: $font-sans;
+  font-size: 0.68rem;
+}
+
+.checkout-coupon__hint {
+  margin: 0;
+  color: $color-muted;
+  font-size: 0.76rem;
+}

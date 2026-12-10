@@ -40,6 +40,7 @@ const { t } = useI18n();
 
 <style scoped lang="scss">
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .address-picker {
   display: grid;
@@ -58,16 +59,14 @@ const { t } = useI18n();
   background: $color-paper;
   color: $color-ink;
   cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
+  @include option-pressable;
 }
 
-.address-picker__option:hover {
-  border-color: #e7cf8e;
-}
-
+// 選中：印章橘框＋淡橘底（同 DeliveryMethodPicker），選到時彈一下
 .address-picker__option.is-selected {
-  border-color: #b98f42;
-  background: #fcf1d1;
+  @include selected-option;
+  @include select-pop;
 }
 
 .address-picker__option input {
@@ -75,11 +74,11 @@ const { t } = useI18n();
   height: 20px;
   flex-shrink: 0;
   margin: 0;
-  accent-color: #b98f42;
+  accent-color: $color-stamp;
 }
 
 .address-picker__option:focus-within {
-  outline: 3px solid #966419;
+  outline: 3px solid $color-focus;
   outline-offset: 2px;
 }
 

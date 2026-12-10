@@ -1,21 +1,39 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
+// 結帳摘要做成一張收據：上緣細印章橘，總計前用虛線撕線＋兩端半圓缺口隔開（同 OrderCard）
 .cart-summary {
   display: grid;
   gap: 4px;
+  border-top: 3px solid rgba($color-stamp, 0.75);
 }
 
 .cart-summary .panel__title {
   margin-bottom: 4px;
 }
 
-.cart-summary__total {
-  align-items: center;
+.cart-summary .summary-row:has(+ .cart-summary__total) {
   border-bottom: 0;
 }
 
+.cart-summary__total {
+  position: relative;
+  align-items: center;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1.5px dashed $color-border;
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+// 撕線兩端的半圓缺口：panel padding 18 + 邊框 1 + 半徑 8；摘要放在頁面底色上，填 canvas 色
+.cart-summary__total {
+  @include tear-notches-x(-27px);
+}
+
 .cart-summary__total .app-price {
-  font-size: 1.3rem;
+  color: $color-primary;
+  font-size: 1.35rem;
 }
 
 .cart-summary__hint {

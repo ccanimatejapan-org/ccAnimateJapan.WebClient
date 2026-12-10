@@ -1,4 +1,5 @@
 @use './variables' as *;
+@use './mixins' as *;
 
 // 頁面區塊（沿用既有 class 名稱，視覺改為手機優先的頁首樣式）
 .section {
@@ -38,12 +39,25 @@
 
 .eyebrow {
   width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   margin: 0 0 6px;
   color: $color-primary;
   font-size: 0.68rem;
   font-weight: 750;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+// 小標前面一顆印章橘圓點（全站品牌色點綴，和集點卡一致）
+.eyebrow::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $color-stamp;
 }
 
 // 頁首：eyebrow + 標題 + 說明
@@ -73,9 +87,30 @@
 }
 
 .section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0;
   font-size: 1.3rem;
   letter-spacing: -0.02em;
+}
+
+// 區段標題前一小條印章橘（和集點卡、邀請頁的面板標題同款）
+.section-head h2::before {
+  content: '';
+  flex: none;
+  width: 5px;
+  height: 0.95em;
+  border-radius: 999px;
+  background: $color-stamp;
+  transform-origin: bottom center;
+  transition: transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 0.1s;
+}
+
+// 加了 v-in-view 的區段標題（首頁）：捲進畫面時橘條才往上長出來
+.section-head[data-reveal]:not([data-inview]) h2::before {
+  transform: scaleY(0);
+  transition: none;
 }
 
 .section-head__more {
@@ -86,6 +121,37 @@
   color: $color-muted;
   font-size: 0.8rem;
   white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.section-head__more .ui-icon {
+  transition: transform 0.15s ease;
+}
+
+// 「查看全部」：滑過（電腦）或按下（手機）時變主色、箭頭往右推一下
+@media (hover: hover) {
+  .section-head__more:hover {
+    color: $color-primary;
+  }
+
+  .section-head__more:hover .ui-icon {
+    transform: translateX(3px);
+  }
+}
+
+.section-head__more:active {
+  color: $color-primary;
+}
+
+.section-head__more:active .ui-icon {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section-head__more:hover .ui-icon,
+  .section-head__more:active .ui-icon {
+    transform: none;
+  }
 }
 
 .text-link {
@@ -95,6 +161,11 @@
   gap: 4px;
   color: $color-primary;
   font-weight: 600;
+  transition: opacity 0.15s ease;
+}
+
+.text-link:active {
+  opacity: 0.6;
 }
 
 .ui-icon {
@@ -174,14 +245,37 @@
   color: $color-ink;
   font-size: 0.8rem;
   cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
 }
 
+@media (hover: hover) {
+  .ui-chip:hover {
+    border-color: rgba($color-stamp, 0.32);
+  }
+}
+
+// 手機按下：縮一下、框變淡橘
+.ui-chip:active {
+  border-color: rgba($color-stamp, 0.32);
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-chip:active {
+    transform: none;
+  }
+}
+
+// 目前選中的篩選：和結帳選項同一組印章橘（全站「選中」只有這一種樣子）
 .ui-chip.is-active,
 .ui-chip[aria-selected='true'],
 .ui-chip[aria-pressed='true'] {
-  border-color: $color-ink;
-  background: $color-ink;
-  color: #fff;
+  @include chip-active;
+}
+
+.ui-chip:focus-visible {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
 }
 
 // 提示卡
@@ -192,7 +286,7 @@
   padding: 13px 14px;
   border-radius: $radius-control;
   background: $color-surface;
-  color: #796549;
+  color: $color-notice-ink;
   font-size: 0.8rem;
 }
 
@@ -200,16 +294,22 @@
   width: 18px;
   height: 18px;
   margin-top: 1px;
+  color: $color-primary;
+}
+
+.notice--green .ui-icon,
+.notice--rose .ui-icon {
+  color: inherit;
 }
 
 .notice--green {
-  background: #eaf0e8;
-  color: #42634c;
+  background: $color-success-soft;
+  color: $color-success-ink;
 }
 
 .notice--rose {
-  background: #f8e9e3;
-  color: #965841;
+  background: $color-danger-soft;
+  color: $color-danger-ink;
 }
 
 // 卡片區塊
@@ -222,10 +322,23 @@
   box-shadow: $shadow-card;
 }
 
+// 面板標題前一小條印章橘（全站一致；集點卡、邀請、訂單明細、結帳都吃這條）
 .panel__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 14px;
   font-size: 0.95rem;
   font-weight: 750;
+}
+
+.panel__title::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 1em;
+  border-radius: 999px;
+  background: $color-stamp;
 }
 
 // 作品磚：圖片 + 名稱 + 活動數
@@ -233,6 +346,35 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
+}
+
+// 捲進畫面時淡入上浮（搭配 v-in-view，每個元素只播一次）：列表卡片、作品磚、優惠券都用這個。
+// 兩欄網格（.card-grid、.work-tiles、.product-grid）裡右欄晚 80ms 出來，像依序翻出來。
+// 延遲時間可以用 --reveal-delay 自己指定。
+.reveal-up[data-reveal]:not([data-inview]) {
+  opacity: 0;
+}
+
+.reveal-up[data-inview] {
+  animation: reveal-up 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) var(--reveal-delay, 0ms) backwards;
+}
+
+.card-grid > .reveal-up:nth-child(2n),
+.work-tiles > .reveal-up:nth-child(2n) {
+  --reveal-delay: 80ms;
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-up[data-inview] {
+    animation: none;
+  }
 }
 
 .work-tile {
@@ -245,6 +387,46 @@
   border-radius: 14px;
   background: $color-paper;
   color: $color-ink;
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.15s ease;
+}
+
+// 亮起來（電腦滑過／手機捲到畫面中間，v-focus-band）：底色變奶油 $color-surface、不要外框（框線同底色）、外圈淡橘光暈（和卡片同一套）、作品名稱變深橘棕，作品圖外圈亮起橘色並放大
+.work-tile {
+  @include hover-or-focus-band {
+    border-color: $color-surface;
+    background-color: $color-surface;
+    box-shadow: 0 0 0 3px rgba($color-stamp, 0.16), $shadow-card;
+
+    .work-tile__img {
+      box-shadow: 0 0 0 2px $color-surface, 0 0 0 4px rgba($color-stamp, 0.5);
+      transform: scale(1.04);
+    }
+
+    .work-tile__copy strong {
+      color: $color-stamp-ink;
+    }
+  }
+}
+
+.work-tile:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-tile,
+  .work-tile__img {
+    transition: none;
+  }
+
+  .work-tile:active,
+  .work-tile:hover .work-tile__img {
+    transform: none;
+  }
+}
+
+.work-tile:focus-visible {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
 }
 
 .work-tile__img {
@@ -253,13 +435,14 @@
   flex-shrink: 0;
   border-radius: 10px;
   object-fit: cover;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
+// 沒有作品圖：名稱首字放在圖示方塊裡
 .work-tile__fallback {
   display: grid;
   place-items: center;
-  background: #efe9dc;
-  color: #79623a;
+  @include icon-tile;
   font-size: 1.2rem;
   font-weight: 700;
 }
@@ -274,6 +457,7 @@
   font-size: 0.87rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color 0.25s ease;
 }
 
 .work-tile__copy small {

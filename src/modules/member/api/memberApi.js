@@ -40,3 +40,15 @@ export async function getDeliveryTypes() {
   const response = await httpClient.get('/member/delivery-types');
   return unwrapApiResponse(response, 'member.loadFailed');
 }
+
+// 邀請好友（1D）：我的邀請碼、兩邊的券、邀請了誰。邀請碼第一次打開才產生。
+export async function getMemberInvite() {
+  const response = await httpClient.get('/member/invite');
+  return unwrapApiResponse(response, 'member.invite.loadFailed');
+}
+
+// 會員資料頁輸入邀請碼時先檢查（每分鐘 3 次，第 4 次回 429）。碼含 @ $，一定要 encodeURIComponent。
+export async function checkInviteCode(code) {
+  const response = await httpClient.get(`/member/invite/check?code=${encodeURIComponent(code)}`);
+  return unwrapApiResponse(response, 'member.invite.reason.notFound');
+}

@@ -6,10 +6,12 @@
   flex-direction: column;
 }
 
-// 頁首：隨頁面捲動（不固定），選單展開時推動內容
+// 頁首：隨頁面捲動（不固定），選單展開時推動內容；最上緣一條印章橘→暖黃的細帶當品牌色
 .site-header {
   border-bottom: 1px solid $color-border;
-  background: $color-canvas;
+  background:
+    linear-gradient(90deg, $color-stamp, $color-stamp-light 45%, $color-yellow) top / 100% 3px no-repeat,
+    $color-canvas;
 }
 
 .site-header__inner {
@@ -34,7 +36,9 @@
   width: 38px;
   height: 38px;
   flex-shrink: 0;
+  border: 2px solid $color-paper;
   border-radius: 50%;
+  box-shadow: 0 0 0 1.5px rgba($color-stamp, 0.35);
   object-fit: cover;
 }
 
@@ -72,10 +76,19 @@
   background: transparent;
   color: $color-ink;
   cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.15s ease;
 }
 
-.site-header__icon-button:hover {
+@media (hover: hover) {
+  .site-header__icon-button:hover {
+    background: #efeadd;
+  }
+}
+
+// 手機按下：底色亮起、縮一下
+.site-header__icon-button:active {
   background: #efeadd;
+  transform: scale(0.9);
 }
 
 .site-header__badge {
@@ -116,6 +129,22 @@
   border-radius: $radius-control;
   background: #fffdf8;
   font-size: 0.87rem;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+  // 選單打開時一格一格往下掉進來（v-show 從 display:none 顯示時動畫會重播；--i 由 DefaultLayout 帶入）
+  animation: site-menu-item-in 0.32s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+.site-mobile-menu__item:active {
+  background: $color-stamp-soft;
+  transform: scale(0.97);
+}
+
+@keyframes site-menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
 }
 
 .site-mobile-menu__item .ui-icon {
@@ -125,8 +154,10 @@
 }
 
 .site-mobile-menu__item[aria-current='page'] {
-  border-color: #e7cf8e;
-  background: $color-yellow-soft;
+  border-color: rgba($color-stamp, 0.4);
+  background: $color-stamp-soft;
+  box-shadow: inset 3px 0 0 $color-stamp;
+  font-weight: 700;
 }
 
 .site-mobile-menu__badge {
@@ -149,13 +180,45 @@
   padding: 24px 20px 38px;
 }
 
-// 頁尾
+// 換頁時整頁內容由下往上淡入（換到不同頁面元件時重新 mount 才播；只換網址參數不會重播）。
+// 首頁自己有逐區塊進場，不重複套用。fill-mode backwards：播完不留 transform；
+// 彈窗、Toast、燈箱都 Teleport 到 body，不受這段 transform 影響。
+.site-main > :deep(:not(.home-page)) {
+  animation: site-page-in 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@keyframes site-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-main > :deep(:not(.home-page)),
+  .site-mobile-menu__item {
+    animation: none;
+  }
+
+  .site-header__icon-button,
+  .site-mobile-menu__item {
+    transition: none;
+  }
+
+  .site-header__icon-button:active,
+  .site-mobile-menu__item:active {
+    transform: none;
+  }
+}
+
+// 頁尾：上緣一條印章橘虛線，像收據的撕線
 .site-footer {
   display: grid;
   justify-items: center;
   gap: 4px;
-  padding: 18px 20px calc(18px + env(safe-area-inset-bottom));
-  border-top: 1px solid $color-border;
+  padding: 22px 20px calc(18px + env(safe-area-inset-bottom));
+  border-top: 1px dashed rgba($color-stamp, 0.3);
+  background: #f6f1e6;
   color: #8d8476;
   font-size: 0.75rem;
   text-align: center;
@@ -178,7 +241,13 @@
   align-items: center;
 }
 
-.site-footer__links a:hover {
+@media (hover: hover) {
+  .site-footer__links a:hover {
+    color: $color-ink;
+  }
+}
+
+.site-footer__links a:active {
   color: $color-ink;
 }
 
@@ -219,6 +288,7 @@
   }
 
   .site-header__nav a {
+    position: relative;
     min-height: 44px;
     display: flex;
     align-items: center;
@@ -229,6 +299,17 @@
   .site-header__nav a.is-active {
     color: $color-ink;
     font-weight: 700;
+  }
+
+  .site-header__nav a.is-active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    height: 3px;
+    border-radius: 999px;
+    background: $color-stamp;
   }
 
   .site-header__menu-toggle,

@@ -1,13 +1,29 @@
 <template>
-  <section v-if="banners.length" class="home-banner" :aria-label="t('home.bannerAriaLabel')">
-    <div class="home-banner__viewport">
-      <div class="home-banner__track" :style="{ transform: `translateX(-${current * 100}%)` }">
+  <section
+    v-if="banners.length"
+    class="home-banner"
+    :class="{ 'home-banner--paused': paused }"
+    :aria-label="t('home.bannerAriaLabel')"
+  >
+    <div
+      ref="viewport"
+      class="home-banner__viewport"
+      @pointerdown="onPointerDown"
+      @pointermove="onPointerMove"
+      @pointerup="onPointerUp"
+      @pointercancel="onPointerCancel"
+    >
+      <div
+        class="home-banner__track"
+        :class="{ 'home-banner__track--dragging': dragging }"
+        :style="trackStyle"
+      >
         <div
           v-for="(banner, index) in banners"
           :key="index"
           class="home-banner__slide"
         >
-          <img :src="banner.image" :alt="banner.alt" />
+          <img :src="banner.image" :alt="t(banner.altKey)" draggable="false" />
         </div>
       </div>
       <button
@@ -45,16 +61,37 @@
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { homeBanners } from '../config/homeBanners';
+import { detectSwipeAxis, resolveSwipe } from '../utils/swipe';
+
+// 自動換頁間隔，要和 home-banner.scss 圓點計時條的 5s 一致
+const AUTOPLAY_MS = 5000;
 
 const { t } = useI18n();
 const banners = homeBanners;
 const current = ref(0);
-let timer;
+const viewport = ref(null);
+// 手指拖曳中：Banner 跟著手指移動 dragX px，計時暫停（圓點計時條也一起停）
+const dragging = ref(false);
+const dragX = ref(0);
+const paused = ref(false);
+
+let timer = 0;
+let cycleStart = 0;
+let remaining = AUTOPLAY_MS;
+let gesture = null;
+
+const trackStyle = computed(() => ({
+  transform: dragX.value
+    ? `translateX(calc(${current.value * -100}% + ${dragX.value}px))`
+    : `translateX(-${current.value * 100}%)`
+}));
 
 function go(index) {
+  // 點目前這張不重算計時：圓點上的計時條（CSS 5 秒）才會和自動換頁同步
+  if (index === current.value) return;
   current.value = index;
   startTimer();
 }
@@ -69,11 +106,78 @@ function prev() {
   startTimer();
 }
 
-function startTimer() {
-  window.clearInterval(timer);
-  if (banners.length > 1) {
-    timer = window.setInterval(next, 5000);
+function startTimer(delay = AUTOPLAY_MS) {
+  window.clearTimeout(timer);
+  paused.value = false;
+  if (banners.length < 2) return;
+  remaining = delay;
+  cycleStart = Date.now();
+  timer = window.setTimeout(next, delay);
+}
+
+// 暫停時記住這一輪還剩多久；彈回原位時從剩下的時間繼續，和暫停住的計時條對得上
+function pauseTimer() {
+  window.clearTimeout(timer);
+  remaining = Math.max(0, remaining - (Date.now() - cycleStart));
+  paused.value = true;
+}
+
+function onPointerDown(event) {
+  if (banners.length < 2 || event.button > 0 || event.target.closest('button')) return;
+  gesture = {
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    time: Date.now(),
+    width: viewport.value?.clientWidth || 0
+  };
+}
+
+function onPointerMove(event) {
+  if (!gesture || event.pointerId !== gesture.id) return;
+  const dx = event.clientX - gesture.x;
+
+  if (!dragging.value) {
+    const axis = detectSwipeAxis(dx, event.clientY - gesture.y);
+    if (axis === 'y') {
+      // 上下捲頁面，不是在滑 Banner
+      gesture = null;
+      return;
+    }
+    if (axis !== 'x') return;
+    dragging.value = true;
+    viewport.value?.setPointerCapture?.(event.pointerId);
+    pauseTimer();
   }
+
+  // 第一張再往右、最後一張再往左：拉起來會變重（只跟 1/3），提示到底了
+  const last = banners.length - 1;
+  const atEdge = (current.value === 0 && dx > 0) || (current.value === last && dx < 0);
+  dragX.value = atEdge ? dx / 3 : dx;
+}
+
+function finishGesture(event, allowChange) {
+  if (!gesture || event.pointerId !== gesture.id) return;
+  const step = allowChange && dragging.value
+    ? resolveSwipe({ dx: event.clientX - gesture.x, width: gesture.width, durationMs: Date.now() - gesture.time })
+    : 0;
+  const wasDragging = dragging.value;
+  gesture = null;
+  if (!wasDragging) return;
+
+  dragging.value = false;
+  dragX.value = 0;
+  if (step > 0) next();
+  else if (step < 0) prev();
+  else startTimer(remaining);
+}
+
+function onPointerUp(event) {
+  finishGesture(event, true);
+}
+
+function onPointerCancel(event) {
+  finishGesture(event, false);
 }
 
 onMounted(() => {
@@ -81,7 +185,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
-  window.clearInterval(timer);
+  window.clearTimeout(timer);
 });
 </script>
 

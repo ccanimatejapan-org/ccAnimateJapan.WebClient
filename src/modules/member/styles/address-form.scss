@@ -1,4 +1,5 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .address-form {
   padding: 18px;
@@ -22,7 +23,7 @@
   min-height: 0;
   padding: 0;
   border-radius: 4px;
-  accent-color: $color-primary;
+  accent-color: $color-stamp;
 }
 
 .address-form__field {
@@ -54,10 +55,9 @@
   cursor: pointer;
 }
 
-.address-form__delivery-trigger:focus {
-  border-color: #b98f42;
-  box-shadow: 0 0 0 3px rgba(245, 207, 102, 0.35);
-  outline: none;
+.address-form__delivery-trigger:focus,
+.address-form__delivery-trigger[aria-expanded='true'] {
+  @include field-focus;
 }
 
 .address-form__delivery-trigger:disabled {
@@ -92,8 +92,8 @@
   overflow-y: auto;
   padding: 4px;
   border: 1px solid $color-border;
-  border-radius: 12px;
-  background: #fff;
+  border-radius: $radius-control;
+  background: $color-paper;
   box-shadow: 0 10px 24px rgba(50, 35, 20, 0.14);
 }
 
@@ -110,12 +110,28 @@
   cursor: pointer;
 }
 
-.address-form__delivery-option:hover,
-.address-form__delivery-option:focus-visible,
-.address-form__delivery-option.is-selected {
-  background: #fcf1d1;
-  color: $color-ink;
+@media (hover: hover) {
+  .address-form__delivery-option:hover {
+    background: $color-surface;
+  }
+}
+
+.address-form__delivery-option:active,
+.address-form__delivery-option:focus-visible {
+  background: $color-surface;
   outline: none;
+}
+
+// 已選的物流方式：和下拉選單（CustomSelect）同一組印章橘
+.address-form__delivery-option.is-selected {
+  background: $color-stamp-soft;
+  color: $color-stamp-ink;
+  font-weight: 700;
+}
+
+.address-form__delivery-option:focus-visible {
+  outline: 2px solid $color-focus;
+  outline-offset: -2px;
 }
 
 .address-form__buttons {
@@ -134,10 +150,29 @@
   color: $color-ink;
   font-weight: 700;
   cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease;
 }
 
-.address-form__cancel:hover {
-  border-color: #e7cf8e;
-  background: #fcf1d1;
+@media (hover: hover) {
+  .address-form__cancel:hover {
+    border-color: rgba($color-stamp, 0.32);
+    background: $color-stamp-soft;
+  }
+}
+
+.address-form__cancel:active {
+  border-color: rgba($color-stamp, 0.32);
+  background: $color-stamp-soft;
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .address-form__cancel:active {
+    transform: none;
+  }
+}
+
+.address-form__cancel:focus-visible {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
 }

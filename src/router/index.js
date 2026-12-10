@@ -9,6 +9,8 @@ import checkoutRoutes from '@/modules/checkout/routes';
 import orderRoutes from '@/modules/order/routes';
 import authRoutes from '@/modules/auth/routes';
 import memberRoutes from '@/modules/member/routes';
+import couponRoutes from '@/modules/coupon/routes';
+import pointRoutes from '@/modules/points/routes';
 import infoRoutes from '@/modules/info/routes';
 import wishPoolRoutes from '@/modules/wishPool/routes';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
@@ -17,6 +19,7 @@ import { useUiStore } from '@/shared/stores/uiStore';
 import { ensureServerAwake } from '@/shared/api/httpClient';
 import { resolveLoginFailureRoute } from '@/modules/auth/utils/loginFailure';
 import { hasPendingLiffState } from '@/shared/utils/entrySource';
+import { rememberPendingInvite } from '@/shared/utils/pendingInvite';
 import {
   ensureLiffReady,
   getAccessToken,
@@ -50,6 +53,8 @@ const routes = [
       ...checkoutRoutes,
       ...orderRoutes,
       ...memberRoutes,
+      ...couponRoutes,
+      ...pointRoutes,
       ...infoRoutes,
       ...wishPoolRoutes
     ]
@@ -86,6 +91,9 @@ export const router = createRouter({
 router.beforeEach(async (to) => {
   // 從官方帳號進站（from=oa）要在第一次導頁時就記住，之後站內網址就沒有這個參數了。
   rememberEntrySource(to.query);
+  // 邀請連結的 ?invite=（含 liff.state 裡的）也在這裡記到 localStorage（7 天），
+  // 一定要在下面導去加好友頁之前：加完好友通常是從官方帳號重新打開，網址上的碼已經不在了。
+  rememberPendingInvite(to.query);
 
   if (PUBLIC_ROUTE_NAMES.has(to.name)) return true;
 

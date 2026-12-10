@@ -1,5 +1,5 @@
 <template>
-  <article class="wish-pool-card">
+  <article v-in-view="{ threshold: 0.1 }" v-focus-band class="wish-pool-card reveal-up">
     <div class="wish-pool-card__image-wrap">
       <img v-if="item.productImageUrl" class="wish-pool-card__image" :src="item.productImageUrl" :alt="item.activityName" />
       <span v-else class="wish-pool-card__image-empty">{{ t('wishPool.card.imageEmpty') }}</span>
@@ -42,6 +42,8 @@
 <script setup>
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { vFocusBand } from '@/shared/directives/focusBand';
+import { vInView } from '@/shared/directives/inView';
 import { formatDateTime } from '@/shared/utils/date';
 import { canToggleReaction, getGroupBuyDecisionMeta, isValidProductUrl } from '../utils/wishPoolRules';
 

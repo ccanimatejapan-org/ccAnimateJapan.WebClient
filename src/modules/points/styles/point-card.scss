@@ -1,0 +1,394 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+@use 'sass:color';
+
+.point-card {
+  display: grid;
+  gap: 16px;
+}
+
+.point-card .page-head {
+  margin-bottom: 0;
+}
+
+.point-card__back {
+  width: fit-content;
+  margin: -12px 0 4px -6px;
+  font-size: 0.8rem;
+}
+
+.point-card__back .ui-icon {
+  width: 16px;
+  height: 16px;
+}
+
+// 集點卡本體：像一張紙卡——上緣一條印章橘、淡淡的點點紋、內圈虛線。
+.point-card__card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: 16px;
+  padding: 20px 18px 18px;
+  border-radius: $radius-card;
+  @include paper-card;
+}
+
+.point-card__card::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  z-index: -1;
+  border: 1px dashed rgba($color-stamp, 0.28);
+  border-radius: calc(#{$radius-card} - 6px);
+  pointer-events: none;
+}
+
+.point-card__card-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba($color-stamp, 0.3);
+}
+
+.point-card__brand {
+  margin: 0;
+  color: $color-primary;
+  font-family: $font-number;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.point-card__balance {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  color: $color-muted;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.point-card__balance strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: $font-number;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: $color-ink;
+}
+
+.point-card__balance small {
+  color: $color-primary;
+  font-family: $font-sans;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+// 「再 N 點可兌換「X」」（1C）：看兌換規則，和 8 格無關；進度條＝目前點數 / 下一個門檻。
+.point-card__next {
+  display: grid;
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.point-card__next p {
+  margin: 0;
+  color: $color-primary;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.point-card__progress {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba($color-stamp, 0.12);
+}
+
+.point-card__progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, $color-yellow, $color-stamp);
+  transition: width 0.5s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .point-card__progress span {
+    transition: none;
+  }
+}
+
+// 兌換、點數紀錄兩塊的標題前加一小條印章橘，和上面的集點卡呼應。
+.point-card__redeem,
+.point-card__ledger {
+  display: grid;
+  gap: 8px;
+}
+
+.point-card__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.point-card__panel-head .panel__title {
+  margin: 0;
+}
+
+.point-card__coupons-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+}
+
+// ── 兌換：每個項目做成一張票，左邊票根寫要幾點，票根和本體之間是虛線加上下兩個缺口 ──
+.point-card__tickets {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.point-card__ticket {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr);
+  border: 1px solid rgba($color-stamp, 0.24);
+  border-radius: 14px;
+  background: $color-paper-warm;
+}
+
+.point-card__ticket.is-ready {
+  border-color: rgba($color-stamp, 0.45);
+  box-shadow: 0 6px 16px rgba($color-stamp, 0.12);
+}
+
+.point-card__ticket-stub {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 12px 6px;
+  border-right: 1.5px dashed rgba($color-stamp, 0.38);
+  border-radius: 13px 0 0 13px;
+  background: rgba($color-stamp, 0.08);
+  color: $color-primary;
+}
+
+// 可兌換：票根變低彩度橘（深色字，白字在淡橘上對比不夠）
+.point-card__ticket.is-ready .point-card__ticket-stub {
+  background: linear-gradient(160deg, $color-stamp, $color-stamp-light);
+  color: $color-ink;
+}
+
+.point-card__ticket-stub strong {
+  font-family: $font-number;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.point-card__ticket-stub span {
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+// 票的缺口：白色半圓蓋在虛線的上下兩端
+.point-card__ticket-stub {
+  @include tear-notches-y(-8px, rgba($color-stamp, 0.24), $color-paper, 14px);
+}
+
+.point-card__ticket-body {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  padding: 12px 14px 12px 18px;
+}
+
+.point-card__ticket-body .point-card__row-text {
+  flex: 1 1 9rem;
+}
+
+.point-card__redeem-button {
+  flex: none;
+  min-width: 104px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+}
+
+.point-card__row-text {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.point-card__row-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.point-card__row-meta {
+  color: $color-muted;
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+// 收回那筆可以點進訂單：連結要夠大好點。
+.point-card__row-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: -12px 0;
+}
+
+// ── 點數紀錄：左邊圖示串成一條時間線，右邊是點數膠囊 ──
+.point-card__timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.point-card__entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.point-card__entry::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 17px;
+  width: 2px;
+  background: $color-border;
+}
+
+.point-card__entry:first-child::before {
+  top: 50%;
+}
+
+.point-card__entry:last-child::before {
+  bottom: 50%;
+}
+
+.point-card__entry:only-child::before {
+  display: none;
+}
+
+.point-card__entry-icon {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid $color-border;
+  border-radius: 50%;
+  background: $color-paper;
+  color: $color-muted;
+}
+
+.point-card__entry-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+// 背景用不透明的混色，時間線才不會從圖示底下透出來
+.point-card__entry-icon.is-earned {
+  border-color: rgba($color-stamp, 0.35);
+  background: color.mix($color-stamp, $color-paper, 6%);
+  color: $color-stamp;
+}
+
+.point-card__entry-icon.is-redeemed {
+  border-color: rgba($color-stamp, 0.35);
+  background: color.mix($color-stamp, $color-paper, 8%);
+  color: $color-stamp;
+}
+
+.point-card__entry-icon.is-revoked {
+  border-color: rgba($color-danger, 0.3);
+  background: color.mix($color-danger, $color-paper, 8%);
+  color: $color-danger;
+}
+
+.point-card__entry-icon.is-adjusted {
+  border-color: rgba($color-primary, 0.3);
+  background: color.mix($color-yellow, $color-paper, 22%);
+  color: $color-primary;
+}
+
+.point-card__delta {
+  min-width: 48px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: $font-number;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.point-card__delta.is-up {
+  background: rgba($color-accent, 0.1);
+  color: $color-accent;
+}
+
+.point-card__delta.is-down {
+  background: rgba($color-danger, 0.1);
+  color: $color-danger;
+}
+
+.point-card__delta.is-zero {
+  background: rgba($color-muted, 0.1);
+  color: $color-muted;
+}
+
+.point-card__empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 8px;
+}
+
+.point-card__empty p {
+  margin: 0;
+  color: $color-muted;
+  font-size: 0.87rem;
+}
+
+.point-card__more {
+  justify-self: center;
+}
+
+.point-card__more-error,
+.point-card__error p {
+  margin: 0;
+  color: $color-danger;
+}
+
+.point-card__error {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}

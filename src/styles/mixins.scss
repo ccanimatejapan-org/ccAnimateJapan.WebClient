@@ -1,0 +1,207 @@
+// 全站共用的「CC 風格」積木。用法：@use '@/styles/mixins' as *;（也要 @use variables）
+// 規則：印章圖只用在集點卡格子（StampGrid），其他地方只用這裡的顏色、虛線、缺口。
+@use './variables' as *;
+
+// 紙卡：只給「身分卡」用（集點卡、會員卡、邀請碼、許願箋）。圓角、padding 由各自決定。
+@mixin paper-card {
+  border: 1px solid rgba($color-stamp, 0.22);
+  border-top: 5px solid $color-stamp;
+  background-color: $color-paper-warm;
+  background-image:
+    radial-gradient(rgba($color-stamp, 0.09) 1px, transparent 1.4px),
+    linear-gradient(160deg, rgba($color-yellow-soft, 0.55), rgba($color-paper, 0) 55%);
+  background-size: 14px 14px, 100% 100%;
+  box-shadow: 0 10px 28px rgba(128, 85, 27, 0.1);
+}
+
+// 可選項目被選中（物流方式、地址、優惠券……）：印章橘框＋淡橘底。
+@mixin selected-option {
+  border-color: rgba($color-stamp, 0.6);
+  background: $color-stamp-soft;
+  box-shadow: inset 0 0 0 1px rgba($color-stamp, 0.6);
+}
+
+// 收據撕線（水平虛線）左右兩端的半圓缺口。放在有虛線 border-top 的元素上，元素要 position: relative。
+// $offset：缺口離元素左右邊多遠，通常是負的「外層 padding + 邊框 + 半徑」。
+// $fill：要等於外層底色，否則缺口看起來像一顆圓。
+@mixin tear-notches-x($offset, $border: $color-border, $fill: $color-canvas, $size: 16px) {
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: -($size * 0.5 + 1px);
+    width: $size;
+    height: $size;
+    border: 1px solid $border;
+    border-radius: 50%;
+    background: $fill;
+  }
+
+  &::before {
+    left: $offset;
+    clip-path: inset(0 0 0 50%);
+  }
+
+  &::after {
+    right: $offset;
+    clip-path: inset(0 50% 0 0);
+  }
+}
+
+// 票根（垂直虛線）上下兩端的半圓缺口。$right：缺口離元素右邊多遠。
+@mixin tear-notches-y($right, $border: $color-border, $fill: $color-canvas, $size: 16px) {
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    right: $right;
+    width: $size;
+    height: $size;
+    border: 1px solid $border;
+    border-radius: 50%;
+    background: $fill;
+  }
+
+  &::before {
+    top: -($size * 0.5 + 1px);
+    clip-path: inset(50% 0 0 0);
+  }
+
+  &::after {
+    bottom: -($size * 0.5 + 1px);
+    clip-path: inset(0 0 50% 0);
+  }
+}
+
+// 淡橘膠囊標籤（商品類型、活動資訊）：padding、字級由各自決定。
+@mixin stamp-pill {
+  border-radius: 999px;
+  background: $color-stamp-soft;
+  color: $color-stamp-ink;
+}
+
+// 成團進度條（活動卡、商品頁）：淡橘軌道＋印章橘漸層。高度由各自決定。
+@mixin progress-track {
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba($color-stamp, 0.12);
+}
+
+@mixin progress-fill {
+  border-radius: inherit;
+  background: linear-gradient(90deg, $color-stamp, $color-stamp-light);
+}
+
+// 圖示方塊（會員中心選單、首頁捷徑）：淡橘底＋橘棕線條圖示。大小、圓角由各自決定。
+@mixin icon-tile {
+  background: rgba($color-stamp, 0.08);
+  color: $color-stamp-icon;
+}
+
+// 輸入框 focus：琥珀邊框＋淡黃光暈（所有輸入框、下拉選單一致）
+@mixin field-focus {
+  border-color: $color-field-focus;
+  box-shadow: 0 0 0 3px rgba($color-yellow, 0.35);
+  outline: none;
+}
+
+// 篩選／分頁籤／頁碼「目前這個」：和 selected-option 同色，但不加內圈（膠囊太小）
+@mixin chip-active {
+  border-color: rgba($color-stamp, 0.6);
+  background: $color-stamp-soft;
+  color: $color-stamp-ink;
+  font-weight: 700;
+}
+
+// 載入中骨架：灰底上一道淡光由左往右掃。@keyframes skeleton-shimmer 定義在 shared/styles/index.scss（全域），
+// 所以 scoped 樣式也能用；減少動態時由全域 reduced-motion 規則停掉。
+@mixin skeleton-shimmer {
+  background: linear-gradient(100deg, $color-neutral-soft 40%, $color-paper-warm 50%, $color-neutral-soft 60%);
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.4s linear infinite;
+}
+
+// 「滑過」效果的手機版：電腦（有滑鼠）用 :hover，手機（hover: none）改成捲到畫面中間時
+// （元素要加 v-focus-band，它會加上 data-focus）。兩邊套同一段樣式，寫在 @content。
+// 用法：.product-card { @include hover-or-focus-band { @include card-raised; } }
+@mixin hover-or-focus-band {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+
+  @media (hover: none) {
+    &[data-focus] {
+      @content;
+    }
+  }
+}
+
+// 卡片亮起來（顏色＋造型一起變）：底色變奶油 $color-surface（#f3eddf）、不要外框（框線和底色同色）、外圈一圈淡橘光暈、圓角變圓、陰影加深。
+// 卡片自己的 transition 要包含 background-color、border-color、border-radius、box-shadow。
+// 標題變深橘棕由各卡片自己寫（標題 class 各不同）。訂單卡只用這個、不上浮（整張不能點）。
+@mixin card-glow {
+  border-color: $color-surface;
+  border-radius: $radius-card-raised;
+  background-color: $color-surface;
+  box-shadow:
+    0 0 0 3px rgba($color-stamp, 0.16),
+    0 12px 26px rgba($color-stamp, 0.14);
+}
+
+// 卡片浮起來：card-glow 再往上 3px（活動卡、商品卡、許願卡共用）
+@mixin card-raised {
+  @include card-glow;
+  transform: translateY(-3px);
+}
+
+// 卡片本體的 transition（配合 card-glow／card-raised）
+$card-glow-transition: background-color 0.25s ease, border-color 0.25s ease, border-radius 0.25s ease,
+  box-shadow 0.25s ease, transform 0.25s ease;
+
+// 可點的選項卡（物流方式、地址、結帳優惠券）：電腦滑過框變淡橘；手機沒有 hover，改成按下去縮一下、底色變淡橘。
+// 元素自己的 transition 要包含 transform。
+@mixin option-pressable {
+  @media (hover: hover) {
+    &:hover {
+      border-color: rgba($color-stamp, 0.32);
+    }
+  }
+
+  &:active {
+    background: $color-stamp-soft;
+    transform: scale(0.98);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+// 選中那一刻彈一下（放在「選中」的規則裡）。@keyframes option-select-pop 定義在 shared/styles/index.scss（全域），
+// 所以 scoped 樣式也能用；減少動態時由全域 reduced-motion 規則停掉。
+@mixin select-pop {
+  animation: option-select-pop 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+// 狀態膠囊（訂單狀態、許願決定……）：$tone = warn | success | danger | neutral
+@mixin status-pill($tone: warn) {
+  border-radius: 999px;
+
+  @if $tone == success {
+    background: $color-success-soft;
+    color: $color-success-ink;
+  } @else if $tone == danger {
+    background: $color-danger-soft;
+    color: $color-danger-ink;
+  } @else if $tone == neutral {
+    background: $color-neutral-soft;
+    color: $color-muted;
+  } @else {
+    background: $color-warn-soft;
+    color: $color-preorder;
+  }
+}

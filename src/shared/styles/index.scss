@@ -1,4 +1,5 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .app-button {
   min-height: 48px;
@@ -14,11 +15,25 @@
   font-weight: 700;
   line-height: 1.4;
   text-align: center;
-  transition: filter 0.16s ease, background 0.16s ease;
+  transition: filter 0.16s ease, background 0.16s ease, transform 0.12s ease;
 }
 
-.app-button:hover:not(:disabled) {
-  filter: brightness(0.97);
+@media (hover: hover) {
+  .app-button:hover:not(:disabled) {
+    filter: brightness(0.97);
+  }
+}
+
+// 按下回饋（手機沒有 hover，靠這個知道「有按到」）
+.app-button:active:not(:disabled) {
+  filter: brightness(0.94);
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-button:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 .app-button:disabled {
@@ -77,14 +92,17 @@
   text-align: center;
 }
 
+// 空狀態圖示做成「還沒蓋章的格子」：印章橘虛線圈（和集點卡空格同款）
 .app-empty__icon {
-  width: 72px;
-  height: 72px;
+  width: 76px;
+  height: 76px;
   display: grid;
   place-items: center;
+  border: 2px dashed rgba($color-stamp, 0.35);
   border-radius: 50%;
-  background: #f1ead9;
-  color: #947749;
+  background: rgba($color-stamp, 0.05);
+  color: $color-stamp-icon;
+  transform: rotate(-6deg);
 }
 
 .app-empty__message {
@@ -98,9 +116,35 @@
   width: 32px;
   height: 32px;
   border: 3px solid $color-border;
-  border-top-color: #c69e4e;
+  border-top-color: $color-stamp;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
+}
+
+// 給 mixins 的 skeleton-shimmer 用（全域定義，scoped 樣式才找得到）
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+// 選項被選中時彈一下（mixins.scss 的 select-pop 用）
+@keyframes option-select-pop {
+  0% {
+    transform: scale(0.97);
+  }
+
+  60% {
+    transform: scale(1.015);
+  }
+
+  100% {
+    transform: none;
+  }
 }
 
 .app-loading--global {
@@ -150,9 +194,7 @@
 .form-grid input:focus,
 .form-grid select:focus,
 .form-grid textarea:focus {
-  border-color: #b98f42;
-  box-shadow: 0 0 0 3px rgba(245, 207, 102, 0.35);
-  outline: none;
+  @include field-focus;
 }
 
 .form-grid__full {

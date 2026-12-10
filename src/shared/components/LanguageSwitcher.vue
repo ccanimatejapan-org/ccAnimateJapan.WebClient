@@ -116,7 +116,7 @@ function select(code) {
 }
 
 .language-option[aria-pressed='true'] {
-  border-color: #b98f42;
+  border-color: $color-field-focus;
   background: #fcf1d1;
 }
 

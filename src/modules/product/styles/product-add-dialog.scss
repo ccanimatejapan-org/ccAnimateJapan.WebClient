@@ -1,4 +1,5 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .product-add-dialog {
   flex: 1 0 auto;
@@ -15,6 +16,8 @@
 .product-add-dialog__gallery {
   width: 100%;
   overflow: hidden;
+  // 把放大鈕（z-index: 2）關在相簿裡，捲動時才不會壓到 AppModal 的 sticky 標題列
+  isolation: isolate;
   border: 1px solid $color-border;
   border-radius: $radius-control;
   background: $color-paper;
@@ -31,13 +34,30 @@
 }
 
 .product-add-dialog__heading p {
+  display: flex;
+  align-items: center;
+  gap: 7px;
   color: $color-muted;
   font-size: 0.78rem;
+}
+
+.product-add-dialog__heading p::before {
+  content: '';
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: $color-stamp;
 }
 
 .product-add-dialog__heading h3 {
   font-size: 1rem;
   line-height: 1.5;
+}
+
+.product-add-dialog__heading .app-price {
+  color: $color-primary;
+  font-size: 1.25rem;
 }
 
 .product-add-dialog__field {
@@ -118,10 +138,35 @@
 }
 
 .product-add-dialog__quantity button {
-  color: $color-ink;
+  color: $color-primary;
   cursor: pointer;
   font-size: 1.2rem;
-  font-weight: 400;
+  font-weight: 500;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+@media (hover: hover) {
+  .product-add-dialog__quantity button:hover {
+    background: $color-stamp-soft;
+  }
+}
+
+// 手機按 ＋／－：底色變淡橘、縮一下（同購物車的數量鈕）
+.product-add-dialog__quantity button:active:not(:disabled) {
+  background: $color-stamp-soft;
+  transform: scale(0.9);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-add-dialog__quantity button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+.product-add-dialog__quantity input {
+  border-right: 1px solid $color-border;
+  border-left: 1px solid $color-border;
+  font-weight: 700;
 }
 
 .product-add-dialog__hint {
@@ -146,20 +191,26 @@
 
 .product-add-dialog__field textarea:focus,
 .product-add-dialog__quantity:focus-within {
-  border-color: #b98f42;
-  box-shadow: 0 0 0 3px rgba(245, 207, 102, 0.35);
-  outline: none;
+  @include field-focus;
 }
 
+// 小計做成收據式的虛線框。
 .product-add-dialog__summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 12px 0;
-  border-top: 1px solid $color-border;
-  border-bottom: 1px solid $color-border;
+  padding: 12px 16px;
+  border: 1px dashed rgba($color-stamp, 0.35);
+  border-radius: $radius-control;
+  background: $color-paper-warm;
   font-size: 0.87rem;
+  font-weight: 650;
+}
+
+.product-add-dialog__summary .app-price {
+  color: $color-primary;
+  font-size: 1.25rem;
 }
 
 .product-add-dialog__actions {

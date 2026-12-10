@@ -1,4 +1,5 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .quantity-control {
   display: inline-grid;
@@ -30,12 +31,32 @@
 }
 
 .quantity-control button {
+  color: $color-primary;
   cursor: pointer;
   font-size: 1.2rem;
+  transition: background-color 0.15s ease, transform 0.1s ease;
 }
 
-.quantity-control button:hover {
-  background: #f6f1e6;
+.quantity-control input {
+  border-right: 1px solid $color-border;
+  border-left: 1px solid $color-border;
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .quantity-control button:hover {
+    background: $color-stamp-soft;
+  }
+}
+
+// 手機按 ＋／－：底色變淡橘、符號縮一下
+.quantity-control button:active {
+  background: $color-stamp-soft;
+  transform: scale(0.9);
+}
+
+.quantity-control:focus-within {
+  @include field-focus;
 }
 
 .quantity-control.is-disabled {
@@ -49,6 +70,14 @@
   cursor: not-allowed;
 }
 
-.quantity-control.is-disabled button:hover {
+.quantity-control.is-disabled button:hover,
+.quantity-control.is-disabled button:active {
   background: transparent;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quantity-control button:active {
+    transform: none;
+  }
 }

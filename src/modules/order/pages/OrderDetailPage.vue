@@ -8,7 +8,7 @@
         <OrderStatusBadge :order-status="order.orderStatus" />
       </div>
       <p class="page-head__desc order-detail__meta">
-        {{ t('order.orderNoLabel') }}{{ order.orderNo || `#${order.id}` }}
+        {{ t('order.orderNoLabel') }}<span class="order-detail__no">{{ order.orderNo || `#${order.id}` }}</span>
         <span aria-hidden="true">·</span>
         {{ t('order.createdAt') }} {{ formatDateTime(order.createdAt) }}
       </p>
@@ -25,7 +25,8 @@
           variant="full"
         />
 
-        <section class="panel">
+        <!-- 購買明細做成收據（同購物車／結帳摘要） -->
+        <section class="panel order-detail__receipt">
           <h2 class="panel__title">{{ t('order.section.items') }}</h2>
           <div class="order-detail__items">
             <article v-for="item in order.items" :key="item.productId" class="order-detail__item">
@@ -37,6 +38,16 @@
               <AppPrice :value="item.price * item.quantity" />
             </article>
           </div>
+          <template v-if="hasDiscount">
+            <div class="summary-row">
+              <span>{{ t('order.subtotalLabel') }}</span>
+              <AppPrice :value="order.total" />
+            </div>
+            <div class="summary-row order-detail__discount">
+              <span>{{ order.couponName ? t('order.couponLabel', { name: order.couponName }) : t('order.couponLabelUnnamed') }}</span>
+              <span>−<AppPrice :value="order.discountAmount" /></span>
+            </div>
+          </template>
           <div v-if="order.shippingFee > 0" class="summary-row">
             <span>{{ t('order.shippingFeeAmountLabel') }}</span>
             <AppPrice :value="order.shippingFee" />
@@ -143,6 +154,9 @@ const paymentStatus = computed(() => mapPaymentStatus(order.value?.paymentStatus
 
 // 是否需補日本境內運：依後端 shippingFee 判斷，不由付款狀態推算。
 const requiresJapanShipping = computed(() => Number(order.value?.shippingFee) > 0);
+
+// 用了優惠券：多列商品小計與「優惠券 −X」。應付金額仍直接用後端的 grandTotal（＝小計 − 折扣 + 補運費）。
+const hasDiscount = computed(() => Number(order.value?.discountAmount) > 0);
 
 const shippingPaymentStatus = computed(() => mapShippingPaymentStatus(order.value?.shippingPaymentStatus));
 

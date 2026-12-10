@@ -124,10 +124,23 @@ onBeforeUnmount(() => lockBodyScroll(false));
   background: $color-canvas;
 }
 
+// 標題前一小條印章橘（和 .panel__title 同款）
 .app-modal__header h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   margin: 0;
   font-size: 1.15rem;
   line-height: 1.35;
+}
+
+.app-modal__header h2::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 1em;
+  border-radius: 999px;
+  background: $color-stamp;
 }
 
 .app-modal__close {
@@ -141,10 +154,22 @@ onBeforeUnmount(() => lockBodyScroll(false));
   background: transparent;
   color: $color-ink;
   cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
-.app-modal__close:hover {
-  background: #efeadd;
+@media (hover: hover) {
+  .app-modal__close:hover {
+    background: $color-stamp-soft;
+  }
+}
+
+.app-modal__close:active {
+  background: $color-stamp-soft;
+}
+
+.app-modal__close:focus-visible {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
 }
 
 .app-modal__body {

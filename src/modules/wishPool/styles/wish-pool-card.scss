@@ -1,20 +1,51 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// 許願卡做成一張票：圖片｜內容｜支持票根，票根前用虛線撕線＋上下兩個半圓缺口
+$stub-width: 72px;
+$stub-width-wide: 84px;
 
 .wish-pool-card {
+  position: relative;
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr) auto;
-  overflow: hidden;
+  grid-template-columns: 88px minmax(0, 1fr) $stub-width;
   border: 1px solid $color-border;
   border-radius: $radius-card;
   background: $color-paper;
   box-shadow: $shadow-card;
+  transition: $card-glow-transition;
 }
 
+// 浮起來，同時底色變奶油（#f3eddf）、不要外框、圓角變圓、願望名稱變深橘棕：
+// 電腦滑鼠滑過；手機捲到畫面中間（v-focus-band）時亮起。左側圖片的圓角要跟著卡片變圓。
+.wish-pool-card {
+  @include hover-or-focus-band {
+    @include card-raised;
+
+    .wish-pool-card__image-wrap {
+      border-radius: ($radius-card-raised - 1px) 0 0 ($radius-card-raised - 1px);
+    }
+
+    h2 {
+      color: $color-stamp-ink;
+    }
+  }
+}
+
+// 撕線上下的半圓缺口：圓心落在卡片邊框上、只露出卡片內那一半；卡片放在頁面底色上，填 canvas 色
+.wish-pool-card {
+  @include tear-notches-y($stub-width - 8px);
+}
+
+// 卡片沒有 overflow: hidden（缺口要蓋過邊框），圖片自己切左側圓角
 .wish-pool-card__image-wrap {
   display: grid;
   place-items: center;
   min-height: 104px;
-  background: #f1ead9;
+  overflow: hidden;
+  border-radius: ($radius-card - 1px) 0 0 ($radius-card - 1px);
+  background: #f4ecdc;
+  transition: border-radius 0.25s ease;
 }
 
 .wish-pool-card__image {
@@ -36,6 +67,7 @@
   align-content: center;
   gap: 4px;
   padding: 12px 14px;
+  border-right: 1.5px dashed $color-border;
 }
 
 .wish-pool-card__heading {
@@ -45,12 +77,26 @@
   gap: 6px;
 }
 
+// 作品名稱：前一顆橘點（同 .eyebrow）
 .wish-pool-card__animate-type {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
   overflow: hidden;
   color: $color-muted;
   font-size: 0.7rem;
-  text-overflow: ellipsis;
+  font-weight: 600;
   white-space: nowrap;
+}
+
+.wish-pool-card__animate-type::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: $color-stamp;
 }
 
 .wish-pool-card h2 {
@@ -62,6 +108,7 @@
   font-size: 0.9rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
+  transition: color 0.25s ease;
 }
 
 .wish-pool-card a {
@@ -82,53 +129,69 @@
 
 .wish-pool-card__decision {
   flex-shrink: 0;
-  padding: 2px 8px;
-  border-radius: 5px;
-  background: #eeece7;
-  color: $color-muted;
+  padding: 2px 9px;
   font-size: 0.68rem;
   font-weight: 650;
   white-space: nowrap;
+  @include status-pill(neutral);
 }
 
 .wish-pool-card__decision--opened {
-  background: #e8efe7;
-  color: #41674e;
+  @include status-pill(success);
 }
 
 .wish-pool-card__decision--not-opened {
-  background: #f8e6df;
-  color: #9a4d37;
+  @include status-pill(danger);
 }
 
-// 支持按鈕
+// 支持按鈕：票根中間的圓形愛心
 .wish-pool-card__heart {
   align-self: center;
-  min-width: 52px;
-  min-height: 52px;
+  justify-self: center;
+  width: 54px;
+  min-height: 54px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  margin-right: 10px;
   padding: 6px;
   border: 1px solid $color-border;
-  border-radius: 16px;
+  border-radius: 50%;
   background: $color-paper;
   color: $color-muted;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+@media (hover: hover) {
+  .wish-pool-card__heart:hover:not(:disabled) {
+    border-color: rgba($color-stamp, 0.4);
+    color: #b4501a;
+  }
 }
 
 .wish-pool-card__heart:active:not(:disabled) {
-  transform: scale(0.94);
+  border-color: rgba($color-stamp, 0.4);
+  color: #b4501a;
+  transform: scale(0.9);
 }
 
+.wish-pool-card__heart:focus-visible {
+  outline: 2px solid $color-primary;
+  outline-offset: 2px;
+}
+
+// 已支持：愛心填印章橘（圖示不是小字，可以用 stamp 色），數字用深一點的橘棕
 .wish-pool-card__heart.is-active {
-  border-color: #e7ca77;
-  background: #f9ebbd;
-  color: #70521b;
+  border-color: rgba($color-stamp, 0.5);
+  background: $color-stamp-soft;
+  color: $color-stamp;
+  animation: wish-pool-heart-pop 0.32s ease;
+}
+
+.wish-pool-card__heart.is-active .wish-pool-card__heart-count {
+  color: $color-stamp-ink;
 }
 
 .wish-pool-card__heart:disabled {
@@ -143,9 +206,28 @@
   line-height: 1;
 }
 
+@keyframes wish-pool-heart-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  45% {
+    transform: scale(1.12);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
 @media (min-width: 700px) {
   .wish-pool-card {
-    grid-template-columns: 116px minmax(0, 1fr) auto;
+    grid-template-columns: 116px minmax(0, 1fr) $stub-width-wide;
+  }
+
+  .wish-pool-card::before,
+  .wish-pool-card::after {
+    right: $stub-width-wide - 8px;
   }
 
   .wish-pool-card__body {
@@ -154,5 +236,22 @@
 
   .wish-pool-card h2 {
     font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wish-pool-card,
+  .wish-pool-card__heart {
+    transition: none;
+  }
+
+  .wish-pool-card:hover,
+  .wish-pool-card[data-focus],
+  .wish-pool-card__heart:active:not(:disabled) {
+    transform: none;
+  }
+
+  .wish-pool-card__heart.is-active {
+    animation: none;
   }
 }

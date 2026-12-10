@@ -57,6 +57,12 @@
     "note": "加入購物車會即時提醒你",
     "bannerAriaLabel": "主視覺",
     "bannerSlideAriaLabel": "第 {num} 張",
+    "bannerAlt": {
+      "main": "CC代購・日本動漫小舖。價格說明：商品價格需二補國際運費。取貨方式：賣貨便、宅配寄送、台中面交、台南面交。",
+      "notice": "注意事項。國際運輸：海外運輸難免有微小碰撞，盒損魔人請斟酌下單。售後規範：代購屬客製化給付，除重大瑕疵外，恕不接受個人因素（色差、買錯）退換貨。到貨時間：依官方公布出貨時間，另加 1～2 週國際集運時間。退款試算：已收總額 − 實際買到商品總額 ＝ 退還金額。",
+      "rule": "未成年規範。未成年者請先取得法定代理人同意。一旦進行付款，即視同已取得同意，後續不得以「未經家長許可」為由要求取消訂單或退款。",
+      "invite": "CC代購・日本動漫小舖。邀請朋友加入，即可獲得優惠券。快邀請朋友加入！"
+    },
     "featuredEyebrow": "活動推薦",
     "featuredTitle": "精選活動",
     "viewProducts": "看商品",
@@ -90,6 +96,15 @@
     "popular": {
       "title": "人氣活動",
       "rank": "第 {rank} 名"
+    },
+    "pulse": {
+      "label": "活動快報",
+      "endingSoon": "{count} 檔活動一週內截止",
+      "latest": "近兩週新上架 {count} 檔"
+    },
+    "countdown": {
+      "today": "今天截止",
+      "days": "剩 {days} 天"
     },
     "searchPlaceholder": "想找哪一部作品或活動？",
     "shortcuts": {
@@ -339,9 +354,13 @@
     "shippingRequired": "需要",
     "shippingNotRequired": "不需要",
     "backToList": "返回我的訂單",
+    "subtotalLabel": "商品小計",
+    "couponLabel": "優惠券（{name}）",
+    "couponLabelUnnamed": "優惠券",
     "bankReport": {
       "title": "匯款回報",
       "amountLabel": "應付總額",
+      "discountIncluded": "已扣優惠券折抵 {amount}",
       "accountHint": "匯款帳戶請見確認信附件 PDF",
       "inputLabel": "您的匯款帳號後五碼",
       "inputPlaceholder": "例如 12345",
@@ -381,7 +400,8 @@
     "addFriend": "加入官方帳號好友",
     "liffError": "LINE 登入初始化失敗，請重新整理再試。",
     "accountDisabled": "此帳號目前無法使用，如有疑問請聯絡客服。",
-    "recheckFriend": "我已加入，重新檢查"
+    "recheckFriend": "我已加入，重新檢查",
+    "pendingInviteHint": "加好友後回來填會員資料，邀請碼已經幫你記住了"
   },
   "member": {
     "eyebrow": "MY PROFILE / 我的資料",
@@ -424,11 +444,65 @@
       "fallbackName": "會員",
       "viewAllOrders": "查看全部",
       "orderCount": "{count} 筆",
-      "noOrders": "尚無訂單",
-      "support": "客服與社群"
+      "support": "客服與社群",
+      "coupons": "我的優惠券",
+      "couponCount": "{count} 張可用",
+      "points": "集點卡",
+      "pointCount": "{count} 點",
+      "statCoupons": "可用優惠券",
+      "statPoints": "目前點數",
+      "invite": "邀請好友"
     },
     "profileDesc": "補齊聯絡資訊，讓每份收藏安心抵達。",
-    "addressBookDesc": "下次結帳，少打幾個字。"
+    "addressBookDesc": "下次結帳，少打幾個字。",
+    "birthday": "生日",
+    "birthdayHint": "選填，填寫後不能修改",
+    "birthdayLockedHint": "生日填寫後不能修改，填錯請聯絡客服",
+    "birthdayInvalid": "請選擇 1900/01/01 到今天之間的日期",
+    "invite": {
+      "eyebrow": "INVITE / 邀請好友",
+      "cardBrand": "CC SHOPPING · INVITE",
+      "title": "邀請好友",
+      "desc": "好友第一次填會員資料時輸入你的邀請碼，你們各得一張優惠券。",
+      "myCode": "我的邀請碼",
+      "codeHint": "分大小寫．好友用連結進來會自動帶入，不用手打",
+      "copyCode": "複製邀請碼",
+      "copyLink": "複製連結",
+      "copied": "✓ 已複製",
+      "copiedCode": "已複製邀請碼和邀請訊息，貼到 LINE 傳給好友吧",
+      "copiedLink": "已複製連結和邀請訊息，貼到 LINE 傳給好友吧",
+      "copyFailed": "沒辦法自動複製，請長按下面的文字全選後複製",
+      "rewards": "獎勵",
+      "youGet": "你拿到",
+      "friendGets": "好友拿到",
+      "validDays": "領取後 {days} 天內有效",
+      "invitedCount": "已邀請 {count} 位",
+      "invitedAt": "{date} 加入",
+      "rewarded": "已拿券",
+      "noFriends": "還沒有邀請到朋友，把邀請碼傳給好友吧",
+      "latestFriends": "只列出最近 {count} 位",
+      "notice": "好友填完邀請碼，你的券就會出現在「我的優惠券」。",
+      "disabled": "目前沒有開放邀請好友",
+      "loadFailed": "邀請資料讀取失敗",
+      "retry": "重新載入",
+      "share": {
+        "link": "CC日本動漫代購歡迎你的加入！🎁\n點下面的連結加入會員，邀請碼會自動幫你填好，填完會員資料就能拿到「{coupon}」。\n{link}",
+        "code": "CC日本動漫代購歡迎你的加入！🎁\n第一次填會員資料時輸入我的邀請碼，就能拿到「{coupon}」。\n邀請碼：{code}"
+      },
+      "field": "邀請碼（選填，只有這次能填，分大小寫）",
+      "fieldHint": "好友給你的 10 碼邀請碼，沒有可以不填",
+      "formatInvalid": "邀請碼是 10 碼，要有大寫英文、小寫英文、數字和符號（{symbols}），請再確認一次",
+      "checking": "確認邀請碼中…",
+      "checkOk": "✓ {inviter} 的邀請碼．儲存後你會拿到「{coupon}」",
+      "checkFailed": "暫時無法確認邀請碼，儲存時會再檢查一次",
+      "reason": {
+        "notFound": "找不到這個邀請碼",
+        "ownCode": "不能填自己的邀請碼",
+        "alreadyUsed": "只有第一次填會員資料時可以輸入邀請碼",
+        "disabled": "目前沒有開放邀請碼",
+        "tooManyAttempts": "試太多次了，請 1 分鐘後再試"
+      }
+    }
   },
   "checkout": {
     "eyebrow": "CHECKOUT / 確認訂購",
@@ -447,7 +521,116 @@
     "selectAddress": "請選擇或填寫收件地址",
     "partialFailureMessage": "活動「{names}」未能建立訂單，已保留在購物車",
     "editSelection": "修改要結帳的活動",
-    "subtitle": "選擇物流與收件資訊，送出後依活動建立訂單。"
+    "subtitle": "選擇物流與收件資訊，送出後依活動建立訂單。",
+    "sentenceJoiner": "。",
+    "coupon": {
+      "title": "優惠券",
+      "none": "不使用優惠券",
+      "loading": "優惠券載入中",
+      "loadFailed": "優惠券載入失敗，這次可以先不使用優惠券結帳。",
+      "retry": "重新載入",
+      "activityTitle": "這張券用在哪個活動？",
+      "activitySubtotal": "小計 {amount}",
+      "activityShortfall": "還差 {amount}",
+      "best": "最划算",
+      "oneCouponNotice": "一次結帳只能用一張券，折扣只算在這個活動的訂單。",
+      "summaryLine": "優惠券（{name}）",
+      "discountTotal": "優惠折抵",
+      "payable": "應付金額",
+      "previewHint": "實際折扣以建立的訂單為準。",
+      "rejectedTitle": "訂單未送出",
+      "unavailable": "這張優惠券已無法使用，請重新選擇",
+      "belowMinAmount": "未達使用門檻（還差 {shortfall}），請重新選擇",
+      "returned": "優惠券「{name}」沒有用掉，下次結帳還能用",
+      "returnedUnnamed": "優惠券沒有用掉，下次結帳還能用"
+    }
+  },
+  "coupon": {
+    "eyebrow": "COUPONS / 我的優惠券",
+    "title": "我的優惠券",
+    "desc": "結帳時選用，一次結帳限用一張。",
+    "tabs": {
+      "usable": "可使用",
+      "used": "已使用",
+      "expired": "已過期"
+    },
+    "empty": {
+      "usable": "目前沒有可使用的優惠券",
+      "used": "還沒有用過優惠券",
+      "expired": "沒有過期的優惠券"
+    },
+    "loadFailed": "優惠券讀取失敗",
+    "retry": "重新載入",
+    "notice": "在結帳頁選用；訂單在「預購已完成」之前被取消，券會自動退回。",
+    "usedOrder": "用於訂單 {orderNo}",
+    "usedOrderDeleted": "用於已刪除的訂單",
+    "discount": {
+      "fixed": "折 {amount}",
+      "percent": "{rate} 折",
+      "percentCapped": "{rate} 折，最多折 {max}"
+    },
+    "condition": {
+      "none": "無門檻",
+      "minAmount": "滿 {amount} 可用"
+    },
+    "belowMinAmount": "未達門檻：還差 {shortfall}（滿 {min} 可用）",
+    "expiresOn": "{date} 到期",
+    "expiresToday": "今天到期",
+    "daysLeft": "剩 {days} 天",
+    "separator": "．",
+    "stubFixed": "折",
+    "stubPercent": "{rate} 折",
+    "stubOff": "OFF"
+  },
+  "points": {
+    "eyebrow": "POINTS / 集點卡",
+    "title": "集點卡",
+    "desc": "每參加一個活動、訂單預購完成後得 1 點（同活動多張單也只算 1 點）。",
+    "balance": "目前點數",
+    "unit": "點",
+    "cardBrand": "CC SHOPPING · STAMP CARD",
+    "stampsLabel": "集點卡 {count} / {total} 格",
+    "loadFailed": "點數讀取失敗",
+    "loadMoreFailed": "更多紀錄讀取失敗，請再試一次",
+    "retry": "重新載入",
+    "loadMore": "載入更多",
+    "separator": "．",
+    "notice": "活動的訂單都到「預購已完成」後由我們發點；訂單取消或退款時，這個活動的點數會收回。",
+    "ledger": {
+      "title": "點數紀錄",
+      "empty": "還沒有點數紀錄",
+      "activityPoint": "活動點數",
+      "activityDeleted": "已結束的活動",
+      "revoked": "{name}，訂單取消或退款收回",
+      "revokedZero": "{name}，訂單取消或退款（點數已用掉，沒有扣回）",
+      "adjusted": "點數調整",
+      "redeemed": "兌換 {name}",
+      "redeemedUnnamed": "兌換優惠券",
+      "unknown": "點數異動"
+    },
+    "redeem": {
+      "title": "兌換",
+      "myCoupons": "我的優惠券",
+      "next": "再 {points} 點可兌換「{name}」",
+      "validDays": "兌換後 {days} 天內有效",
+      "button": "{points} 點兌換",
+      "shortfall": "還差 {points} 點",
+      "rulesFailed": "兌換項目讀取失敗",
+      "confirmTitle": "用 {points} 點兌換「{name}」？",
+      "remaining": "兌換後剩餘點數",
+      "pointsValue": "{points} 點",
+      "notice": "兌換後不能取消；券會出現在「我的優惠券」。",
+      "cancel": "取消",
+      "confirm": "確認兌換",
+      "submitting": "兌換中...",
+      "successTitle": "兌換成功",
+      "successMessage": "「{name}」已放進「我的優惠券」",
+      "failedTitle": "沒有兌換成功",
+      "failedMessage": "請稍後再試一次；點數已重新整理。",
+      "insufficient": "點數不夠，還差 {points} 點",
+      "insufficientUnknown": "點數不夠",
+      "unavailable": "這個兌換項目已下架或暫時不能換"
+    }
   },
   "info": {
     "common": {

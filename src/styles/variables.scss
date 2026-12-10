@@ -1,23 +1,50 @@
-// 全站設計 token —— 奶油暖黃（依 mobile-ui-preview V1.2）
+// 全站設計 token —— 奶油暖黃，橘黃色系、低彩度（2026-12 黃與橘都調降彩度，原本太顯色）
 $color-canvas: #fbf9f4; // 主背景（暖白）
 $color-paper: #ffffff; // 卡片／表面
 $color-surface: #f3eddf; // 提示區塊底（奶油）
 $color-ink: #302d27; // 主要文字
 $color-muted: #777267; // 次要文字
 $color-border: #e9e4da; // 邊線
-$color-yellow: #f5cf66; // 主要操作底色（搭配深色文字）
-$color-yellow-soft: #f7e7b6; // 選取／強調底
+$color-yellow: #ebcf8c; // 主要操作底色：按鈕一律低彩度黃（搭配深色文字；原本 #f5cf66）
+$color-yellow-deep: #dfbd72; // 黃色按鈕滑過／按下、黃色漸層的深端（搭配深色文字）
+$color-yellow-soft: #f3e5c0; // 選取／強調底
 $color-primary: #80551b; // 重點文字／連結（琥珀棕）
 $color-accent: #426c51; // 成功／已付款
 $color-danger: #a04634; // 提醒／失敗（暖棕紅）
 $color-preorder: #7c5d23; // 狀態：預購
 $color-instock: #41674e; // 狀態：現貨
 $color-line: #06c75a; // LINE CTA
+$color-stamp: #d0784a; // 主色橘（低彩度，原本 #ec6014 太顯色）：卡片邊、票根、橘條、橘點、框、光暈、圖示；小字不要用；放在上面的字用 $color-ink（白字對比不夠）
+$color-stamp-light: #e09a6c; // 主色橘漸層的亮端（Header 頂線、進度條、票根）
+$color-stamp-soft: #fff4e8; // 淡橘底：選中、hover、標籤底
+$color-stamp-ink: #8a4a1c; // 淡橘底上的深橘棕字（小字用這個，不用 $color-stamp）
+$color-stamp-icon: #b0561c; // 淡橘圖示方塊裡的線條圖示
+$color-paper-warm: #fffaf0; // 奶油紙：紙卡、票券本體
+
+// 狀態色（徽章、提示框、訂單卡提示都用這幾組，底色＋字色成對使用）
+$color-notice-ink: #796549; // 奶油提示框（$color-surface）上的字
+$color-warn-soft: #f7edd1; // 處理中／預購：配 $color-preorder
+$color-success-soft: #eaf0e8;
+$color-success-ink: #42634c;
+$color-danger-soft: #f8e9e3;
+$color-danger-ink: #965841;
+$color-neutral-soft: #eeece7; // 配 $color-muted
+
+// 人氣排行獎盃（第 1～3 名；第 4 名以後用 $color-rank）
+$color-rank-gold: #dca328;
+$color-rank-silver: #94a0ab;
+$color-rank-bronze: #c27a45;
+$color-rank: #c69e4e;
+
+// Focus
+$color-focus: #966419; // 鍵盤 focus 外框（outline）
+$color-field-focus: #b98f42; // 輸入框 focus 邊框（再加一圈淡黃光暈，見 mixins 的 field-focus）
 
 $radius-card: 16px;
+$radius-card-raised: 22px; // 卡片亮起來（card-glow）時圓角變圓
 $radius-control: 12px;
 $radius-sheet: 24px;
-$shadow-card: 0 6px 22px rgba(89, 70, 37, 0.03);
+$shadow-card: 0 6px 22px rgba(89, 70, 37, 0.06);
 $content-max: 1120px;
 $font-sans: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', system-ui, -apple-system, 'Segoe UI', sans-serif;
 $font-number: system-ui, -apple-system, 'Segoe UI', sans-serif;

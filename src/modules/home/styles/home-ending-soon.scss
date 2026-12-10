@@ -15,6 +15,15 @@
   flex: 1;
 }
 
+// 卡片亮起來時的光暈、上浮、陰影要有空間（軌道會切掉超出的部分）；和人氣輪播同一招，版面高度不變
+.home-ending-soon :deep(.app-carousel__track) {
+  width: calc(100% + 8px);
+  max-width: none;
+  margin: -8px -4px -24px;
+  padding: 8px 4px 28px;
+  scroll-padding-inline: 4px;
+}
+
 @media (min-width: 700px) {
   .home-ending-soon__item {
     flex-basis: 220px;

@@ -1,11 +1,57 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .wish-pool-page {
   gap: 16px;
 }
 
+// ── 許願箋：和集點卡、會員卡同一套紙卡（上緣印章橘、點點紋）──
+.wish-pool-page__slip {
+  display: grid;
+  gap: 14px;
+  padding: 18px 18px 16px;
+  border-radius: $radius-card;
+  @include paper-card;
+}
+
+.wish-pool-page__notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: #6f5536;
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+.wish-pool-page__notice-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed rgba($color-stamp, 0.45);
+  border-radius: 50%;
+  background: rgba($color-stamp, 0.06);
+  color: $color-stamp;
+}
+
+.wish-pool-page__notice-icon .ui-icon {
+  width: 18px;
+  height: 18px;
+}
+
+// 新增許願：沿用全站低彩度黃按鈕（AppButton primary），加一點暖色陰影讓它浮在奶油色許願箋上；「＋」放在半透明白圓裡
 .wish-pool-page__add-button {
   width: 100%;
+  box-shadow: 0 6px 16px rgba($color-primary, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.wish-pool-page__add-button svg {
+  box-sizing: content-box;
+  padding: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .wish-pool-page__grid {
@@ -15,14 +61,24 @@
 }
 
 @media (min-width: 700px) {
+  .wish-pool-page__slip {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 20px 22px;
+  }
+
   .wish-pool-page__add-button {
     width: auto;
-    justify-self: start;
     min-width: 220px;
   }
 
   .wish-pool-page__grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+  }
+
+  // 兩欄時右邊那張晚一點淡入（.reveal-up 在 utilities.scss）
+  .wish-pool-page__grid > .reveal-up:nth-child(2n) {
+    --reveal-delay: 80ms;
   }
 }

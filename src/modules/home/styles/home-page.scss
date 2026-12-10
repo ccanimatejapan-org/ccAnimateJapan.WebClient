@@ -1,9 +1,33 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .home-page {
   display: grid;
   gap: 28px;
   min-width: 0;
+}
+
+// 進場：每個區塊依序淡入上浮（間隔 70ms，最多等 0.35 秒）。
+// fill-mode 用 backwards：播完就不留 transform，不會影響裡面 fixed 元素的定位。
+.home-page > * {
+  animation: home-rise 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+@for $i from 2 through 6 {
+  .home-page > :nth-child(#{$i}) {
+    animation-delay: ($i - 1) * 70ms;
+  }
+}
+
+.home-page > :nth-child(n + 7) {
+  animation-delay: 420ms;
+}
+
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
 }
 
 .home-page__search {
@@ -20,10 +44,13 @@
   display: grid;
   justify-items: center;
   gap: 7px;
+  padding: 4px 0;
+  border-radius: $radius-control;
   font-size: 0.75rem;
   text-align: center;
 }
 
+// 捷徑圖示：和會員中心選單同一款（淡橘底＋橘棕線條圖示），不再一個一個配色
 .home-shortcuts__symbol {
   width: 49px;
   height: 49px;
@@ -31,27 +58,90 @@
   align-items: center;
   justify-content: center;
   border-radius: 16px;
-  background: #efe9dc;
-  color: #79623a;
+  @include icon-tile;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+  // 進場時四顆依序輕彈一下（--i 由 HomePage 帶入 0～3）
+  animation: home-shortcut-pop 0.55s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+  animation-delay: calc(260ms + var(--i, 0) * 80ms);
 }
 
-.home-shortcuts__item--green .home-shortcuts__symbol {
-  background: #e9eee4;
-  color: #557450;
+@keyframes home-shortcut-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
 }
 
-.home-shortcuts__item--rose .home-shortcuts__symbol {
-  background: #f8e7df;
-  color: #95664f;
+@media (hover: hover) {
+  .home-shortcuts__item:hover .home-shortcuts__symbol {
+    background: rgba($color-stamp, 0.14);
+    transform: translateY(-2px);
+  }
 }
 
-.home-shortcuts__item--lilac .home-shortcuts__symbol {
-  background: #ece7f1;
-  color: #79668a;
+// 手機的回饋：按下去圖示方塊縮一下、底色變深
+.home-shortcuts__item:active .home-shortcuts__symbol {
+  background: rgba($color-stamp, 0.18);
+  transform: scale(0.9);
+}
+
+// 「一起許願」的星星每 3.2 秒閃一下（轉一點、放大再彈回）
+.home-shortcuts__item--twinkle .ui-icon {
+  animation: home-shortcut-twinkle 3.2s ease-in-out 1.4s infinite;
+}
+
+@keyframes home-shortcut-twinkle {
+  0%,
+  72%,
+  100% {
+    transform: none;
+  }
+
+  80% {
+    transform: scale(1.25) rotate(20deg);
+  }
+
+  88% {
+    transform: scale(0.94) rotate(-6deg);
+  }
+}
+
+.home-shortcuts__item:focus-visible {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page > *,
+  .home-shortcuts__symbol,
+  .home-shortcuts__item--twinkle .ui-icon {
+    animation: none;
+  }
+
+  .home-shortcuts__symbol {
+    transition: none;
+  }
+
+  .home-shortcuts__item:hover .home-shortcuts__symbol,
+  .home-shortcuts__item:active .home-shortcuts__symbol {
+    transform: none;
+  }
 }
 
 .home-page__guide {
   align-items: center;
+  transition: transform 0.15s ease;
+}
+
+// 手機按下：整張提示卡微縮一下
+.home-page__guide:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page__guide:active {
+    transform: none;
+  }
 }
 
 .home-page__guide > span {

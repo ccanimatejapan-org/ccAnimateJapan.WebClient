@@ -1,38 +1,36 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// 狀態膠囊：全站狀態色只有 warn／success／danger／neutral 四組（見 mixins 的 status-pill）
 .status-badge {
   display: inline-flex;
   align-items: center;
   min-height: 24px;
-  padding: 2px 9px;
-  border-radius: 6px;
-  background: #f7edd1;
-  color: #7c5d23;
+  padding: 2px 10px;
   font-size: 0.72rem;
   font-weight: 650;
   line-height: 1.5;
   white-space: nowrap;
+  @include status-pill(warn);
 }
 
 .status-badge--pending,
 .status-badge--info,
 .status-badge--processing,
 .status-badge--shipped {
-  background: #f7edd1;
-  color: #7c5d23;
+  @include status-pill(warn);
 }
 
 .status-badge--paid,
 .status-badge--completed {
-  background: #e8efe7;
-  color: #41674e;
+  @include status-pill(success);
 }
 
 .status-badge--canceled {
-  background: #f8e6df;
-  color: #9a4d37;
+  @include status-pill(danger);
 }
 
 .status-badge--unknown,
 .status-badge--neutral {
-  background: #eeece7;
-  color: #777267;
+  @include status-pill(neutral);
 }

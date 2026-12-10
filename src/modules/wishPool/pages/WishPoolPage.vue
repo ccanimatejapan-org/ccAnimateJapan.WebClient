@@ -6,24 +6,29 @@
       <p class="page-head__desc">{{ t('wishPool.description') }}</p>
     </header>
 
-    <p class="notice">
-      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6Z" /></svg>
-      <span>{{ t('wishPool.dailyNotice') }}</span>
-    </p>
+    <!-- 許願箋：和集點卡同一套紙卡（上緣印章橘、點點紋） -->
+    <div class="wish-pool-page__slip">
+      <p class="wish-pool-page__notice">
+        <span class="wish-pool-page__notice-icon" aria-hidden="true">
+          <svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6Z" /></svg>
+        </span>
+        <span>{{ t('wishPool.dailyNotice') }}</span>
+      </p>
 
-    <AppButton
-      type="button"
-      variant="primary"
-      class="wish-pool-page__add-button"
-      :aria-label="t('wishPool.addWish')"
-      @click="openForm"
-    >
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-        <path d="M11 4h2v16h-2z" fill="currentColor" />
-        <path d="M4 11h16v2H4z" fill="currentColor" />
-      </svg>
-      <span aria-hidden="true">{{ t('wishPool.addWish') }}</span>
-    </AppButton>
+      <AppButton
+        type="button"
+        variant="primary"
+        class="wish-pool-page__add-button"
+        :aria-label="t('wishPool.addWish')"
+        @click="openForm"
+      >
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path d="M11 4h2v16h-2z" fill="currentColor" />
+          <path d="M4 11h16v2H4z" fill="currentColor" />
+        </svg>
+        <span aria-hidden="true">{{ t('wishPool.addWish') }}</span>
+      </AppButton>
+    </div>
 
     <AppLoading v-if="isLoading" :label="t('common.loading')" />
     <AppEmpty v-else-if="loadFailed" icon="info" :message="t('wishPool.loadFailed')">
