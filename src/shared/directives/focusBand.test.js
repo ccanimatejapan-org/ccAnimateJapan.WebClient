@@ -1,6 +1,7 @@
 import test, { afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { FOCUS_BAND_MARGIN, vFocusBand } from './focusBand.js';
+import { FOCUS_BAND_MARGIN, clearFocusBands, vFocusBand } from './focusBand.js';
+import { TOUR_ACTIVE_CLASS } from '../constants/tour.js';
 
 function fakeElement() {
   const attrs = new Map();
@@ -89,4 +90,34 @@ test('does nothing without IntersectionObserver', () => {
 
   vFocusBand.mounted(el);
   assert.equal(el.hasAttribute('data-focus'), false);
+});
+
+test('does not light up while a page tour is running (the tour scrolls the page)', () => {
+  globalThis.IntersectionObserver = FakeObserver;
+  setDevice(['(hover: none)']);
+  const classes = new Set([TOUR_ACTIVE_CLASS]);
+  globalThis.document = { documentElement: { classList: { contains: (name) => classes.has(name) } } };
+  const el = fakeElement();
+
+  try {
+    vFocusBand.mounted(el);
+    created[0].fire(true);
+    assert.equal(el.hasAttribute('data-focus'), false);
+
+    classes.clear();
+    created[0].fire(true);
+    assert.equal(el.hasAttribute('data-focus'), true);
+  } finally {
+    delete globalThis.document;
+  }
+});
+
+test('clearFocusBands removes data-focus from every lit element', () => {
+  const lit = [fakeElement(), fakeElement()];
+  lit.forEach((el) => el.setAttribute('data-focus', ''));
+  const root = { querySelectorAll: (selector) => (selector === '[data-focus]' ? lit : []) };
+
+  clearFocusBands(root);
+  assert.equal(lit.some((el) => el.hasAttribute('data-focus')), false);
+  assert.doesNotThrow(() => clearFocusBands(null));
 });

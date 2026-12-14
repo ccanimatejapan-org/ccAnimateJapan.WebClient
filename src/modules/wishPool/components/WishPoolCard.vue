@@ -20,6 +20,7 @@
     <button
       type="button"
       class="wish-pool-card__heart"
+      data-tour="wish-heart"
       :class="{ 'is-active': item.hasReacted === true }"
       :disabled="!canReact || reactionPending"
       :aria-pressed="item.hasReacted === true"

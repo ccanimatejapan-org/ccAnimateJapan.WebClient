@@ -10,6 +10,9 @@
 
     <p v-if="hasIntro" class="info-page__intro">{{ t(`${contentKey}.intro`) }}</p>
 
+    <!-- 放在說明章節前面的額外區塊（使用說明頁的「功能操作教學」清單） -->
+    <slot />
+
     <section
       v-for="(section, index) in sections"
       :key="index"

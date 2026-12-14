@@ -15,9 +15,9 @@
 
 .cart-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
 .cart-toolbar__select-all:disabled {
@@ -28,6 +28,11 @@
 .cart-toolbar__count {
   color: $color-muted;
   font-size: 0.8rem;
+}
+
+// 「操作教學」：重看購物車導覽，靠右
+.cart-toolbar__tour {
+  margin-left: auto;
 }
 
 .cart-group {

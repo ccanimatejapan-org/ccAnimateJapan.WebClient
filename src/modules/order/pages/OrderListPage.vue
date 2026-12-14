@@ -4,8 +4,9 @@
       <p class="eyebrow">{{ t('order.eyebrow') }}</p>
       <h1>{{ t('order.title') }}</h1>
       <p class="page-head__desc">{{ t('order.subtitle') }}</p>
+      <TourButton class="page-head__tour" @click="tour.start()" />
     </header>
-    <label class="search-field">
+    <label class="search-field" data-tour="order-search">
       <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0" /></svg>
       <input
         v-model="searchInput"
@@ -14,24 +15,26 @@
         :aria-label="t('order.searchLabel')"
       />
     </label>
-    <OrderStageTabs v-model="orderStage" />
-    <AppLoading v-if="isLoading" :label="t('common.loading')" />
-    <AppEmpty v-else-if="loadFailed" icon="info" :message="t('order.loadFailed')">
+    <OrderStageTabs v-model="orderStage" data-tour="order-stages" />
+    <AppLoading v-if="isLoading && !practicing" :label="t('common.loading')" />
+    <AppEmpty v-else-if="loadFailed && !practicing" icon="info" :message="t('order.loadFailed')">
       <button type="button" class="app-button app-button--dark" @click="loadOrders">{{ t('common.retry') }}</button>
     </AppEmpty>
-    <AppEmpty v-else-if="items.length === 0" icon="box" :message="t('order.empty')" />
+    <AppEmpty v-else-if="shownItems.length === 0" icon="box" :message="t('order.empty')" />
     <div v-else class="order-list">
-      <OrderCard v-for="order in items" :key="order.id" :order="order" />
+      <OrderCard v-for="order in shownItems" :key="order.id" :order="order" data-tour="order-card" />
     </div>
   </section>
 </template>
 
 <script setup>
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useRoute } from 'vue-router';
 import AppEmpty from '@/shared/components/AppEmpty.vue';
 import AppLoading from '@/shared/components/AppLoading.vue';
+import TourButton from '@/shared/components/TourButton.vue';
+import { usePageTour } from '@/shared/composables/usePageTour';
 import OrderCard from '../components/OrderCard.vue';
 import OrderStageTabs from '../components/OrderStageTabs.vue';
 import {
@@ -40,6 +43,7 @@ import {
   normalizeOrderStage
 } from '../utils/orderStages';
 import { getOrders } from '../api/orderApi';
+import { buildDemoOrders } from '../utils/orderDemo';
 
 const { t } = useI18n();
 const route = useRoute();
@@ -110,8 +114,23 @@ onBeforeUnmount(() => {
   }
 });
 
-onMounted(() => {
-  loadOrders();
+// 我的訂單導覽是模擬練習：導覽期間清單換成示範訂單（utils/orderDemo.js），還沒下過單也能看懂；導覽結束換回真的訂單。
+const tour = usePageTour({
+  id: 'orders',
+  practice: true,
+  steps: () => [
+    { target: '[data-tour="order-stages"]', title: t('tour.orders.stages.title'), description: t('tour.orders.stages.description') },
+    { target: '[data-tour="order-search"]', title: t('tour.orders.search.title'), description: t('tour.orders.search.description') },
+    { target: '[data-tour="order-card"]', title: t('tour.orders.card.title'), description: t('tour.orders.card.description') }
+  ]
+});
+const practicing = tour.practicing;
+const shownItems = computed(() => (practicing.value ? buildDemoOrders(t) : items.value));
+
+onMounted(async () => {
+  await loadOrders();
+  // 導覽用示範資料，真的資料載入失敗也照樣能播
+  tour.autoStart();
 });
 </script>
 

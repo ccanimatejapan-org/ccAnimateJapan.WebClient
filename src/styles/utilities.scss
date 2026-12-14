@@ -77,6 +77,12 @@
   font-size: 0.87rem;
 }
 
+// 標題下方的「操作教學」重播鈕（TourButton），靠左、不撐滿
+.page-head__tour {
+  justify-self: start;
+  margin-top: 6px;
+}
+
 // 區段標題列：標題 + 「查看全部」
 .section-head {
   display: flex;

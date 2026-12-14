@@ -8,7 +8,7 @@
             <strong class="site-header__brand-name">CC日本動漫代購</strong>
           </span>
         </RouterLink>
-        <nav class="site-header__nav" :aria-label="t('nav.main')">
+        <nav class="site-header__nav" data-tour="header-nav" :aria-label="t('nav.main')">
           <RouterLink
             v-for="item in desktopNavItems"
             :key="item.name"
@@ -23,6 +23,7 @@
           <RouterLink
             class="site-header__icon-button site-header__cart"
             :class="{ 'site-header__cart--bump': cartBumped }"
+            data-tour="header-cart"
             :to="{ name: ROUTE_NAMES.CART }"
             :aria-label="cart.totalQuantity > 0
               ? t('nav.cartWithCount', { count: cart.totalQuantity })
@@ -37,6 +38,7 @@
           <button
             class="site-header__icon-button site-header__menu-toggle"
             type="button"
+            data-tour="header-menu"
             :aria-label="isMenuOpen ? t('nav.closeMenu') : t('nav.menu')"
             :aria-expanded="isMenuOpen"
             aria-controls="site-mobile-menu"

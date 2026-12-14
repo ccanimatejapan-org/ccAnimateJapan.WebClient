@@ -17,7 +17,7 @@
         />
         <AppPrice class="cart-item__subtotal" :value="item.price * localQty" />
       </div>
-      <button type="button" class="cart-item__remove" @click="isConfirmingRemove = true">
+      <button v-if="!practice" type="button" class="cart-item__remove" @click="isConfirmingRemove = true">
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7" /></svg>
         {{ t('common.remove') }}
       </button>
@@ -54,8 +54,15 @@ const props = defineProps({
   locked: {
     type: Boolean,
     default: false
+  },
+  // 模擬練習（購物車導覽、使用說明的情境練習）：商品是示範資料，數量只在畫面上變、不打後端，也不顯示移除
+  practice: {
+    type: Boolean,
+    default: false
   }
 });
+
+const emit = defineEmits(['practice-quantity']);
 
 const { t } = useI18n();
 const cart = useCartStore();
@@ -106,6 +113,11 @@ const sync = debounce(async (id, quantity, seq) => {
 }, 350);
 
 function onQty(value) {
+  if (props.practice) {
+    localQty.value = value;
+    emit('practice-quantity', value);
+    return;
+  }
   editSeq += 1;
   pending = true;
   localQty.value = value;

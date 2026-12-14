@@ -1,6 +1,6 @@
 <template>
   <div class="home-page">
-    <form class="search-field home-page__search" role="search" @submit.prevent="submitSearch">
+    <form class="search-field home-page__search" role="search" data-tour="home-search" @submit.prevent="submitSearch">
       <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0" /></svg>
       <input
         v-model="keyword"
@@ -19,7 +19,7 @@
       :loading="activityStore.isEndingSoonLoading || activityStore.isLatestLoading"
     />
 
-    <nav class="home-shortcuts" :aria-label="t('home.shortcuts.label')">
+    <nav class="home-shortcuts" data-tour="home-shortcuts" :aria-label="t('home.shortcuts.label')">
       <RouterLink
         v-for="(item, index) in shortcuts"
         :key="item.label"
@@ -36,24 +36,29 @@
     </nav>
 
     <HomeOngoingActivities
+      data-tour="home-ongoing"
       :activities="activityStore.latestActivities"
       :loading="activityStore.isLatestLoading"
     />
     <HomePopularActivities />
-    <HomeAnimateTypeRow />
+    <HomeAnimateTypeRow data-tour="home-works" />
     <HomeEndingSoonActivities
       :activities="activityStore.endingSoonActivities"
       :loading="activityStore.isEndingSoonLoading"
     />
 
-    <RouterLink class="notice home-page__guide" :to="{ name: ROUTE_NAMES.USER_GUIDE }">
-      <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1ZM12 5v16" /></svg>
-      <span>
-        <strong>{{ t('home.guide.title') }}</strong><br />
-        {{ t('home.guide.description') }}
-      </span>
-      <svg class="ui-icon home-page__guide-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
-    </RouterLink>
+    <div class="home-page__help" data-tour="home-guide">
+      <RouterLink class="notice home-page__guide" :to="{ name: ROUTE_NAMES.USER_GUIDE }">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1ZM12 5v16" /></svg>
+        <span>
+          <strong>{{ t('home.guide.title') }}</strong><br />
+          {{ t('home.guide.description') }}
+        </span>
+        <svg class="ui-icon home-page__guide-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+      </RouterLink>
+
+      <TourButton class="home-page__tour" @click="tour.start()" />
+    </div>
   </div>
 </template>
 
@@ -63,6 +68,8 @@ import { RouterLink, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useActivityStore } from '@/modules/activity/stores/activityStore';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
+import TourButton from '@/shared/components/TourButton.vue';
+import { usePageTour } from '@/shared/composables/usePageTour';
 import HomeBannerCarousel from '../components/HomeBannerCarousel.vue';
 import HomeAnimateTypeRow from '../components/HomeAnimateTypeRow.vue';
 import HomePopularActivities from '../components/HomePopularActivities.vue';
@@ -105,11 +112,47 @@ function submitSearch() {
   router.push({ name: ROUTE_NAMES.ACTIVITY_LIST, query: q ? { q } : {} });
 }
 
-onMounted(() => {
+// 首頁導覽：第一次進首頁自動播一次，之後用頁面最下方「操作教學」重看。
+// 找不到的步驟會自動略過（例如沒有作品資料時不介紹作品區；電腦版沒有選單鈕就改指上方導覽列）。
+const tour = usePageTour({
+  id: 'home',
+  doneText: () => t('tour.home.done'),
+  steps: () => [
+    { title: t('tour.home.welcome.title'), description: t('tour.home.welcome.description') },
+    { target: '[data-tour="home-search"]', title: t('tour.home.search.title'), description: t('tour.home.search.description') },
+    { target: '[data-tour="home-shortcuts"]', title: t('tour.home.shortcuts.title'), description: t('tour.home.shortcuts.description') },
+    {
+      // 指第一張活動卡；還沒有活動時指區塊標題
+      target: ['[data-tour="home-ongoing"] .card-grid > *', '[data-tour="home-ongoing"] .section-head'],
+      title: t('tour.home.activity.title'),
+      description: t('tour.home.activity.description')
+    },
+    { target: '[data-tour="home-works"]', title: t('tour.home.works.title'), description: t('tour.home.works.description') },
+    { target: '[data-tour="header-cart"]', title: t('tour.home.cart.title'), description: t('tour.home.cart.description') },
+    {
+      target: ['[data-tour="header-menu"]', '[data-tour="header-nav"]'],
+      title: t('tour.home.menu.title'),
+      description: t('tour.home.menu.description')
+    },
+    {
+      // 說明框放在上面，才不會蓋住下方的「操作教學」按鈕
+      target: '[data-tour="home-guide"]',
+      side: 'top',
+      title: t('tour.home.guide.title'),
+      description: t('tour.home.guide.description')
+    }
+  ]
+});
+
+onMounted(async () => {
   // 「最新活動」資料由後端套用「過去兩週到今天」時間區間後回傳。
-  activityStore.fetchLatestActivities();
   // 「快結束活動」資料由後端套用「今天到一週後」時間區間後回傳。
-  activityStore.fetchEndingSoonActivities();
+  await Promise.allSettled([
+    activityStore.fetchLatestActivities(),
+    activityStore.fetchEndingSoonActivities()
+  ]);
+  // 等活動卡出來再開始導覽，不然會指到載入中的骨架
+  tour.autoStart();
 });
 </script>
 

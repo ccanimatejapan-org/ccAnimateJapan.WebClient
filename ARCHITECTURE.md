@@ -25,6 +25,7 @@
 - vue-i18n：繁中與英文語系資源。
 - Axios：HTTP client 與 API 呼叫。
 - `@line/liff`：LINE LIFF SDK，提供 LINE app 內／外的登入與好友檢查。
+- `driver.js`：頁面導覽教學（首頁、購物車、訂單、許願池、優惠券、集點卡、邀請好友第一次進來的逐步說明，除首頁外都用示範資料模擬；使用指南頁可一鍵重播）與情境練習（`modules/tutorial`：如何下單／使用優惠券／點數兌換），共用設定在 `shared/composables/appTour.js`，單頁導覽封裝在 `usePageTour.js`。
 - SCSS / Sass：全域樣式、layout 樣式、模組樣式與元件樣式。
 - npm：套件管理與 script 執行。
 - Vercel rewrite：讓 SPA 重新整理任何路由時都回到 `index.html`。
@@ -116,6 +117,8 @@ src/
 /orders                       我的訂單列表（支援 `?stage=` 深連結指定階段）
   /orders/:id                   訂單詳情簡版
   /wish-pool                    許願池（需 LINE 登入與加官方好友）
+/guide                        使用指南（公開頁；上方有「情境練習」與「功能操作教學」清單）
+/guide/practice/:flow         情境練習（order / coupon / redeem，公開頁，全部示範資料、不打 API）
 /member                       會員中心首頁（訂單階段捷徑、個人資料、地址、指南入口）
 /auth/login                   LINE 登入導向頁（LIFF 未配置時的降級頁）
 /auth/line/callback           LINE callback 防呆頁（LIFF 流程不走 OAuth callback）
@@ -366,7 +369,8 @@ src/shared/components/
 ├─ AppPrice.vue
 ├─ CustomSelect.vue
 ├─ AppToast.vue
-└─ OfficialShippingCard.vue
+├─ OfficialShippingCard.vue
+└─ TourButton.vue
 ```
 
 - `AppButton`：共用按鈕元件。
@@ -378,6 +382,7 @@ src/shared/components/
 - `CustomSelect`：下拉控制項 shared shell，提供 listbox/option、鍵盤導航與外部點擊關閉語義。觸發鈕聚焦／展開時用 `field-focus`，選中的選項淡橘底深橘字。
 - `AppToast`：全站 toast 顯示容器，搭配 `shared/stores/uiStore.js`。
 - `OfficialShippingCard`：統一顯示預購活動的官方出貨時程，支援完整與 compact 版型。
+- `TourButton`：「操作教學」重播鈕（`ui-chip` + 圓圈問號圖示 + `tour.replay`），父層綁 `@click="tour.start()"`、用 class 決定位置；放在頁首時用 `.page-head__tour`（`utilities.scss`，靠左）。
 
 ### shared/composables/
 
@@ -387,6 +392,9 @@ src/shared/composables/
 ├─ useConfirm.js
 ├─ useCountUp.js
 ├─ useLoading.js
+├─ appTour.js
+├─ pageTourState.js
+├─ usePageTour.js
 └─ usePagination.js
 ```
 
@@ -394,6 +402,10 @@ src/shared/composables/
 - `useConfirm.js`：封裝確認對話框流程。
 - `useCountUp.js`：`useCountUp(source, duration = 700)`，數字從 0 跳到目標值（回傳 ref）；目標值改變時重新從 0 跳。用 `utils/countUp.js` 配 `requestAnimationFrame`，減少動態效果、沒有 `requestAnimationFrame`、或目標值是 0／負數時直接顯示目標值。用在首頁活動快報、會員中心券數／點數、集點卡點數。
 - `useLoading.js`：封裝 loading 狀態控制。
+- `usePageTour.js`：頁面導覽教學（單頁版，用 `driver.js`）：畫面變暗、只亮出要介紹的元素，旁邊說明框一步步帶（下一步／上一步／略過／×）。`usePageTour({ id, version = 1, steps, doneText, practice = false })` 回傳 `{ start, autoStart, practicing }`：`autoStart()` 只在沒看過時播（頁面資料載完再呼叫，延遲 450ms 等進場動畫），`start()` 給「操作教學」按鈕（`TourButton`）無條件重播；開始播就記成看過（`utils/pageTour.js`）。網址帶 `?tour=1`（`constants/tour.js` 的 `TOUR_REPLAY_QUERY`，使用說明頁「功能操作教學」清單連過來的）時 `autoStart()` 不管看過沒都播，並先用 `router.replace` 把參數拿掉（其他 query 照留），重新整理不會再播。
+  - **模擬練習（`practice: true`）**：導覽一律用示範資料，不用顧客目前的購物車、券、點數。開始時先把唯讀 ref `practicing` 設成 `true`、等畫面換成示範資料（`nextTick` + 一個 frame）再找元素，導覽結束（或離開頁面）設回 `false`。頁面在 top level 寫 `const practicing = tour.practicing`（ref 放在物件裡模板不會自動解開），練習中把資料來源換成各模組 `utils/*Demo.js` 的示範資料（id 用負數、文字在語系檔 `tour.demo.*`、圖片用 `TOUR_DEMO_IMAGE`），載入中／載入失敗畫面也要加 `&& !practicing`；練習中會送出的動作（結帳、複製、兌換）直接 return。因為不靠真的資料，購物車空的、資料載入失敗也照樣能播。說明框標題上會有「模擬練習・示範資料」小標（`tour.practice.badge`）。除首頁外都開了模擬練習。
+  - `appTour.js`：`createAppTour({ t, steps, doneText, practice, onPopoverRender, onDestroyed, ...overrides })` 建 driver.js 實例的共用設定（說明框外觀 `app-tour`、進度文字、暗幕顏色、點暗處不關、亮起來的元素預設不能點、減少動態效果不做動畫、「略過」按鈕、練習小標），`usePageTour` 和情境練習頁（`modules/tutorial`）共用；另外匯出 `prefersReducedMotion()`、`nextFrame()`。`steps` 是函式，開始時才呼叫（用當下語系與資料），每步 `{ target?, title, description, side? }`：沒有 `target` 是置中說明；`target` 可給一組 selector，取第一個找得到且看得到的，全都找不到就跳過這一步。要指的元素加 `data-tour="..."`（例如 `DefaultLayout` 的 `header-cart`／`header-menu`／`header-nav`）。點暗處不關閉、導覽中亮起來的元素不能點（避免換頁）、離開頁面自動關閉、減少動態效果時不做動畫。**`title`／`description` 會被當 HTML 放進畫面，只能放語系檔文字**，不要放後端或使用者輸入的內容。文字在語系檔 `tour.*`，外觀在 `shared/styles/tour.scss`。目前用在首頁（`home`）、購物車（`cart`）、我的訂單（`orders`）、許願池（`wishPool`）、我的優惠券（`coupons`）、集點卡（`points`）、邀請好友（`invite`，後台關閉邀請時不播）；各頁頁首（購物車在工具列、首頁在最下方）有 `TourButton` 可重看，使用說明頁（`/guide`）的「功能操作教學」清單可一鍵帶到該頁重播。新增一頁導覽時：頁面加 `data-tour` 與 `usePageTour`、語系檔補 `tour.{id}.*`，再到 `modules/info/components/TourGuideList.vue` 加一筆、補 `tour.guide.items.{key}`。
+  - **導覽進行中停掉頁面動畫**：`pageTourState.js` 的 `isPageTourActive`（唯讀 ref，不 import driver.js）在導覽開始／結束時切換，並在 `<html>` 加上 `page-tour-active`（`constants/tour.js` 的 `TOUR_ACTIVE_CLASS`）。`tour.scss` 據此把頁面所有動畫與轉場縮成 0.01ms、只跑一次（和 reduced-motion 同寫法；不用 `animation: none`，否則結束時進場動畫會重播），導覽說明框與暗幕除外；`v-focus-band` 不亮卡片且開始時熄掉已亮的。自己會處理暫停的區塊加 `data-tour-keep-motion` 排除，例如首頁 Banner：導覽中停自動換頁、計時條停住，結束後從剩下的時間接著跑。
 - `usePagination.js`：封裝分頁狀態與計算。
 
 ### shared/directives/
@@ -407,7 +419,7 @@ src/shared/directives/
 ```
 
 - `inView.js`：`v-in-view`，元素第一次捲進畫面（IntersectionObserver，預設 threshold 0.2，可傳 `{ threshold }`）時加上 `data-inview` 屬性，只加一次就停止觀察。掛上時先加 `data-reveal`，CSS 只在 `[data-reveal]:not([data-inview])` 時藏起最終狀態，所以不支援 IntersectionObserver 或使用者開了「減少動態效果」時直接是最終畫面。沒有全域註冊，要用的元件在 `<script setup>` 裡 `import { vInView } from '@/shared/directives/inView'`。目前用在首頁：區段標題橘條、活動卡與作品磚捲進畫面時淡入上浮、成團進度條、「已成團」、人氣第 1 名獎盃、人氣輪播的「可以滑」提示；其他頁面搭配全域 `.reveal-up`：商品卡、訂單卡、許願卡、我的優惠券。
-- `focusBand.js`：`v-focus-band`，手機上代替滑鼠 hover。元素進到畫面正中間那一條（`rootMargin: -40% 0px -40% 0px`，中間 20% 高）時加上 `data-focus`，離開就拿掉，CSS 用 `@media (hover: none)` 配 `[data-focus]` 套上和電腦版 hover 同一套樣式（捲到哪張，哪張就浮起來／亮起來）。有滑鼠的裝置、減少動態效果、或不支援 IntersectionObserver 時完全不做事。用在 `HomeActivityCard`（所以活動列表、作品活動頁也有）、首頁作品磚、`WorkListPage` 作品磚、`ProductCard`、`OrderCard`、`WishPoolCard`。樣式寫法用 `mixins.scss` 的 `hover-or-focus-band`。
+- `focusBand.js`：`v-focus-band`，手機上代替滑鼠 hover。元素進到畫面正中間那一條（`rootMargin: -40% 0px -40% 0px`，中間 20% 高）時加上 `data-focus`，離開就拿掉，CSS 用 `@media (hover: none)` 配 `[data-focus]` 套上和電腦版 hover 同一套樣式（捲到哪張，哪張就浮起來／亮起來）。有滑鼠的裝置、減少動態效果、或不支援 IntersectionObserver 時完全不做事；導覽教學進行中（`<html>` 有 `page-tour-active`）也不亮，`clearFocusBands()` 在導覽開始時熄掉已亮的。用在 `HomeActivityCard`（所以活動列表、作品活動頁也有）、首頁作品磚、`WorkListPage` 作品磚、`ProductCard`、`OrderCard`、`WishPoolCard`。樣式寫法用 `mixins.scss` 的 `hover-or-focus-band`。
 
 ### shared/constants/
 
@@ -428,10 +440,12 @@ src/shared/constants/
 ├─ pointLedger.js
 ├─ quantity.js
 ├─ quantity.test.js
-└─ routes.js
+├─ routes.js
+└─ tour.js
 ```
 
 - `routes.js`：集中管理 `ROUTE_NAMES`（含 `WORK_LIST`、`WORK_ACTIVITIES`）。
+- `tour.js`：「操作教學」重播按鈕的圖示 `TOUR_ICON`（`TourButton` 共用）、導覽進行中加在 `<html>` 的 class `TOUR_ACTIVE_CLASS`（`page-tour-active`）、要求重播導覽的網址參數 `TOUR_REPLAY_QUERY`（`tour`，見 `usePageTour`）、模擬練習用的示範商品圖 `TOUR_DEMO_IMAGE`（SVG data URI 的禮物盒＋DEMO 字樣，不打網路）。
 - `orderStatus.js`：訂單狀態代碼、狀態翻譯 key、badge variant 與 helper。
 - `addressKind.js`：物流方式的地址類型 `ADDRESS_KIND`（1 賣貨便取貨、2 面交免地址、3 宅配）與 `requiresAddress()`，後端 `deliveryTypes.addressKind` 的鏡像。
 - `groupBuy.js`：開團狀態 `GROUP_BUY_STATUS`（`NotRequired` / `Recruiting` / `Formed` / `Failed`）與運費模式 `SHIPPING_MODE`（`PerItemPrepaid` / `FreeOverAmount` / `NoShipping`），後端的鏡像。
@@ -457,10 +471,11 @@ src/shared/stores/
 
 ```text
 src/shared/styles/
-└─ index.scss
+├─ index.scss
+└─ tour.scss
 ```
 
-放 shared UI pattern 或 shared component 需要的共同樣式入口，由 `src/app/main.js` 全域載入。
+放 shared UI pattern 或 shared component 需要的共同樣式入口，由 `src/app/main.js` 全域載入。`tour.scss`（`index.scss` 以 `@use` 引入）是導覽教學說明框的外觀：白底卡片、標題前一小條印章橘、「下一步」低彩度黃按鈕、按鈕至少 44px；driver.css 用 `all: unset`，所以選擇器一律加 `.app-tour` 提高權重。說明框底色維持白色（driver 的小箭頭是白色）。模擬練習的小標 `.app-tour__badge`、情境練習要顧客自己按的步驟最後那行提示 `.app-tour__action-hint` 也在這裡。
 
 ### shared/utils/
 
@@ -475,6 +490,7 @@ src/shared/utils/
 ├─ html.js
 ├─ money.js
 ├─ officialShipping.js
+├─ pageTour.js
 ├─ pendingInvite.js
 ├─ storage.js
 └─ validation.js
@@ -489,6 +505,7 @@ src/shared/utils/
 - `html.js`：商品說明（受限 HTML）的清洗與轉純文字，**不依賴 DOM**（`html.test.js` 以 node:test 覆蓋 XSS 案例）。`sanitizeHtml(value)` 只留 `P/BR/STRONG/B/EM/I/U/UL/OL/LI/DIV` 且去掉全部屬性，`script`/`style` 連內容一起刪，其餘標籤拆掉只留文字，不是標籤的 `<` 轉成 `&lt;`，未閉合的標籤／註解會丟掉後面全部內容，輸出標籤一定成對；`stripHtml(value)` 回傳純文字（`<br>`、`</p>`、`</div>`、`</li>` 等換行，解 `&amp; &lt; &gt; &nbsp; &quot; &#39;`）。凡是要把後端的 HTML 字串 `v-html` 出來，都必須先過 `sanitizeHtml`。**白名單必須與 AdminClient `src/shared/utils/html.js` 的 `allowedTags` 一致**（後台編輯器新增標籤時，前台要同步，否則新標籤會被默默拆掉、只剩文字）；兩邊同名的 `stripHtml` 行為不同（後台收合成單行、前台保留換行）。放在 `shared/utils` 是因為它是無 DOM、無業務知識的通用工具（後台同樣放在 shared），目前的使用者都在 `product` 模組。
 - `money.js`：金額格式化 helper。
 - `officialShipping.js`：`getOfficialShippingDisplay({ isPreOrder, startTime, endTime }, locale)` 回傳 `hidden` / `pending` / `ready`，並固定以 `Asia/Taipei` 格式化日期。
+- `pageTour.js`：導覽教學的純函式。看過哪些導覽記在 localStorage `ccAnimateJapan.tours` = `{ [id]: 版本 }`，`hasSeenTour(id, version)`／`markTourSeen(id, version)`；導覽內容大改時把該頁的 `version` +1，所有人會再自動看到一次。storage 不能用時改記在記憶體（同一次開網頁只自動播一次）。`resolveTourSteps(steps, findElement)` 把步驟定義對應到畫面元素、拿掉找不到的步驟；`isTourReplayRequested(query)`／`withoutTourReplayQuery(query)` 判斷與拿掉 `?tour=` 重播參數（`pageTour.test.js` 覆蓋）。
 - `pendingInvite.js`：邀請連結帶來的碼（1D）暫存在 localStorage `ccAnimateJapan.pendingInvite` = `{ code, savedAt }`，7 天過期（讀到過期或壞掉的順便刪）。`rememberPendingInvite(query)`（router guard 最前面呼叫，新碼蓋舊碼）、`savePendingInvite`、`readPendingInvite`、`clearPendingInvite`；讀寫都包 try/catch，storage 丟錯當作沒有。用 localStorage 不用 sessionStorage：還不是好友的人會先被導去加好友頁，加完通常從官方帳號重新打開（新的 webview）。什麼時候清見 `modules/member/` 的邀請碼說明（`pendingInvite.test.js` 覆蓋）。
 - `storage.js`：localStorage/sessionStorage 讀寫封裝。
 - `validation.js`：表單驗證 helper，例如必填、email 格式。
@@ -508,6 +525,7 @@ src/modules/
 ├─ order/
 ├─ points/
 ├─ product/
+├─ tutorial/
 └─ wishPool/
 ```
 
@@ -542,6 +560,7 @@ src/modules/wishPool/
 │  ├─ wish-pool-form.scss
 │  └─ wish-pool-page.scss
 └─ utils/
+   ├─ wishPoolDemo.js
    ├─ wishPoolPayload.js
    ├─ wishPoolPayload.test.js
    ├─ wishPoolRules.js
@@ -554,6 +573,7 @@ src/modules/wishPool/
 - `stores/wishPoolStore.js`：以 `useServerPagination` 管理每頁 12 筆許願，使用 `useSingleFlight` 防止重複新增，reaction 以 item id 管理 pending，成功只套用 API 回傳的 `reacted` 與 `reactionCount`。
 - `components/WishPoolForm.vue`、`WishPoolImagePicker.vue`、`WishPoolCard.vue`：`WishPoolForm` 負責許願欄位狀態與表單送出，`WishPoolImagePicker` 負責圖片選擇與預覽 tile，`WishPoolCard` 負責單筆許願呈現（做成一張票：圖片｜內容｜支持票根，票根前虛線撕線＋上下半圓缺口，缺口填 canvas 色，所以卡片不能 `overflow: hidden`、圖片自己切左側圓角；已支持的愛心填印章橘、有 pop 動畫並受 `prefers-reduced-motion` 關閉）。`WishPoolImagePicker` 的隱藏 file input 是絕對定位、不佔 grid 列；選圖格是橘色虛線框，預覽格放了圖才換橘框。前端不顯示許願者資訊、留言串或子留言，不推論開團狀態。
 - `pages/WishPoolPage.vue`、`routes.js`：提供 `/wish-pool`，掛在 `DefaultLayout`，沿用 router 的 LINE／LIFF 登入與加好友守衛。頁首下方的每日提示＋「新增許願」按鈕包成一張許願箋（和集點卡同一套紙卡：上緣印章橘、點點紋，提示前一個橘色虛線圈星星圖示；桌機版按鈕在右）。「新增許願」按鈕沿用全站低彩度黃（`AppButton` primary），加一點暖色陰影讓它浮在奶油色許願箋上，「＋」放在半透明白圓裡。
+  - **導覽教學**（`id: 'wishPool'`，模擬練習：播放時顯示 `utils/wishPoolDemo.js` 的兩個示範願望，不顯示分頁）：列表載完第一次進來自動播，頁首「操作教學」可重看。4 步：頁首（許願池是什麼）→ 許願箋與「新增許願」（`data-tour="wish-add"`）→ 第一張願望卡（`wish-card`）→ 卡片上的愛心（`WishPoolCard` 的 `wish-heart`）；還沒有願望時後兩步自動跳過。
 - `utils/`：純函式驗證表單、商品連結、圖片格式／大小、開團決策 mapping、reaction guard 與 multipart payload；以 Node 內建測試覆蓋這些契約規則。
 
 功能邊界：清單的 `canReact`、`hasReacted`、`reactionCount` 與 `groupBuyDecision` 以 API 回傳為準；未知決策顯示中性狀態。前端不建立 mock、不自行建立活動或商品，也不保存或渲染 memberId、姓名、LINE 暱稱與頭像。
@@ -618,6 +638,7 @@ src/modules/home/
 資料夾功能：
 
 - `pages/HomePage.vue`：首頁，由下列區塊元件組合，並以「可預購／現貨」篩選 chip 過濾進行中活動。搜尋列下方四個捷徑（作品分類／現貨專區／最新活動／一起許願）統一用 `icon-tile` 淡橘底色塊（不再各自一種顏色），滑過微微上浮。**首頁動畫（2026-12）**：各區塊依序淡入上浮（`home-page.scss` 的 `home-rise`，間隔 70ms、fill-mode `backwards` 播完不留 transform）；四顆捷徑圖示依序輕彈一次（`--i` 由 HomePage 帶入）。所有首頁動畫都有 `prefers-reduced-motion` 關閉版本，只動 transform／opacity，會一直重複的只有 Banner 計時條、兩個呼吸燈和「一起許願」的星星（每 3.2 秒閃一下）。**手機互動（2026-12）**：前台多數人用手機、手機沒有 hover，所以每個「滑過」效果都要有手機對應——捷徑、「查看全部」、提示卡按下有回饋（`:active` 縮一下／變色／箭頭右推）；卡片與作品磚改用 `v-focus-band`（捲到畫面中間自己浮起來）；Banner 可以手指左右滑；人氣輪播會停在卡片邊緣（`scroll-snap`），第一次捲進畫面時整排往左探一下再彈回，提示可以滑（只在 `hover: none`）。
+  - **導覽教學**（`usePageTour`，`id: 'home'`）：最新／快結束活動載完後，第一次進首頁自動播一次，8 步：歡迎（置中）→ 搜尋列 → 捷徑 → 第一張活動卡（沒有活動時指區塊標題）→ 作品區（沒有作品資料就跳過）→ Header 購物車 → 選單鈕（電腦版沒有選單鈕就改指上方導覽列）→ 購物說明＋「操作教學」（說明框放上面，不蓋住按鈕）。最下方購物說明下的「操作教學」chip 可重看。要指的元素是 `data-tour="home-search"`、`home-shortcuts`、`home-ongoing`、`home-works`、`home-guide`（`.home-page__help` 包住購物說明與重看按鈕）。
 - `components/HomeBannerCarousel.vue`：輪播 banner（資料來自 `config/homeBanners.js`）。目前這張的圓點是計時條：5 秒內由左往右填滿印章橘（CSS 動畫，和 `setTimeout` 5 秒自動換頁同步；點目前這張的圓點不重算計時，避免兩者不同步）。**手指滑動**：手機看不到左右箭頭（< 700px 隱藏），所以 Banner 用 pointer events 支援左右滑——圖片跟著手指移動，按住時計時暫停、計時條也停住（`home-banner--paused`），放開時滑超過寬度 18% 或快速一甩就換頁，否則彈回並從剩下的時間繼續；第一張往右、最後一張往左拉會變重。上下捲頁面交給瀏覽器（`touch-action: pan-y`）。判斷邏輯在 `utils/swipe.js`（`detectSwipeAxis`、`resolveSwipe`，有測試）。圓點按鈕是 28×44 觸控目標（看得到的點只有 5px）。
 - `components/HomeCategoryChips.vue`：可用狀態篩選 chip。
 - `components/HomePopularActivities.vue`：「熱門活動」區塊，mount 時 `fetchPopularActivities(5)`。輪播加了 `scroll-snap`（停在卡片左邊緣），手機第一次捲進畫面時卡片整排往左探一下（`v-in-view`，只播一次）。
@@ -705,6 +726,7 @@ src/modules/cart/
 │  ├─ cartHydration.js
 │  └─ cartStore.js
 ├─ utils/
+│  ├─ cartDemo.js
 │  ├─ cartMapper.js
 │  └─ cartSelection.js
 └─ styles/
@@ -721,8 +743,9 @@ src/modules/cart/
 - `utils/cartSelection.js`：勾選規則的純函式（`parseActivityIds` / `formatActivityIds` 處理結帳網址 `?activities=8,15`、`toggleActivityId`、`selectableActivityIds`、`pruneSelection`、`pickGroups`、`summarizeGroups`）。只有 `activityOrderable` 的活動能被選；`pickGroups` 即使收到已結束活動的編號也不會回傳它。
 - `api/cartApi.js`：購物車 4 支端點封裝（`GET /cart`、`POST /cart/items`、`PUT/DELETE /cart/items/{id}`）。
 - `pages/CartPage.vue`：購物車頁。進頁時呼叫 `cartStore.hydrate()` 重拿一次購物車，讓活動是否已結束以當下為準。上方「全選 / 取消全選」按鈕與「已選 N 個活動」；每個活動標題前有勾選框，後端標示不能結帳的活動整塊灰底（商品圖維持原色）、右上角以紅色「已結束」標籤取代活動小計、標題下一行說明可自行刪除商品、不顯示官方出貨期間卡片、勾選框停用、「全選」會跳過；該活動的商品以 `CartItem` 的 `locked` 呈現：數量不能改、刪除鈕紅色凸顯（第一版不提供整個活動移除，顧客可逐件刪除）。勾選中的活動外框為印章橘、左側一條橘線，商品之間用虛線分隔。勾選 2 個以上活動時提示會拆成幾張訂單。「前往結帳」導向 `/checkout?activities=<勾選的活動編號>`。
-- `components/CartItem.vue`：單筆購物車項目，顯示商品名稱、活動名稱、單價、數量、備註、小計與刪除。prop `locked`（活動已結束）時數量控制停用、刪除鈕改紅色凸顯。
-- `components/CartSummary.vue`：購物車摘要，只算勾選的活動：已選活動數、總數量、小計；一個都沒勾時「前往結帳」停用並提示「請先勾選要結帳的活動」（購物車裡的活動都已結束時改提示沒有可結帳的活動）。外觀是收據：上緣細印章橘、小計前虛線撕線＋兩端半圓缺口（填 canvas 色，位置依 `.panel` padding 18px 算）。
+  - **導覽教學**（`usePageTour`，`id: 'cart'`，模擬練習）：`hydrate()` 完成後第一次進來自動播，3 步：活動勾選（含全選說明）→ 商品數量／移除 → 訂單摘要與拆單。播放時整頁換成 `utils/cartDemo.js` 的示範購物車（兩個活動、第一個已勾），`buildDemoCartView()` 回傳和 `cartStore` getter 一樣的形狀，模板一律讀 `view.*`；`CartItem` 帶 `practice`（改數量只改畫面、不打 API，不顯示移除鈕），`CartSummary` 用 `selection`／`selectable-count` props 蓋掉 store 的值；練習中「前往結帳」不動作。購物車是空的時頁首有「操作教學」，有商品時在工具列。要指的元素是 `data-tour="cart-group"`（活動標題列）、`cart-item`、`cart-summary`。
+- `components/CartItem.vue`：單筆購物車項目，顯示商品名稱、活動名稱、單價、數量、備註、小計與刪除。prop `locked`（活動已結束）時數量控制停用、刪除鈕改紅色凸顯。prop `practice`（導覽示範、情境練習）時改數量只發 `practice-quantity` 事件、不打 API，也不顯示刪除鈕。
+- `components/CartSummary.vue`：購物車摘要，只算勾選的活動：已選活動數、總數量、小計；一個都沒勾時「前往結帳」停用並提示「請先勾選要結帳的活動」（購物車裡的活動都已結束時改提示沒有可結帳的活動）。外觀是收據：上緣細印章橘、小計前虛線撕線＋兩端半圓缺口（填 canvas 色，位置依 `.panel` padding 18px 算）。可選 props `selection`／`selectableCount` 蓋掉 store 的值（示範資料用；沒給就讀 `cartStore`）。
 - `components/QuantityControl.vue`：數量調整控制；prop `disabled` 時加減鈕與輸入框都停用並呈灰色。
 - `routes.js`：定義 `/cart`。
 
@@ -796,6 +819,8 @@ src/modules/coupon/
 │  ├─ coupon-ticket.scss
 │  └─ member-coupons.scss
 └─ utils/
+   ├─ couponDemo.js
+   ├─ couponDemo.test.js
    ├─ couponDisplay.js
    ├─ couponDisplay.test.js
    ├─ couponPicker.js
@@ -806,6 +831,7 @@ src/modules/coupon/
 
 - `api/couponApi.js`：`getMyCoupons(status)` → `GET /member/coupons`（可帶 `usable` / `used` / `expired`）、`getCouponOptions(activityIds)` → `GET /checkout/coupon-options?activities=8,15`。
 - `pages/MemberCouponsPage.vue`：我的優惠券（`/member/coupons`）。一次載入全部券，用 chips 切「可使用／已使用／已過期」並顯示各自張數；已使用的券連到該訂單（訂單已被刪除時寫「用於已刪除的訂單」）。空狀態是橘色虛線框加一句話。底部說明：在結帳頁選用；訂單在「預購已完成」之前被取消，券會自動退回（退券由後端取消流程處理）。
+  - **導覽教學**（`id: 'coupons'`，模擬練習：播放時顯示 `utils/couponDemo.js` 的示範券，可使用／已使用／已過期都有，並切回「可使用」分頁）：載完第一次進來自動播，頁首「操作教學」可重看。4 步：頁首（券從哪來、一次限用一張）→ 狀態分頁（`data-tour="coupon-tabs"`）→ 第一張券（`coupon-ticket`，目前分頁沒券就跳過）→ 底部說明（`coupon-notice`）。
 - `components/CouponTicket.vue`：票券卡片（左側金額／折數、右側名稱、折抵與門檻、到期日或使用的訂單）。左側票根是低彩度橘漸層（`$color-stamp` → `$color-stamp-light`）、深色字、虛線分隔，上下兩個半圓缺口（缺口填色 `var(--coupon-notch-bg, $color-canvas)`，放進白色面板時外層要把它設成白色）。已使用／已過期時票根變灰、右上角蓋一個斜的「已使用／已過期」章（文字用 `coupon.tabs.*`）。`expiryText` 有值時取代到期日那行（集點卡兌換確認用，券還沒發出）。
 - `components/CheckoutCouponPicker.vue`：結帳頁的券選擇（`v-model` 為 `{ memberCouponId, activityId }` 或 `null`）。「不使用」＋每張券的 radio；不能用的券灰掉並寫原因（例如「未達門檻：還差 NT$520（滿 NT$3,000 可用）」）。選了券且結帳有 2 個以上活動時，才出現「套用在哪個活動」，標出最划算的活動，未達門檻的活動不能選。載入失敗可重試。
 - `utils/couponDisplay.js`：券的顯示文字（`NT$` 金額、百分比券顯示成「95 折」、門檻、還差多少、台灣日期到期與剩餘天數（14 天內顯示）、各狀態張數），走 i18n（`couponDisplay.test.js` 用真的語系檔驗證）。
@@ -829,6 +855,8 @@ src/modules/points/
 ├─ styles/
 │  └─ point-card.scss
 └─ utils/
+   ├─ pointDemo.js
+   ├─ pointDemo.test.js
    ├─ pointDisplay.js
    └─ pointDisplay.test.js
 ```
@@ -837,6 +865,7 @@ src/modules/points/
 
 - `api/pointApi.js`：`getMyPoints({ page, pageSize })` → `GET /member/points`，回 `{ balance, page, pageSize, totalCount, items }`（紀錄新的在前）；`getRedemptionRules()` → `GET /member/points/rules`（只回上架中且券種啟用的規則，點數由小到大）；`redeemPoints(ruleId)` → `POST /member/points/redeem`，成功回 `{ memberCouponId, couponName, points, balance, expiresAt }`。
 - `pages/PointCardPage.vue`：集點卡（`/member/points`，畫面 F6）。上方是一張「紙卡」（上緣印章橘條、點點紋、內圈虛線，顏色 token `$color-stamp`）：左上「CC SHOPPING · STAMP CARD」、右上大數字是目前點數、下面 8 格，8 格下面是進度條加一行「再 N 點可兌換「X」」（`findNextRedemption`：點數比目前多的規則裡最便宜的，沒有就整段不顯示；進度條 `getRedeemProgress`＝目前點數 / 該門檻）；中間「兌換」區塊（沒有上架的兌換項目時整塊不出現；讀取失敗只影響這塊，可重試），每個項目做成一張票（左邊票根寫要幾點，點數夠時票根變印章橘），本體寫券名、「無門檻．兌換後 60 天內有效」與按鈕（夠點數「5 點兌換」、不夠時停用寫「還差 3 點」），右上連到我的優惠券；點數紀錄是一條時間線（左邊圖示依 `getPointLedgerKind`：活動發點是印章橘的「＋」、收回／調整／兌換各一個線條圖示（`LEDGER_ICONS`）；右邊點數膠囊加綠、扣紅），每次 20 筆，「載入更多」接下一頁（`mergeLedgerPages` 以 `id` 去重，避免載入期間有新紀錄時 offset 分頁重複）。收回的紀錄可以點進該訂單。兌換送出後**不論成敗都關面板並重抓**第一頁紀錄與兌換項目（網路錯誤時伺服器可能已經換成功，不讓顧客停在面板上再按一次）；成功用 toast「「X」已放進「我的優惠券」」，409 依 `data.reason`（`insufficientPoints` / `ruleUnavailable`，`getRedeemRejection` / `formatRedeemRejection`）顯示原因。
+  - **導覽教學**（`id: 'points'`，模擬練習：播放時顯示 `utils/pointDemo.js` 的 6 點示範集點卡、兩個兌換項目與紀錄，練習中不能開兌換面板）：載完第一次進來自動播，頁首「操作教學」可重看。4 步：紙卡（`data-tour="points-card"`）→ 兌換區塊（`points-redeem`，沒有上架項目就跳過）→ 點數紀錄（`points-ledger`）→ 底部發點說明（`points-notice`）。
 - `components/RedeemSheet.vue`：兌換確認（畫面 F7，用 `AppModal` 底部面板，不用瀏覽器 `confirm()`）：標題「用 N 點兌換「X」？」、券面（共用 `coupon/components/CouponTicket.vue`，還沒發出所以用 `expiryText` 寫「兌換後 N 天內有效」）、兌換後剩餘點數、「兌換後不能取消；券會出現在「我的優惠券」」、取消／確認兌換；送出中不能關。
 - `components/StampGrid.vue`：固定 8 格（4×2），點數 8 以內蓋幾格，超過 8 全滿、實際點數看大數字；格數和兌換門檻無關。蓋好的格子顯示印章圖 `src/assets/images/points/cc-stamp.png`（256×256 透明底 PNG，由設計原圖縮小；要換圖直接覆蓋這個檔），每格固定歪一點角度（`getStampTilt`，不用亂數，重新整理不會跳），進頁面時依序播「蓋下去」動畫（系統設定減少動態時不播）；沒蓋的格子是虛線圓圈加格號。
 - `utils/pointDisplay.js`：`buildStampSlots`、`getStampTilt`、`formatPointDelta`（`+1` / `−5` / `0`）、每筆紀錄的標題與小字（`getPointLedgerTitle` / `getPointLedgerMeta` / 圖示種類 `getPointLedgerKind`，依 `shared/constants/pointLedger.js` 的原因：活動發點＝活動名、收回＝「活動名，訂單取消或退款收回」（點數已用掉、記 0 時另一句）、後台調整＝「點數調整」（原因是後台內部紀錄，後端不回）、兌換＝「兌換 券名」；日期用台灣時區）；兌換用的 `canRedeem` / `getRedeemShortfall` / `findNextRedemption` / `getRedeemProgress` / `formatRedeemTerms`（使用條件借 `coupon/utils/couponDisplay.formatCouponCondition`）/ `toRedeemTicket` / `getRedeemRejection` / `formatRedeemRejection`，`pointDisplay.test.js` 覆蓋。
@@ -869,6 +898,7 @@ src/modules/order/
 │  └─ status-badge.scss
 └─ utils/
    ├─ bankReport.js
+   ├─ orderDemo.js
    ├─ orderLineCards.js
    ├─ orderStages.js
    ├─ paymentStatus.js
@@ -879,6 +909,7 @@ src/modules/order/
 
 - `api/orderApi.js`：封裝訂單列表、訂單詳情、`createOrderFromCartItems()` 與 `reportBankLast5(id, bankLast5)`，打後端 `GET /orders`、`GET /orders/{id}`、`POST /orders`、`PUT /orders/{id}/bank-report`（皆需登入帶 token）。
 - `pages/OrderListPage.vue`：訂單列表頁。讀取 `route.query.stage` 決定初始階段（會員中心捷徑使用），階段篩選是 `components/OrderStageTabs.vue` 的 4 顆 chips（單列、可橫向捲動）。
+  - **導覽教學**（`id: 'orders'`，模擬練習：播放時顯示 `utils/orderDemo.js` 的兩張示範訂單）：第一次載完自動播，頁首「操作教學」可重看。3 步：進度分頁（`data-tour="order-stages"`）→ 搜尋（`order-search`）→ 第一張訂單卡（`order-card`，沒有訂單就跳過）。
 - `utils/orderStages.js`：4 個分頁（尚未結單=狀態 1、尚未付款=2、**待出貨=3、4、5、6**、已完成=7、8 含取消）與狀態碼的分組、`normalizeOrderStage`、`buildOrderListQuery`、`countOrdersByStage`（會員中心徽章用）。**這份對照是後端 WebAPI `Application/Orders/OrderStages.cs` 的鏡像**：訂單列表由**後端**依請求的 `orderStage` 參數過濾（`buildOrderListQuery` 只負責帶參數，前端不過濾），只有會員中心的徽章是前端用本檔的 `countOrdersByStage` 對全部訂單計算；兩邊分組不一致就會出現「徽章有數字、點進去列表卻缺訂單」，所以本檔必須與後端保持一致。每個狀態 1 到 8 必須恰好屬於一個分頁。「待出貨」分頁卡片上的狀態標籤仍是各訂單的實際狀態（例如「商品已入庫」）。
 - `pages/OrderDetailPage.vue`：訂單詳情簡版，接收 `id` route param。「未成團自行補日本境內運」依 `shippingFee > 0` 顯示需要／不需要，無運費時補運費付款狀態顯示不適用。有補運費時另列「補運費」一行；訂單總額顯示後端算好的 `order.grandTotal`。訂單編號是虛線框等寬字小標籤（同訂單卡）；商品明細面板做成收據：上緣細印章橘、品項之間虛線、總計前撕線＋兩端半圓缺口。第一欄最上方是 `components/BankReportPanel.vue`（匯款回報）；網址帶 `?report=bank`（Email / LINE 卡片的「回填匯款後五碼」連結、列表卡片的提示）時，載入後捲到這個區塊並聚焦輸入框。
 - `components/BankReportPanel.vue`：匯款回報區塊，顯示應付總額（`grandTotal`）。顯示方式看 `utils/bankReport.js` 的 `getBankReportMode(order)`：`form`（後端 `canReportBank` 為 true：還沒回報直接顯示輸入框，回報過先顯示後五碼與「修改」）、`readonly`（不能再改但有回報過）、`hidden`（狀態 1、8，或沒回報又不能填）。輸入只留數字、全形轉半形，貼上整串帳號取最後 5 碼；送出 `reportBankLast5()` 成功後把回應的訂單交回頁面（付款狀態變「已回報匯款，確認中」），並用 `sendToOfficialAccount()` 不等結果地送「匯款回報」卡片（`orderLineCards.js` 的 `buildBankReportMessages`，條件同下單通知）。後端回 `409` 顯示「目前不能回報」、`400` 顯示格式錯。樣式在 `styles/bank-report.scss`：上緣細印章橘、應付金額 `$color-primary`、輸入框橘色虛線（只改平常狀態的框色，聚焦／錯誤時仍由 `.form-grid` 決定）。
@@ -952,6 +983,8 @@ src/modules/member/
    ├─ birthday.test.js
    ├─ inviteCodeFormat.js
    ├─ inviteCodeFormat.test.js
+   ├─ inviteDemo.js
+   ├─ inviteDemo.test.js
    ├─ inviteProfile.js
    ├─ inviteProfile.test.js
    ├─ inviteShareText.js
@@ -963,6 +996,7 @@ src/modules/member/
 - `api/memberApi.js`：封裝會員資料、更新會員資料與地址清單 API；邀請好友（1D）`getMemberInvite()` → `GET /member/invite`、`checkInviteCode(code)` → `GET /member/invite/check?code=`（碼一定 `encodeURIComponent`）。
 - `pages/MemberHomePage.vue`：會員中心首頁（`/member`）。最上面是會員卡（紙卡，頭像、名字、email，頭像用 `GET /member/profile` 的 `pictureUrl`（LINE 大頭貼，登入／背景刷新時同步），沒有、非 http(s) 或圖片載入失敗就退回名字首字；下半部「可用優惠券」「目前點數」兩格連到各自頁面；讀不到顯示「–」不顯示 0）；訂單階段是一列四格圖示捷徑（導向 `/orders?stage=`，有訂單時圖示右上角橘色數字，`aria-label` 帶筆數）；個人資料／地址／我的優惠券（徽章＝可使用張數，`coupon/api/couponApi` 的 `getMyCoupons('usable')`）／集點卡（徽章＝目前點數，`points/api/pointApi` 的 `getMyPoints({ pageSize: 1 })`，0 點不顯示）／邀請好友（只在 `profile.inviteEnabled` 時出現）／指南／公告選單與客服連結。
 - `pages/MemberInvitePage.vue`：邀請好友頁（`/member/invite`，1D，畫面 F8）。顯示我的邀請碼（等寬字、分大小寫）、「複製邀請碼」「複製連結」（`utils/inviteShareText.js` 組整段邀請訊息 → `shared/utils/clipboard.js` 的 `copyText`；成功按鈕變「✓ 已複製」2 秒並出現提示，失敗就展開文字讓人長按複製；沒設 `VITE_LIFF_ID` 時組不出連結，「複製連結」不出現）、兩邊的獎勵券（`coupon/utils/couponDisplay` 的折扣與門檻文字）、已邀請的人（名字由後端遮字，最多回 100 筆，總數看 `invitedCount`）。外觀和集點卡同一套：邀請碼區塊是紙卡（上緣印章橘、點點紋、`member.invite.cardBrand` 小字），邀請碼框是橘色虛線；獎勵做成兩張小券（左側票根寫「你拿到」橘色／「好友拿到」黃色，有半圓缺口）；好友名單左邊是圓形頭像（遮字後名字的第一個字，`friendInitial`）＋名字與日期，右邊綠色「已拿券」膠囊；沒有好友時只顯示一句說明。`enabled=false`（後台關閉）時只顯示說明與已邀請的人。
+  - **導覽教學**（`id: 'invite'`，模擬練習：播放時顯示 `utils/inviteDemo.js` 的示範邀請碼與好友，練習中複製不動作）：真的資料 `enabled=true` 時載完第一次進來自動播，頁首「操作教學」可重看（關閉時兩者都沒有）。4 步：邀請碼紙卡（`data-tour="invite-code"`）→ 複製按鈕（`invite-share`）→ 獎勵（`invite-rewards`）→ 好友名單（`invite-friends`）。
 - `pages/ProfilePage.vue`：會員資料頁。
 - `pages/AddressBookPage.vue`：會員地址簿頁。「預設」標籤用 `stamp-pill`；編輯／刪除等按鈕滑過淡橘底（刪除滑過淡紅），樣式在 `styles/address-book.scss`。
 - `components/ProfileForm.vue`：會員資料表單。生日選填（`<input type="date">`，範圍 1900-01-01～台灣今天）；後端 `birthdayLocked` 為 true（填過）就唯讀並提示「填錯請聯絡客服」，送出時不帶 `birthday`。`utils/birthday.js` 的 `toBirthdayPayload`：鎖住 → 不送、空白 → `null`（後端當「不改」）（`birthday.test.js` 覆蓋）。`ProfilePanel` 收到 400 時顯示後端訊息，送過生日就重拿會員資料。
@@ -983,7 +1017,8 @@ src/modules/member/
 ```text
 src/modules/info/
 ├─ components/
-│  └─ InfoArticle.vue
+│  ├─ InfoArticle.vue
+│  └─ TourGuideList.vue
 ├─ pages/
 │  ├─ PrivacyPolicyPage.vue
 │  ├─ PurchaseNoticePage.vue
@@ -991,14 +1026,46 @@ src/modules/info/
 │  └─ UserGuidePage.vue
 ├─ routes.js
 └─ styles/
-   └─ info-page.scss
+   ├─ info-page.scss
+   └─ tour-guide.scss
 ```
 
 資料夾功能：
 
 - `pages/*`：四個靜態內容頁——隱私權政策（`/privacy`）、服務條款（`/terms`）、購物須知（`/purchase-notice`）、使用指南（`/guide`）。
-- `components/InfoArticle.vue`：這些頁面共用的文章版型（標題、更新日期、可展開收合的章節）。每節是一張卡片，展開中的那節（`.is-open`）左邊一條印章橘；開頭說明是奶油色底的提示框。
+- `components/InfoArticle.vue`：這些頁面共用的文章版型（標題、更新日期、可展開收合的章節）。每節是一張卡片，展開中的那節（`.is-open`）左邊一條印章橘；開頭說明是奶油色底的提示框。預設 slot 放在開頭說明和章節之間。
+- `components/TourGuideList.vue`：使用指南頁上方兩張清單卡。上面是「情境練習」：如何下單／如何使用優惠券／如何用點數兌換優惠券三列，連到 `/guide/practice/:flow`（`modules/tutorial`；key 要和 `tutorial/utils/practiceFlows.js` 一致）。下面是「功能操作教學」清單（左邊印章橘條的奶油紙卡；手機一欄、桌機兩欄，每列至少 56px）。首頁、購物車、我的訂單、許願池、我的優惠券、集點卡、邀請好友各一列，點了帶 `?tour=1` 到那一頁，載完後重播該頁導覽（見 `shared/composables/usePageTour.js`）。邀請好友和會員中心一樣只在 `profile.inviteEnabled` 時列出；使用指南是公開頁，所以只有 `authStore.isSessionValid()` 時才打 `getProfile()`（沒登入打會 401 被導去登入頁），其他項目點了會先走登入。這裡直接 import `modules/auth` 的 store 與 `modules/member` 的 API（和會員中心首頁一樣是例外）。
 - `routes.js`：定義上述四條路由；路由名稱列在 `router/index.js` 的 `PUBLIC_ROUTE_NAMES`（路由守衛不要求先登入）。
+
+### modules/tutorial/
+
+```text
+src/modules/tutorial/
+├─ components/
+│  ├─ PracticeCartScene.vue
+│  ├─ PracticeCheckoutScene.vue
+│  ├─ PracticeCouponsScene.vue
+│  ├─ PracticeDoneScene.vue
+│  ├─ PracticePointsScene.vue
+│  └─ PracticeProductScene.vue
+├─ pages/
+│  └─ FlowPracticePage.vue
+├─ routes.js
+├─ styles/
+│  ├─ flow-practice.scss
+│  └─ practice-scene.scss
+└─ utils/
+   ├─ practiceData.js
+   └─ practiceFlows.js
+```
+
+情境練習（使用指南頁「情境練習」清單連過來）：用示範資料一步一步帶顧客實際按一次「如何下單」「如何使用優惠券」「如何用點數兌換優惠券」。**整個模組不打任何 API**，不會真的下單、用券或扣點，所以是公開頁。
+
+- `routes.js`：`/guide/practice/:flow`（`ROUTE_NAMES.GUIDE_PRACTICE`，列在 `PUBLIC_ROUTE_NAMES`）；`beforeEnter` 用 `isPracticeFlow` 擋掉不存在的練習，導回使用指南。
+- `utils/practiceFlows.js`：每個練習有哪些步驟（純資料＋純函式，有測試）。每步 `{ key, scene, target, action?, interactive? }`：`scene` 決定畫面顯示哪個場景，`target` 是要亮起來的元素（畫面上的 `data-practice="..."`），`action` 表示要顧客自己按亮起來的按鈕才往下（說明框不顯示「下一步」），`interactive` 表示亮起來的區塊可以操作（改數量、選物流、選券）但用「下一步」繼續。顧客做過什麼（加進購物車、勾了活動、兌換了）不另外記，一律用 `hasPassedAction(steps, index, action)` 從目前步驟推，所以按「上一步」畫面也會退回當時的樣子；`nextIndexForAction` 決定場景發出 action 時跳到哪一步（導覽關掉後自己按也能往下走）。文字在語系檔 `tutorial.flows.{flow}.steps.{key}`。
+- `utils/practiceData.js`：示範資料（活動、商品、購物車項目、物流、收件資料、優惠券、coupon-options、兌換項目、兌換到的券、送出後的訂單），形狀和真的 API 回應一樣，才能直接餵給真的元件；折扣在真的結帳是後端算，練習時用 `calculateCouponDiscount` 照同樣規則在前端估（有測試）。文字在 `tutorial.demo.*`。
+- `pages/FlowPracticePage.vue`：頁首（回使用說明、標題）、「這是練習」提示條（第一步指它）、練習畫面。進頁 400ms 後自動開始；導覽被關掉時顯示「第 N / M 步」「從這一步繼續」「從頭開始」，畫面還能自己玩；練完顯示「再練一次」「回使用說明」與其他練習的連結。顧客可以改的（數量、備註、物流、收件、選券）存在頁面 state，其餘都由目前步驟算出來。導覽用 `shared/composables/appTour.js` 的 `createAppTour`，自己接管上一步／下一步：先換畫面、等一個 frame，再 `moveTo`（元素用函式，換完畫面才找）。練習畫面上的連結（例如訂單卡的「訂單明細」）一律在 capture 階段擋掉。
+- `components/Practice*Scene.vue`：各場景，**盡量直接用商城真的元件**（`ProductCard`、`QuantityControl`、`CartItem`（`practice`）、`CartSummary`、`OfficialShippingCard`、`DeliveryMethodPicker`、`AddressPicker`、`CheckoutCouponPicker`、`OrderCard`、`CouponTicket`、`StampGrid`），只把資料換成示範的；只用 props／emit（`action`、`update { field, value }`）和頁面溝通。加入購物車、兌換確認用頁面內的面板代替彈窗（彈窗會蓋在導覽暗幕上面）。真的元件改版時，記得順手看一下情境練習還對不對（`data-practice`、元件 class `.product-card__buy`、`.cart-summary__submit`）。
 
 ## LINE LIFF 登入流程
 
@@ -1057,7 +1124,7 @@ shared
 規則：
 
 - `shared` 不能 import `modules`。**唯一的既有例外**：`shared/api/httpClient.js` 在處理 401 時以**動態 import** 取用 `modules/auth/stores/authStore`（以及 `app/router`），目的是避免與 authStore 形成循環相依；不要在其他 shared 檔案仿效。
-- module 之間盡量不要直接互相 import；若真的有跨 module 共用需求，優先抽到 `shared`。既有的例外：`member/pages/MemberHomePage.vue` 直接 import `order/utils/orderStages`（`ORDER_STAGES`、`countOrdersByStage`）與 `order/api/orderApi`（`getOrders`）來計算會員中心的訂單徽章；`checkout/pages/CheckoutPage.vue` 直接使用 `member/api/memberApi`（物流方式、會員資料、地址）、`order/api/orderApi`（建單）、`order/utils/orderLineCards`（下單後送官方帳號的新訂單卡片）、`cart/stores/cartStore`（購物車與勾選狀態）與 `cart/utils/cartSelection`（`parseActivityIds`，解析結帳網址）、`coupon/api/couponApi`、`coupon/utils/couponPicker` 與 `coupon/components/CheckoutCouponPicker`（結帳選券）；`member/pages/MemberHomePage.vue` 也用 `coupon/api/couponApi`（可使用券張數徽章）；`member/pages/MemberInvitePage.vue` 用 `coupon/utils/couponDisplay`（邀請獎勵券的折扣、門檻與日期文字）。若之後要整理，可把 `orderStages.js` 移到 `shared`。
+- module 之間盡量不要直接互相 import；若真的有跨 module 共用需求，優先抽到 `shared`。既有的例外：`member/pages/MemberHomePage.vue` 直接 import `order/utils/orderStages`（`ORDER_STAGES`、`countOrdersByStage`）與 `order/api/orderApi`（`getOrders`）來計算會員中心的訂單徽章；`checkout/pages/CheckoutPage.vue` 直接使用 `member/api/memberApi`（物流方式、會員資料、地址）、`order/api/orderApi`（建單）、`order/utils/orderLineCards`（下單後送官方帳號的新訂單卡片）、`cart/stores/cartStore`（購物車與勾選狀態）與 `cart/utils/cartSelection`（`parseActivityIds`，解析結帳網址）、`coupon/api/couponApi`、`coupon/utils/couponPicker` 與 `coupon/components/CheckoutCouponPicker`（結帳選券）；`member/pages/MemberHomePage.vue` 也用 `coupon/api/couponApi`（可使用券張數徽章）；`member/pages/MemberInvitePage.vue` 用 `coupon/utils/couponDisplay`（邀請獎勵券的折扣、門檻與日期文字）；`modules/tutorial`（情境練習）刻意直接用 `cart`／`product`／`checkout`／`coupon`／`order`／`points` 的元件與純函式（練習畫面要和真的長得一樣），但只用 props／emit 與純函式，不碰這些模組的 API 與 store；`coupon/utils/couponDemo.js` 用 `couponDisplay` 的 `COUPON_STATUS`。若之後要整理，可把 `orderStages.js` 移到 `shared`。
 - page 可以協調 store、API、route params 與元件，但應避免塞入過多可重用邏輯。
 - component 應以 props/emit 為主要介面，避免直接知道太多外部狀態。
 - API function 應隱藏 endpoint 細節，讓 page/store 呼叫語意化函式。
@@ -1206,10 +1273,13 @@ src/layouts/useMobileMenu.test.js
 src/modules/activity/composables/useWorksCatalog.test.js
 src/modules/auth/utils/loginFailure.test.js
 src/modules/cart/stores/cartHydration.test.js
+src/modules/cart/utils/cartDemo.test.js
 src/modules/cart/utils/cartMapper.test.js
 src/modules/checkout/utils/couponCheckout.test.js
+src/modules/coupon/utils/couponDemo.test.js
 src/modules/coupon/utils/couponDisplay.test.js
 src/modules/coupon/utils/couponPicker.test.js
+src/modules/points/utils/pointDemo.test.js
 src/modules/points/utils/pointDisplay.test.js
 src/modules/home/utils/activityFilters.test.js
 src/modules/home/utils/countdown.test.js
@@ -1218,6 +1288,7 @@ src/modules/member/composables/useAddressBook.test.js
 src/modules/member/composables/useAddressDraft.test.js
 src/modules/member/utils/birthday.test.js
 src/modules/member/utils/inviteCodeFormat.test.js
+src/modules/member/utils/inviteDemo.test.js
 src/modules/member/utils/inviteProfile.test.js
 src/modules/member/utils/inviteShareText.test.js
 src/modules/order/utils/bankReport.test.js
@@ -1227,6 +1298,8 @@ src/modules/order/utils/paymentStatus.test.js
 src/modules/order/utils/shippingPaymentStatus.test.js
 src/modules/product/composables/useActivityProducts.test.js
 src/modules/product/pages/ProductListPage.test.js
+src/modules/tutorial/utils/practiceData.test.js
+src/modules/tutorial/utils/practiceFlows.test.js
 src/modules/wishPool/components/WishPoolForm.test.js
 src/modules/wishPool/components/WishPoolImagePicker.test.js
 src/modules/wishPool/pages/WishPoolPage.test.js
@@ -1251,6 +1324,7 @@ src/shared/utils/html.test.js
 src/shared/utils/htmlRenderingGuard.test.js
 src/shared/utils/money.test.js
 src/shared/utils/officialShipping.test.js
+src/shared/utils/pageTour.test.js
 src/shared/utils/pendingInvite.test.js
 src/shared/utils/storage.test.js
 ```

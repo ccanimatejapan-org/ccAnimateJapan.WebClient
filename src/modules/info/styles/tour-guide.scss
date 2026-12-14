@@ -1,0 +1,134 @@
+@use '@/styles/variables' as *;
+
+// 使用說明頁上方的「功能操作教學」清單：一張紙卡，左邊印章橘條，每一列點了就到那頁重播導覽
+.tour-guide {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid rgba($color-stamp, 0.35);
+  border-radius: $radius-card;
+  background: $color-paper-warm;
+  box-shadow: inset 3px 0 0 $color-stamp, $shadow-card;
+}
+
+.tour-guide__head {
+  display: grid;
+  gap: 2px;
+}
+
+.tour-guide__title {
+  margin: 0;
+  color: $color-ink;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.tour-guide__desc {
+  margin: 0;
+  color: $color-muted;
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.tour-guide__list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tour-guide__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border: 1px solid $color-border;
+  border-radius: $radius-control;
+  background: $color-paper;
+  color: $color-ink;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.tour-guide__icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: $color-stamp-soft;
+  color: $color-stamp-icon;
+}
+
+.tour-guide__icon .ui-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.tour-guide__text {
+  flex: 1 1 auto;
+  display: grid;
+  min-width: 0;
+  line-height: 1.5;
+}
+
+.tour-guide__text strong {
+  font-size: 0.93rem;
+}
+
+.tour-guide__text small {
+  color: $color-muted;
+  font-size: 0.8rem;
+}
+
+.tour-guide__arrow {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: $color-muted;
+}
+
+@media (hover: hover) {
+  .tour-guide__link:hover {
+    border-color: rgba($color-stamp, 0.45);
+    background: $color-stamp-soft;
+  }
+}
+
+.tour-guide__link:active {
+  background: $color-stamp-soft;
+  transform: scale(0.98);
+}
+
+.tour-guide__link:focus-visible {
+  outline: 2px solid $color-focus;
+  outline-offset: 2px;
+}
+
+@media (min-width: 760px) {
+  .tour-guide {
+    padding: 18px 22px;
+  }
+
+  .tour-guide__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-guide__link {
+    transition: none;
+  }
+
+  .tour-guide__link:active {
+    transform: none;
+  }
+}
+
+// 情境練習、功能操作教學兩張卡片上下排
+.tour-guide-group {
+  display: grid;
+  gap: 16px;
+}

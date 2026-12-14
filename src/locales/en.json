@@ -632,6 +632,219 @@
       "unavailable": "This reward is no longer available"
     }
   },
+  "tour": {
+    "next": "Next",
+    "prev": "Back",
+    "done": "Got it",
+    "skip": "Skip",
+    "close": "Close tour",
+    "replay": "How to use",
+    "home": {
+      "done": "Start browsing",
+      "welcome": {
+        "title": "Welcome to CC Japan Anime Proxy!",
+        "description": "Take 30 seconds to learn your way around. You can tap “Skip” at any time."
+      },
+      "search": {
+        "title": "Find a series or event",
+        "description": "Type a series name or keyword to quickly find the goods you want."
+      },
+      "shortcuts": {
+        "title": "Shortcuts",
+        "description": "Browse by series, in-stock items or latest events, or make a wish for items you want."
+      },
+      "activity": {
+        "title": "Pick an event",
+        "description": "Each event is one group order. Open it to see the products and add them to your cart."
+      },
+      "works": {
+        "title": "Start from a series you love",
+        "description": "Tap a series to see its current events."
+      },
+      "cart": {
+        "title": "Cart",
+        "description": "Items from different events can go in together. Choose which events to check out when you pay."
+      },
+      "menu": {
+        "title": "Menu",
+        "description": "Your orders, the wish pool and the member center (coupons, point card) are all here."
+      },
+      "guide": {
+        "title": "Want to know more?",
+        "description": "Tap here to open the user guide: it explains how ordering works and has step-by-step tours for the cart, wish pool, coupons, stamp card and more. To see this home tour again, tap “How to use” below."
+      }
+    },
+    "cart": {
+      "group": {
+        "title": "Choose events to check out",
+        "description": "Checkout works per event. Tick the events you want to pay for now, or use “Select all” above. Ended events can't be selected, but you can still remove their items."
+      },
+      "item": {
+        "title": "Change quantity or remove",
+        "description": "Use + / − to change the quantity — try it, demo data is not saved. In your real cart the quantity saves automatically; tap \"Remove\" for items you no longer want."
+      },
+      "summary": {
+        "title": "Review, then check out",
+        "description": "This shows the item count and subtotal of the selected events. If you select several events, they become separate orders. Shipping and delivery are chosen in the next step."
+      }
+    },
+    "orders": {
+      "stages": {
+        "title": "Orders by progress",
+        "description": "Orders are grouped into “Not completed yet / Awaiting payment / Awaiting shipment / Completed”. Switch tabs to see each stage."
+      },
+      "search": {
+        "title": "Find an order",
+        "description": "Type an order number or event name to find an order quickly."
+      },
+      "card": {
+        "title": "Open an order",
+        "description": "Tap an order to see its items, payment method and delivery details. For bank transfers, report the last five digits of your account there after paying."
+      }
+    },
+    "wishPool": {
+      "intro": {
+        "title": "What is the wish pool?",
+        "description": "Wish for goods we haven’t opened a group buy for yet. Everyone can support wishes with a heart — the more support, the better the chance we open one."
+      },
+      "add": {
+        "title": "Make a wish",
+        "description": "Tap “Add a wish”, choose the anime and enter the event name. You can also add a product link or image. One wish per person per day."
+      },
+      "card": {
+        "title": "Everyone’s wishes",
+        "description": "Each card is one wish and shows our reply: awaiting reply, group buy opened, or not opening."
+      },
+      "heart": {
+        "title": "Support a wish",
+        "description": "Want it too? Tap the heart — the number is how many people support it. Tap again to take it back."
+      }
+    },
+    "coupons": {
+      "intro": {
+        "title": "My coupons",
+        "description": "All your coupons live here, such as ones redeemed with your stamp card or earned by inviting friends. Choose one at checkout — one coupon per checkout."
+      },
+      "tabs": {
+        "title": "Filter by status",
+        "description": "Switch between “Available / Used / Expired”. The number shows how many you have."
+      },
+      "ticket": {
+        "title": "Reading a coupon",
+        "description": "Each coupon shows the discount, minimum spend and expiry date. Coupons expiring soon are listed first."
+      },
+      "use": {
+        "title": "How to use it",
+        "description": "Choose a coupon on the checkout page and the discount is applied. If the order is cancelled before pre-order completion, the coupon is returned."
+      }
+    },
+    "points": {
+      "card": {
+        "title": "Your stamp card",
+        "description": "This shows your points — each stamp is one point. You get 1 point per event once its pre-order is completed; below it shows how many more you need to redeem."
+      },
+      "redeem": {
+        "title": "Redeem points for coupons",
+        "description": "Tap “Redeem” on any item you have enough points for. After confirming, the coupon goes to “My coupons”. Redemptions can’t be undone."
+      },
+      "ledger": {
+        "title": "Points history",
+        "description": "Every point earned, revoked, redeemed or adjusted is listed here; tap the order number on a revoked entry to see that order."
+      },
+      "notice": {
+        "title": "When do I get points?",
+        "description": "Points are given once all orders of an event reach pre-order completion. If an order is cancelled or refunded, that event’s point is revoked."
+      }
+    },
+    "invite": {
+      "code": {
+        "title": "Your invite code",
+        "description": "This is your personal invite code. It is case-sensitive."
+      },
+      "share": {
+        "title": "Send it to friends",
+        "description": "Tap “Copy code” or “Copy link” and paste it to friends on LINE. Friends who open the link get the code filled in automatically."
+      },
+      "rewards": {
+        "title": "Rewards for both of you",
+        "description": "When a friend enters your code the first time they fill in their profile, you each get a coupon."
+      },
+      "friends": {
+        "title": "Invited friends",
+        "description": "Friends you’ve invited are listed here, and your coupon appears in “My coupons”."
+      }
+    },
+    "guide": {
+      "title": "Feature tours",
+      "description": "Not sure how something works? Tap it to go to that page and walk through it again.",
+      "items": {
+        "home": {
+          "title": "Home",
+          "description": "Find events and browse by series"
+        },
+        "cart": {
+          "title": "Cart",
+          "description": "Choose events and check out"
+        },
+        "orders": {
+          "title": "My orders",
+          "description": "Progress, payment and delivery"
+        },
+        "wishPool": {
+          "title": "Wish pool",
+          "description": "Make and support wishes"
+        },
+        "coupons": {
+          "title": "My coupons",
+          "description": "Your coupons and how to use them"
+        },
+        "points": {
+          "title": "Stamp card",
+          "description": "Collect points and redeem coupons"
+        },
+        "invite": {
+          "title": "Invite friends",
+          "description": "Share your code and both get coupons"
+        }
+      }
+    },
+    "practice": {
+      "badge": "Practice · demo data"
+    },
+    "demo": {
+      "activityName": "[Demo] Summer festival pre-order",
+      "activityName2": "[Demo] Winter cushion pre-order",
+      "activityName3": "[Demo] Anniversary badge pre-order",
+      "coupons": {
+        "welcome": "Welcome coupon",
+        "percent": "10% off coupon",
+        "points": "50 TWD points coupon",
+        "expired": "Summer coupon"
+      },
+      "points": {
+        "smallRule": "50 TWD off coupon",
+        "largeRule": "120 TWD off over 1,000 TWD"
+      },
+      "invite": {
+        "inviterCoupon": "Referral reward coupon",
+        "inviteeCoupon": "Friend welcome coupon",
+        "friend1": "M*i Lin",
+        "friend2": "J*y Chen"
+      },
+      "wish": {
+        "animateType": "[Demo] Magical Girl Story",
+        "animateType2": "[Demo] Starlight Detective",
+        "pending": "Birthday badge wanted",
+        "opened": "Winter cushion wanted"
+      },
+      "products": {
+        "acrylic": "Demo acrylic stand",
+        "badge": "Demo badge",
+        "plush": "Demo plush",
+        "note": "Blue version, please"
+      }
+    }
+  },
   "info": {
     "common": {
       "updatedLabel": "Last updated",
@@ -856,6 +1069,188 @@
           ]
         }
       ]
+    }
+  },
+  "tutorial": {
+    "eyebrow": "Practice",
+    "back": "Back to guide",
+    "banner": "This is a practice screen with demo data. Nothing is ordered, no coupon is used and no points are spent — tap away.",
+    "resume": "Continue from here",
+    "restart": "Start over",
+    "finish": "Finish",
+    "tapHint": "Your turn: tap the highlighted button",
+    "progress": "Step {current} of {total}",
+    "finished": {
+      "title": "Practice complete!",
+      "description": "The real steps are exactly the same. Come back and practice again any time.",
+      "again": "Practice again",
+      "guide": "Back to guide"
+    },
+    "list": {
+      "title": "Practice",
+      "description": "Follow along step by step with demo data. Nothing is really ordered or spent."
+    },
+    "scene": {
+      "newAddressHint": "At real checkout, choosing \"Use a new address\" lets you fill in the details here.",
+      "doneTitle": "Order sent (practice)",
+      "doneDescription": "After a real order, it appears in \"My orders\". Please pay as instructed in the notice."
+    },
+    "demo": {
+      "activityName": "[Demo] Summer festival pre-order",
+      "product": {
+        "name": "Demo acrylic stand",
+        "type": "Acrylic stand",
+        "note": "About 15 cm with a base (demo item)."
+      },
+      "delivery": {
+        "store": "Convenience store pickup",
+        "home": "Home delivery"
+      },
+      "address": {
+        "storeName": "7-11 demo store",
+        "store": "1 Demo Rd., Zhongzheng Dist., Taipei",
+        "homeName": "Ming (home)",
+        "home": "5F, 100 Demo St., Da'an Dist., Taipei"
+      },
+      "coupons": {
+        "fixed": "100 TWD off over 500 TWD",
+        "percent": "10% off coupon"
+      },
+      "rules": {
+        "small": "50 TWD off coupon",
+        "large": "120 TWD off over 1,000 TWD"
+      }
+    },
+    "flows": {
+      "order": {
+        "title": "How to order",
+        "summary": "Add to cart, check out, place the order",
+        "description": "From picking an item to placing the order — tap along with the highlights.",
+        "steps": {
+          "start": {
+            "title": "Just practice — tap freely",
+            "description": "The item, cart and coupons here are demo data. Follow the highlights; nothing is really ordered."
+          },
+          "product": {
+            "title": "Find an item",
+            "description": "Inside an event you will see item cards with a picture, name, price and description."
+          },
+          "add": {
+            "title": "Tap \"Add to cart\"",
+            "description": "To buy it, tap \"Add to cart\" on the item card."
+          },
+          "quantity": {
+            "title": "Choose a quantity",
+            "description": "Use + / − to change the quantity. Try it — the subtotal updates."
+          },
+          "note": {
+            "title": "Add a note if needed",
+            "description": "Want a specific character or version? Write it here (up to 80 characters), or leave it blank."
+          },
+          "confirm": {
+            "title": "Put it in the cart",
+            "description": "When the quantity looks right, tap \"Add to cart\"."
+          },
+          "select": {
+            "title": "Select the event to check out",
+            "description": "The cart checks out by event. Select this event."
+          },
+          "item": {
+            "title": "Double-check",
+            "description": "You can still change the quantity here; in the real cart you can also remove items."
+          },
+          "checkout": {
+            "title": "Go to checkout",
+            "description": "Check the item count and subtotal, then tap \"Checkout\"."
+          },
+          "delivery": {
+            "title": "Choose delivery",
+            "description": "Pick store pickup or home delivery — try tapping them."
+          },
+          "address": {
+            "title": "Choose recipient details",
+            "description": "Pick a saved recipient. If you have none, choose \"Use a new address\" and fill it in at checkout."
+          },
+          "coupon": {
+            "title": "Use a coupon?",
+            "description": "The best usable coupon is picked for you; greyed-out ones have not reached their minimum yet. You can also pick \"Don't use a coupon\"."
+          },
+          "submit": {
+            "title": "Place the order",
+            "description": "Check the amount due, then tap \"Place order\"."
+          },
+          "done": {
+            "title": "Done!",
+            "description": "Your order appears in \"My orders\". Pay as instructed and follow its progress there."
+          }
+        }
+      },
+      "coupon": {
+        "title": "How to use a coupon",
+        "summary": "Pick a coupon at checkout and see the discount",
+        "description": "Read a coupon and apply one at checkout.",
+        "steps": {
+          "start": {
+            "title": "Where are my coupons?",
+            "description": "All your coupons live in \"My coupons\" in the member center. These two are demo coupons — your real ones are not used."
+          },
+          "ticket": {
+            "title": "Reading a coupon",
+            "description": "Each coupon shows the discount, the minimum spend and the expiry date. This one is 100 TWD off over 500 TWD."
+          },
+          "picker": {
+            "title": "Choose at checkout",
+            "description": "The checkout coupon section picks the best coupon for you. You can switch or choose none. One coupon per checkout."
+          },
+          "total": {
+            "title": "See the discount",
+            "description": "The order summary shows the discount and the final amount due."
+          },
+          "submit": {
+            "title": "Place the order",
+            "description": "Tap \"Place order\" and the coupon is applied to this order."
+          },
+          "done": {
+            "title": "Coupon used",
+            "description": "The order shows which coupon was used. If the order is cancelled before the pre-order is completed, the coupon is returned."
+          }
+        }
+      },
+      "redeem": {
+        "title": "How to redeem points for a coupon",
+        "summary": "Check points, redeem, find the coupon",
+        "description": "Trade stamp-card points for a coupon.",
+        "steps": {
+          "start": {
+            "title": "Points for coupons",
+            "description": "This is a demo stamp card with 6 points. Redeeming here does not spend your real points."
+          },
+          "card": {
+            "title": "Check your points",
+            "description": "You earn 1 point per event once its pre-order is completed. Each stamp is one point."
+          },
+          "rules": {
+            "title": "What you can get",
+            "description": "Rewards and the points they need are listed here; if you are short, it shows how many more you need."
+          },
+          "redeem": {
+            "title": "Tap redeem",
+            "description": "Rewards you have enough points for can be tapped. Try the 5-point one."
+          },
+          "sheet": {
+            "title": "Check the details",
+            "description": "Review the coupon and the points left afterwards. Redemptions cannot be undone."
+          },
+          "confirm": {
+            "title": "Confirm",
+            "description": "If everything looks right, tap \"Redeem\"."
+          },
+          "result": {
+            "title": "Coupon received",
+            "description": "Your new coupon appears in \"My coupons\", ready to pick at checkout."
+          }
+        }
+      }
     }
   }
 }

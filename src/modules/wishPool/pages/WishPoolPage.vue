@@ -1,13 +1,14 @@
 <template>
   <section class="wish-pool-page section">
-    <header class="page-head">
+    <header class="page-head" data-tour="wish-intro">
       <p class="eyebrow">{{ t('wishPool.eyebrow') }}</p>
       <h1>{{ t('wishPool.title') }}</h1>
       <p class="page-head__desc">{{ t('wishPool.description') }}</p>
+      <TourButton class="page-head__tour" @click="tour.start()" />
     </header>
 
     <!-- 許願箋：和集點卡同一套紙卡（上緣印章橘、點點紋） -->
-    <div class="wish-pool-page__slip">
+    <div class="wish-pool-page__slip" data-tour="wish-add">
       <p class="wish-pool-page__notice">
         <span class="wish-pool-page__notice-icon" aria-hidden="true">
           <svg class="ui-icon" viewBox="0 0 24 24"><path d="m12 3 2.6 6.4L21 12l-6.4 2.6L12 21l-2.6-6.4L3 12l6.4-2.6Z" /></svg>
@@ -30,21 +31,22 @@
       </AppButton>
     </div>
 
-    <AppLoading v-if="isLoading" :label="t('common.loading')" />
-    <AppEmpty v-else-if="loadFailed" icon="info" :message="t('wishPool.loadFailed')">
+    <AppLoading v-if="isLoading && !practicing" :label="t('common.loading')" />
+    <AppEmpty v-else-if="loadFailed && !practicing" icon="info" :message="t('wishPool.loadFailed')">
       <AppButton variant="secondary" @click="load(1)">{{ t('common.retry') }}</AppButton>
     </AppEmpty>
-    <AppEmpty v-else-if="!items.length" icon="spark" :message="t('wishPool.empty')" />
+    <AppEmpty v-else-if="!shownItems.length" icon="spark" :message="t('wishPool.empty')" />
     <div v-else class="wish-pool-page__grid">
       <WishPoolCard
-        v-for="item in items"
+        v-for="item in shownItems"
         :key="item.id"
+        data-tour="wish-card"
         :item="item"
         :reaction-pending="isReactionPending(item.id)"
         @react="onReaction"
       />
     </div>
-    <AppPagination :page="page" :total-pages="totalPages" @update:page="goTo" />
+    <AppPagination v-if="!practicing" :page="page" :total-pages="totalPages" @update:page="goTo" />
 
     <AppModal v-model="isFormModalOpen" :title="t('wishPool.form.title')" fit-content>
       <WishPoolForm
@@ -70,10 +72,14 @@ import AppButton from '@/shared/components/AppButton.vue';
 import AppLoading from '@/shared/components/AppLoading.vue';
 import AppModal from '@/shared/components/AppModal.vue';
 import AppPagination from '@/shared/components/AppPagination.vue';
+import TourButton from '@/shared/components/TourButton.vue';
+import { TOUR_DEMO_IMAGE } from '@/shared/constants/tour';
+import { usePageTour } from '@/shared/composables/usePageTour';
 import { useUiStore } from '@/shared/stores/uiStore';
 import WishPoolCard from '../components/WishPoolCard.vue';
 import WishPoolForm from '../components/WishPoolForm.vue';
 import { useWishPoolStore } from '../stores/wishPoolStore';
+import { buildDemoWishes } from '../utils/wishPoolDemo';
 
 const { t } = useI18n();
 const ui = useUiStore();
@@ -138,7 +144,30 @@ async function onReaction(id) {
   }
 }
 
-onMounted(() => wishPoolStore.load(1));
+// 許願池導覽是模擬練習：導覽期間清單換成示範願望（utils/wishPoolDemo.js），還沒有人許願也能看懂卡片和愛心；
+// 導覽結束換回真的清單。每張卡片都有 data-tour，querySelector 會指到第一張。
+const tour = usePageTour({
+  id: 'wishPool',
+  practice: true,
+  steps: () => [
+    { target: '[data-tour="wish-intro"]', title: t('tour.wishPool.intro.title'), description: t('tour.wishPool.intro.description') },
+    { target: '[data-tour="wish-add"]', title: t('tour.wishPool.add.title'), description: t('tour.wishPool.add.description') },
+    { target: '[data-tour="wish-card"]', title: t('tour.wishPool.card.title'), description: t('tour.wishPool.card.description') },
+    {
+      target: '[data-tour="wish-card"] [data-tour="wish-heart"]',
+      title: t('tour.wishPool.heart.title'),
+      description: t('tour.wishPool.heart.description')
+    }
+  ]
+});
+const practicing = tour.practicing;
+const shownItems = computed(() => (practicing.value ? buildDemoWishes(t, TOUR_DEMO_IMAGE) : items.value));
+
+onMounted(async () => {
+  await wishPoolStore.load(1);
+  // 導覽用示範資料，真的資料載入失敗也照樣能播
+  tour.autoStart();
+});
 </script>
 
 <style scoped lang="scss">

@@ -22,5 +22,6 @@ export const ROUTE_NAMES = {
   PURCHASE_NOTICE: 'purchase-notice',
   PRIVACY_POLICY: 'privacy-policy',
   TERMS: 'terms',
-  USER_GUIDE: 'user-guide'
+  USER_GUIDE: 'user-guide',
+  GUIDE_PRACTICE: 'guide-practice'
 };

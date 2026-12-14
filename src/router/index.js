@@ -13,6 +13,7 @@ import couponRoutes from '@/modules/coupon/routes';
 import pointRoutes from '@/modules/points/routes';
 import infoRoutes from '@/modules/info/routes';
 import wishPoolRoutes from '@/modules/wishPool/routes';
+import tutorialRoutes from '@/modules/tutorial/routes';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
 import { useAuthStore } from '@/modules/auth/stores/authStore';
 import { useUiStore } from '@/shared/stores/uiStore';
@@ -38,7 +39,8 @@ const PUBLIC_ROUTE_NAMES = new Set([
   ROUTE_NAMES.PURCHASE_NOTICE,
   ROUTE_NAMES.PRIVACY_POLICY,
   ROUTE_NAMES.TERMS,
-  ROUTE_NAMES.USER_GUIDE
+  ROUTE_NAMES.USER_GUIDE,
+  ROUTE_NAMES.GUIDE_PRACTICE
 ]);
 
 const routes = [
@@ -56,7 +58,8 @@ const routes = [
       ...couponRoutes,
       ...pointRoutes,
       ...infoRoutes,
-      ...wishPoolRoutes
+      ...wishPoolRoutes,
+      ...tutorialRoutes
     ]
   },
   {

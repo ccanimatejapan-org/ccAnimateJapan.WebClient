@@ -1,5 +1,6 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
+@use './tour';
 
 .app-button {
   min-height: 48px;

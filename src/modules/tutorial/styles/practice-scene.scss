@@ -1,0 +1,52 @@
+// 情境練習各場景（components/Practice*Scene.vue）共用的小塊樣式：場景標題、確認面板、摘要列。
+// 各場景在 scoped style 裡 @use 這支，所以這裡只放 class，不放全域選擇器。
+@use '@/styles/variables' as *;
+
+.practice-scene__title {
+  margin: 0 0 12px;
+  color: $color-ink;
+  font-size: 1.02rem;
+  font-weight: 750;
+}
+
+// 加入購物車、兌換確認：用面板代替彈窗（彈窗會蓋在導覽暗幕上面，亮框對不上）
+.practice-sheet {
+  display: grid;
+  gap: 14px;
+  border-color: rgba($color-stamp, 0.35);
+  box-shadow: inset 3px 0 0 $color-stamp, $shadow-card;
+}
+
+.practice-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: $color-ink;
+  font-size: 0.9rem;
+}
+
+.practice-row > span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.practice-row--muted {
+  color: $color-muted;
+  font-size: 0.84rem;
+}
+
+.practice-row--discount {
+  color: $color-danger;
+}
+
+.practice-row--total {
+  padding-top: 10px;
+  border-top: 1px dashed $color-border;
+  font-weight: 750;
+}
+
+.practice-submit {
+  width: 100%;
+  min-height: 48px;
+}

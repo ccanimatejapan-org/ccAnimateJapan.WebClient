@@ -1,0 +1,217 @@
+@use '@/styles/variables' as *;
+
+// ── 導覽進行中：停掉頁面自己的動畫 ──
+// <html> 上有 .page-tour-active（shared/composables/pageTourState.js）時，頁面所有動畫和轉場直接跳到最後畫面：
+// 進場動畫不會播到一半、會重複的（呼吸燈、星星閃、骨架閃光）停下來，捲動時捲進畫面的卡片也直接出現。
+// 寫法和全站 prefers-reduced-motion 相同（縮成 0.01ms、只跑一次），不用 animation: none，
+// 因為拿掉 animation 再加回來會讓進場動畫整個重播；改時間長度則導覽結束後會自然接回去。
+// 例外：導覽本身（說明框、暗幕），以及加了 data-tour-keep-motion 的區塊（自己處理暫停，例如首頁 Banner 的計時條）。
+$tour-motion-scope: ':not(.driver-popover, .driver-popover *, .driver-overlay, .driver-overlay *, [data-tour-keep-motion], [data-tour-keep-motion] *)';
+
+html.page-tour-active #{$tour-motion-scope},
+html.page-tour-active #{$tour-motion-scope}::before,
+html.page-tour-active #{$tour-motion-scope}::after {
+  animation-delay: 0s !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-delay: 0s !important;
+  transition-duration: 0.01ms !important;
+}
+
+// 導覽教學（usePageTour → driver.js）的說明框。
+// driver.css 對 .driver-popover 用了 all: unset，這裡一律加 .app-tour 提高權重，不靠載入順序。
+// 配色：白底卡片、標題前一小條印章橘（和 .panel__title 同款）、「下一步」用低彩度黃按鈕。
+// 底色保持白色：driver 的小箭頭是白色三角形，換底色箭頭會對不上。
+
+.driver-popover.app-tour {
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 32px));
+  min-width: 0;
+  max-width: calc(100vw - 32px);
+  padding: 18px 18px 14px;
+  border: 1px solid $color-border;
+  border-radius: $radius-card;
+  background: $color-paper;
+  color: $color-ink;
+  font-family: $font-sans;
+  box-shadow: 0 14px 36px rgba(48, 45, 39, 0.24);
+}
+
+.app-tour .driver-popover-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 32px;
+  color: $color-ink;
+  font-family: inherit;
+  font-size: 1.02rem;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.app-tour .driver-popover-title::before {
+  content: '';
+  flex: none;
+  width: 4px;
+  height: 1em;
+  border-radius: 999px;
+  background: $color-stamp;
+}
+
+// 模擬練習（畫面是示範資料）時標題上面的小標（appTour.js 的 addPracticeBadge）
+.app-tour .app-tour__badge {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 32px 8px 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: $color-stamp-soft;
+  color: $color-stamp-ink;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.app-tour .driver-popover-title:not([style*='none']) + .driver-popover-description {
+  margin-top: 8px;
+}
+
+.app-tour .driver-popover-description {
+  color: $color-ink;
+  font-family: inherit;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+// 情境練習裡要顧客自己按的步驟（modules/tutorial）：說明最後一行提示「按亮起來的按鈕」
+.app-tour .app-tour__action-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 6px 10px;
+  border-radius: $radius-control;
+  background: $color-yellow-soft;
+  color: $color-ink;
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.app-tour .app-tour__action-hint::before {
+  content: '👆';
+  flex: none;
+}
+
+.app-tour .driver-popover-close-btn {
+  top: 4px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-control;
+  color: $color-muted;
+  font-size: 24px;
+  line-height: 44px;
+}
+
+.app-tour .driver-popover-footer {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.app-tour .driver-popover-progress-text {
+  color: $color-muted;
+  font-family: $font-number;
+  font-size: 0.8rem;
+}
+
+.app-tour .driver-popover-navigation-btns {
+  gap: 8px;
+}
+
+// driver 預設兩顆按鈕之間用 margin 隔開，改用 gap
+.app-tour .driver-popover-navigation-btns button + button {
+  margin-inline-start: 0;
+}
+
+.app-tour .driver-popover-footer-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid $color-border;
+  border-radius: $radius-control;
+  background: $color-paper;
+  color: $color-ink;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-shadow: none;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.app-tour .driver-popover-next-btn {
+  border-color: $color-yellow;
+  background: $color-yellow;
+}
+
+// 第一步沒有上一步：直接不顯示，不要留一顆灰掉的按鈕
+.app-tour .driver-popover-prev-btn.driver-popover-btn-disabled {
+  display: none;
+}
+
+.app-tour .app-tour__skip {
+  padding: 0 10px;
+  border-color: transparent;
+  background: transparent;
+  color: $color-muted;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .app-tour .driver-popover-footer-btn:hover {
+    background: $color-stamp-soft;
+  }
+
+  .app-tour .driver-popover-next-btn:hover {
+    border-color: $color-yellow-deep;
+    background: $color-yellow-deep;
+  }
+
+  .app-tour .app-tour__skip:hover {
+    background: transparent;
+    color: $color-ink;
+  }
+
+  .app-tour .driver-popover-close-btn:hover {
+    color: $color-ink;
+  }
+}
+
+.app-tour .driver-popover-footer-btn:focus-visible,
+.app-tour .driver-popover-close-btn:focus-visible {
+  outline: 3px solid $color-focus;
+  outline-offset: 2px;
+}
+
+// 手機按下回饋
+.app-tour .driver-popover-footer-btn:active {
+  transform: scale(0.96);
+}
+
+.app-tour .driver-popover-next-btn:active {
+  background: $color-yellow-deep;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-tour .driver-popover-footer-btn {
+    transition: none;
+  }
+
+  .app-tour .driver-popover-footer-btn:active {
+    transform: none;
+  }
+}

@@ -3,6 +3,7 @@
     v-if="banners.length"
     class="home-banner"
     :class="{ 'home-banner--paused': paused }"
+    data-tour-keep-motion
     :aria-label="t('home.bannerAriaLabel')"
   >
     <div
@@ -61,8 +62,9 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { isPageTourActive } from '@/shared/composables/pageTourState';
 import { homeBanners } from '../config/homeBanners';
 import { detectSwipeAxis, resolveSwipe } from '../utils/swipe';
 
@@ -182,6 +184,13 @@ function onPointerCancel(event) {
 
 onMounted(() => {
   startTimer();
+});
+
+// 導覽教學進行中不自動換頁：和手指按住一樣暫停（計時條也停住），導覽結束從剩下的時間接著跑。
+// Banner 有 data-tour-keep-motion，所以全站「導覽時停動畫」不會把計時條直接跑完，兩邊才對得上。
+watch(isPageTourActive, (active) => {
+  if (active) pauseTimer();
+  else if (!dragging.value) startTimer(remaining);
 });
 
 onBeforeUnmount(() => {

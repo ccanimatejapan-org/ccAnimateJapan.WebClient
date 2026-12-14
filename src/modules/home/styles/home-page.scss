@@ -157,6 +157,16 @@
   height: 16px !important;
 }
 
+// 購物說明＋「操作教學」（重看首頁導覽）放在同一組，導覽最後一步一起亮起來
+.home-page__help {
+  display: grid;
+  gap: 12px;
+}
+
+.home-page__tour {
+  justify-self: center;
+}
+
 @media (min-width: 700px) {
   .home-page {
     gap: 36px;
