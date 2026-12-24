@@ -67,11 +67,11 @@ describe('buildInviteShareText (zh-TW exact text)', () => {
   it('matches the F8-1 wording', () => {
     assert.equal(
       buildInviteShareText({ mode: INVITE_SHARE_MODE.LINK, code: CODE, link: LINK, couponName: COUPON }, t),
-      `CC日本動漫代購歡迎你的加入！🎁\n點下面的連結加入會員，邀請碼會自動幫你填好，填完會員資料就能拿到「${COUPON}」。\n${LINK}`
+      `CC日本動漫代購歡迎你的加入！🎁\n點下面的連結加入會員，邀請碼會自動幫你填好。還沒下過單的話，儲存會員資料後馬上拿到「${COUPON}」。\n${LINK}`
     );
     assert.equal(
       buildInviteShareText({ mode: INVITE_SHARE_MODE.CODE, code: CODE, couponName: COUPON }, t),
-      `CC日本動漫代購歡迎你的加入！🎁\n第一次填會員資料時輸入我的邀請碼，就能拿到「${COUPON}」。\n邀請碼：${CODE}`
+      `CC日本動漫代購歡迎你的加入！🎁\n第一筆訂單前在會員資料頁輸入我的邀請碼，儲存後馬上拿到「${COUPON}」。\n邀請碼：${CODE}`
     );
   });
 

@@ -4,7 +4,7 @@ import { readInviteParam } from './entrySource.js';
 // 用 localStorage 而不是 sessionStorage：還不是官方帳號好友的人會先被導去加好友頁，
 // 加完通常是從官方帳號聊天室重新打開（新的 webview），sessionStorage 已經清空。
 // 存 { code, savedAt }，超過 7 天就當作沒有並刪掉。storage 丟錯（無痕模式等）一律當作沒有。
-// 清掉的時機（呼叫端決定）：帶碼存會員資料成功；或會員資料頁回 inviteCodeClosedReason = 'alreadyUsed'。
+// 清掉的時機（呼叫端決定）：帶碼存會員資料成功；邀請碼欄位有出現、顧客清掉後存檔成功；或會員資料頁回 inviteCodeClosedReason = 'alreadyUsed'。
 // 'disabled'（後台暫時關閉）時保留，重新開啟後碼還在。
 export const PENDING_INVITE_STORAGE_KEY = 'ccAnimateJapan.pendingInvite';
 export const PENDING_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;

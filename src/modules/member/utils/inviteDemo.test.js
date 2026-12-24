@@ -13,4 +13,10 @@ describe('inviteDemo', () => {
     assert.equal(invite.enabled, true);
     assert.equal(invite.invitedCount, invite.friends.length);
   });
+
+  it('matches the API shape and shows both friend states', () => {
+    const invite = buildDemoInvite((key) => key, new Date('2026-12-11T04:00:00Z'));
+    assert.equal(invite.needsProfile, false);
+    assert.deepEqual(invite.friends.map((friend) => friend.rewarded), [false, true]);
+  });
 });

@@ -15,12 +15,16 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useRoute, useRouter } from 'vue-router';
 import AppLoading from '@/shared/components/AppLoading.vue';
+import { ROUTE_NAMES } from '@/shared/constants/routes';
 import { useUiStore } from '@/shared/stores/uiStore';
+import { resolveCheckoutReturn } from '@/shared/utils/inviteReminder';
 import { clearPendingInvite } from '@/shared/utils/pendingInvite';
 import { getProfile, updateProfile } from '../api/memberApi';
 import {
   canEnterInviteCode,
+  forgetPendingInviteAfterSave,
   getInviteRejectReason,
   INVITE_REASON,
   inviteReasonMessageKey,
@@ -29,6 +33,8 @@ import {
 import ProfileForm from './ProfileForm.vue';
 
 const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
 const ui = useUiStore();
 const profile = ref(null);
 const saving = ref(false);
@@ -55,13 +61,22 @@ onMounted(async () => {
 async function save(payload) {
   saving.value = true;
   inviteRejectReason.value = '';
+  // 要在送出前記下：存完 profile 會換掉，欄位有沒有出現就看不出來了。
+  const offered = canEnterInvite.value;
   try {
     profile.value = await updateProfile(payload);
     inviteClosed.value = false;
-    // 綁定成功一定清；沒帶碼的存檔也會讓資料變成「填過」（alreadyUsed），一起看。
-    if (payload?.inviteCode) clearPendingInvite();
+    // 綁定成功、或顧客把欄位清掉才存，都忘掉暫存的碼；後端回 alreadyUsed 時也清。
+    forgetPendingInviteAfterSave(payload, { offered });
     resolvePendingInvite(profile.value);
-    ui.showToast({ title: t('member.profile'), message: t('member.saveSuccess') });
+    // 只有剛發券的那一次存檔有 issuedCouponName：告訴顧客拿到哪張券（提示是全站的，回結帳頁後仍看得到）。
+    const couponName = profile.value?.issuedCouponName;
+    ui.showToast({
+      title: t('member.profile'),
+      message: couponName ? t('member.invite.couponReceived', { coupon: couponName }) : t('member.saveSuccess'),
+      duration: couponName ? 5200 : undefined
+    });
+    returnToCheckout();
   } catch (error) {
     // 帶邀請碼被擋：整筆沒存（會員資料也沒存），依原因處理欄位。
     const inviteReason = getInviteRejectReason(error);
@@ -82,6 +97,16 @@ async function save(payload) {
   } finally {
     saving.value = false;
   }
+}
+
+// 從結帳頁的邀請碼提醒過來的（?checkout=活動 id），存檔成功後回結帳頁；存檔失敗或被擋就留在這頁。
+// 存檔途中顧客已經離開這頁就不拉回去。上一頁正好是那張結帳頁時用「返回」，歷史紀錄才不會多一筆。
+function returnToCheckout() {
+  if (route.name !== ROUTE_NAMES.MEMBER_PROFILE) return;
+  const target = resolveCheckoutReturn(route.query);
+  if (!target) return;
+  if (window.history.state?.back === router.resolve(target).fullPath) router.back();
+  else router.replace(target);
 }
 
 // alreadyUsed：以後都不能填，清掉暫存並收起欄位；disabled：收起欄位、暫存保留（後台可能只是暫時關）；

@@ -455,7 +455,12 @@
       "pointCount": "{count} pts",
       "statCoupons": "Coupons",
       "statPoints": "Points",
-      "invite": "Invite friends"
+      "invite": "Invite friends",
+      "profileAndAddress": "Profile & addresses",
+      "inviteCode": "Invite code",
+      "inviteCopied": "Copied",
+      "inviteCopyLabel": "Copy invite code {code}",
+      "inviteNeedsProfile": "Fill in profile to get a code"
     },
     "profileDesc": "Complete your contact details so every order arrives safely.",
     "addressBookDesc": "Type less at your next checkout.",
@@ -467,7 +472,9 @@
       "eyebrow": "INVITE",
       "cardBrand": "CC SHOPPING · INVITE",
       "title": "Invite friends",
-      "desc": "When a friend enters your invite code the first time they fill in their profile, you each get a coupon.",
+      "needsProfile": "Complete your profile to start inviting friends",
+      "goToProfile": "Fill it in",
+      "desc": "Ask a friend to enter your invite code before their first order. They get a coupon as soon as they save it; you get yours once their first order is paid.",
       "myCode": "My invite code",
       "codeHint": "Case-sensitive. Friends who open your link get the code filled in automatically.",
       "copyCode": "Copy code",
@@ -482,33 +489,39 @@
       "validDays": "Valid for {days} days",
       "invitedCount": "{count} friends invited",
       "invitedAt": "Joined {date}",
-      "rewarded": "Coupon received",
+      "rewarded": "You got your coupon",
+      "waitingPayment": "Waiting for payment",
       "noFriends": "No friends invited yet. Send your invite code to a friend!",
       "latestFriends": "Showing the latest {count}",
-      "notice": "Once a friend enters your code, your coupon shows up in \"My coupons\".",
+      "notice": "Your coupon shows up in \"My coupons\" once your friend's first order is paid.",
       "disabled": "Inviting friends is not available right now.",
       "loadFailed": "Couldn't load your invites",
       "retry": "Reload",
       "share": {
-        "link": "Welcome to CC Japan Anime Proxy! 🎁\nOpen the link below to join. Your invite code is filled in for you, and you get \"{coupon}\" once you complete your profile.\n{link}",
-        "code": "Welcome to CC Japan Anime Proxy! 🎁\nEnter my invite code the first time you fill in your profile to get \"{coupon}\".\nInvite code: {code}"
+        "link": "Welcome to CC Japan Anime Proxy! 🎁\nOpen the link below to join. Your invite code is filled in for you. If you haven't ordered yet, save your profile and you get \"{coupon}\" right away.\n{link}",
+        "code": "Welcome to CC Japan Anime Proxy! 🎁\nEnter my invite code on your profile page before your first order. Save it and you get \"{coupon}\" right away.\nInvite code: {code}"
       },
-      "field": "Invite code (optional, only this once, case-sensitive)",
+      "field": "Invite code (optional, any time before your first order, case-sensitive)",
       "fieldHint": "The 10-character code from your friend. Leave it blank if you have none.",
       "formatInvalid": "Invite codes have 10 characters with an uppercase letter, a lowercase letter, a digit and a symbol ({symbols}). Please check again.",
       "checking": "Checking invite code…",
-      "checkOk": "✓ {inviter}'s invite code. You'll get \"{coupon}\" after saving.",
+      "checkOk": "✓ {inviter}'s invite code. Save it and you get \"{coupon}\" right away.",
+      "couponReceived": "Saved. \"{coupon}\" is now in My coupons.",
       "checkFailed": "Couldn't check the invite code right now. It will be checked again when you save.",
       "reason": {
         "notFound": "Invite code not found",
         "ownCode": "You can't use your own invite code",
-        "alreadyUsed": "Invite codes can only be entered the first time you fill in your profile",
+        "alreadyUsed": "You can't enter an invite code once you have placed an order or already entered one",
         "disabled": "Invite codes are not available right now",
         "tooManyAttempts": "Too many attempts. Please try again in 1 minute."
       }
     }
   },
   "checkout": {
+    "inviteReminder": {
+      "message": "Have a friend's invite code?\nEnter it before you order and get a coupon right away.",
+      "action": "Enter it"
+    },
     "eyebrow": "CHECKOUT",
     "title": "Confirm order",
     "goCheckout": "Checkout",
@@ -771,11 +784,11 @@
       },
       "rewards": {
         "title": "Rewards for both of you",
-        "description": "When a friend enters your code the first time they fill in their profile, you each get a coupon."
+        "description": "When a friend enters your code before their first order, they get a coupon right away. You get yours once their first order is paid."
       },
       "friends": {
         "title": "Invited friends",
-        "description": "Friends you’ve invited are listed here, and your coupon appears in “My coupons”."
+        "description": "Friends you’ve invited are listed here. Your coupon appears in “My coupons” once a friend has paid."
       }
     },
     "guide": {

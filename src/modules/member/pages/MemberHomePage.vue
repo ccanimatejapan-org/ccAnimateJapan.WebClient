@@ -1,6 +1,32 @@
 <template>
   <section class="member-home">
     <div class="member-home__card">
+      <!-- 卡片第一列：左邊小標、右邊邀請碼（按一下就複製，和邀請頁的「複製邀請碼」同一段文字；還沒填資料的人帶去填） -->
+      <div class="member-home__top">
+        <p class="eyebrow">{{ t('member.home.eyebrow') }}</p>
+        <button
+          v-if="inviteChip?.kind === 'code'"
+          type="button"
+          class="member-home__invite"
+          :aria-label="t('member.home.inviteCopyLabel', { code: inviteChip.code })"
+          @click="copyInviteCode"
+        >
+          <span v-if="inviteCopied">✓ {{ t('member.home.inviteCopied') }}</span>
+          <template v-else>
+            <span class="member-home__invite-label">{{ t('member.home.inviteCode') }}</span>
+            <strong translate="no">{{ inviteChip.code }}</strong>
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="ICONS.copy" /></svg>
+          </template>
+        </button>
+        <RouterLink
+          v-else-if="inviteChip?.kind === 'needsProfile'"
+          class="member-home__invite"
+          :to="{ name: ROUTE_NAMES.MEMBER_PROFILE }"
+        >
+          {{ t('member.home.inviteNeedsProfile') }} ›
+        </RouterLink>
+      </div>
+
       <div class="member-home__identity">
         <div class="member-home__avatar" aria-hidden="true">
           <img
@@ -14,7 +40,6 @@
           <template v-else>{{ initial }}</template>
         </div>
         <div class="member-home__identity-text">
-          <p class="eyebrow">{{ t('member.home.eyebrow') }}</p>
           <h1>{{ profile?.name || t('member.home.fallbackName') }}</h1>
           <p v-if="profile?.email" class="member-home__email">{{ profile.email }}</p>
         </div>
@@ -112,17 +137,21 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
-import { RouterLink } from 'vue-router';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { RouterLink, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ROUTE_NAMES } from '@/shared/constants/routes';
 import { externalLinks } from '@/shared/constants/externalLinks';
 import { useCountUp } from '@/shared/composables/useCountUp';
+import { useUiStore } from '@/shared/stores/uiStore';
+import { copyText } from '@/shared/utils/clipboard';
 import { countOrdersByStage, ORDER_STAGES } from '@/modules/order/utils/orderStages';
 import { getOrders } from '@/modules/order/api/orderApi';
 import { getMyCoupons } from '@/modules/coupon/api/couponApi';
 import { getMyPoints } from '@/modules/points/api/pointApi';
-import { getProfile } from '../api/memberApi';
+import { getMemberInvite, getProfile } from '../api/memberApi';
+import { getInviteChip } from '../utils/inviteChip';
+import { buildInviteShareText, INVITE_SHARE_MODE } from '../utils/inviteShareText';
 
 // 訂單四格的圖示：已下單（單據）、待付款（錢包）、待出貨（箱子）、已完成（勾勾）
 const STAGE_ICONS = {
@@ -134,16 +163,18 @@ const STAGE_ICONS = {
 
 const ICONS = {
   user: 'M20 21v-2a7 7 0 0 0-14 0v2M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
-  pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   ticket: 'M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4ZM14 5v14',
   stamp: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM8 10.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M13.5 10.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M19 10.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0M6.5 15h11',
   gift: 'M20 12v9H4v-9M2 7h20v5H2ZM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7ZM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7Z',
   book: 'M12 5C8 2 4 3 2 4v16c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1ZM12 5v16',
   info: 'M12 11v6M12 7h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
-  message: 'M21 11a9 9 0 0 1-9 9H4l-3 2 2-6a9 9 0 1 1 18-5Z'
+  message: 'M21 11a9 9 0 0 1-9 9H4l-3 2 2-6a9 9 0 1 1 18-5Z',
+  copy: 'M9 9h11v11H9zM5 15H4V4h11v1'
 };
 
 const { t } = useI18n();
+const router = useRouter();
+const ui = useUiStore();
 const profile = ref(null);
 const orderCounts = ref(null);
 // null = 還沒讀到或讀取失敗（會員卡上顯示「–」，選單徽章不顯示）
@@ -154,8 +185,8 @@ const couponCountDisplay = useCountUp(() => usableCouponCount.value ?? 0);
 const pointBalanceDisplay = useCountUp(() => pointBalance.value ?? 0);
 
 const menuItems = computed(() => [
-  { name: ROUTE_NAMES.MEMBER_PROFILE, label: 'member.profile', icon: ICONS.user },
-  { name: ROUTE_NAMES.MEMBER_ADDRESS_BOOK, label: 'member.addressBook', icon: ICONS.pin },
+  // 常用地址和會員資料併成一列：會員資料頁上方就有兩個分頁可切換
+  { name: ROUTE_NAMES.MEMBER_PROFILE, label: 'member.home.profileAndAddress', icon: ICONS.user },
   {
     name: ROUTE_NAMES.MEMBER_COUPONS,
     label: 'member.home.coupons',
@@ -194,12 +225,49 @@ watch(() => profile.value?.pictureUrl, () => {
   avatarFailed.value = false;
 });
 
+const invite = ref(null);
+const inviteChip = computed(() => getInviteChip(invite.value));
+const inviteCopied = ref(false);
+let inviteCopiedTimer = null;
+
+// 邀請功能沒開就不打（這支 API 會幫符合資格的會員產生邀請碼）；讀不到就不顯示。
+async function loadInvite() {
+  if (!profile.value?.inviteEnabled) return;
+  try {
+    invite.value = await getMemberInvite();
+  } catch {
+    invite.value = null;
+  }
+}
+
+async function copyInviteCode() {
+  const text = buildInviteShareText(
+    { mode: INVITE_SHARE_MODE.CODE, code: inviteChip.value?.code, couponName: invite.value?.inviteeCoupon?.name },
+    t
+  );
+  if (!text) return;
+  // 少數 LINE 內建瀏覽器複製不了：改到邀請頁，那裡可以長按複製
+  if (!(await copyText(text))) {
+    router.push({ name: ROUTE_NAMES.MEMBER_INVITE });
+    return;
+  }
+  inviteCopied.value = true;
+  clearTimeout(inviteCopiedTimer);
+  inviteCopiedTimer = setTimeout(() => {
+    inviteCopied.value = false;
+  }, 2000);
+  ui.showToast({ title: t('member.invite.title'), message: t('member.invite.copiedCode') });
+}
+
+onBeforeUnmount(() => clearTimeout(inviteCopiedTimer));
+
 async function loadProfile() {
   try {
     profile.value = await getProfile();
   } catch {
     profile.value = null;
   }
+  await loadInvite();
 }
 
 async function loadOrderCounts() {

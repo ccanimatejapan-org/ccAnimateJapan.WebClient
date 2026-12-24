@@ -49,8 +49,9 @@ const tabs = [
 ];
 const activeName = computed(() => route.name);
 
+// query 照留：從結帳頁過來的（?checkout=），切去地址簿再切回來，存檔後仍要回得去。
 function selectTab(name) {
-  if (route.name !== name) router.push({ name });
+  if (route.name !== name) router.push({ name, query: route.query });
 }
 </script>
 

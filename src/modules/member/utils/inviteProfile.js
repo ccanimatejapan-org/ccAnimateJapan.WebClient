@@ -18,7 +18,7 @@ export function canEnterInviteCode(profile) {
 }
 
 // 打開會員資料頁時決定要不要帶入邀請連結記下的碼：
-// 能填 → 回暫存的碼；alreadyUsed（填過資料、有訂單或已被邀請過）→ 清掉暫存、回 ''；
+// 能填 → 回暫存的碼；alreadyUsed（下過單，取消的也算，或已被邀請過）→ 清掉暫存、回 ''；
 // disabled（後台暫時關閉）→ 保留暫存、回 ''。
 export function resolvePendingInvite(profile, now = Date.now()) {
   if (profile?.inviteCodeClosedReason === INVITE_REASON.ALREADY_USED) {
@@ -27,6 +27,13 @@ export function resolvePendingInvite(profile, now = Date.now()) {
   }
   if (!canEnterInviteCode(profile)) return '';
   return readPendingInvite(now) || '';
+}
+
+// 存檔成功後要不要忘掉記住的邀請碼。offered ＝送出前邀請碼欄位有給顧客填（能填而且沒被收起來）。
+// 帶了碼（已綁定），或欄位有出現卻沒帶碼（顧客清掉了，例如自己的碼、打錯或停用者的碼）都清掉，
+// 否則會員資料頁會一直帶出那組碼；欄位沒出現（功能暫時關閉等）時保留。
+export function forgetPendingInviteAfterSave(payload, { offered } = {}) {
+  if (payload?.inviteCode || offered === true) clearPendingInvite();
 }
 
 // API 錯誤 → 邀請碼原因；不是邀請碼的錯誤回 null。429 一律算 tooManyAttempts。

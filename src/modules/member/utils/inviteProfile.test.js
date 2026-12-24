@@ -4,6 +4,7 @@ import { readPendingInvite, savePendingInvite } from '../../../shared/utils/pend
 import { ApiResponseError } from '../../../shared/api/apiResponse.js';
 import {
   canEnterInviteCode,
+  forgetPendingInviteAfterSave,
   getInviteRejectReason,
   INVITE_REASON,
   inviteReasonMessageKey,
@@ -66,6 +67,37 @@ describe('resolvePendingInvite', () => {
   it('returns empty when nothing is pending', () => {
     globalThis.localStorage = createMemoryStorage();
     assert.equal(resolvePendingInvite(OPEN), '');
+  });
+});
+
+describe('forgetPendingInviteAfterSave', () => {
+  let original;
+  const payload = { name: '張雅婷', email: 'a@b.c', phone: '0912345678' };
+
+  beforeEach(() => {
+    original = globalThis.localStorage;
+    globalThis.localStorage = createMemoryStorage();
+    savePendingInvite('Kq7@Xm3$Tn', 0);
+  });
+
+  afterEach(() => {
+    globalThis.localStorage = original;
+  });
+
+  it('forgets the code once it was sent with the save', () => {
+    forgetPendingInviteAfterSave({ ...payload, inviteCode: 'Kq7@Xm3$Tn' }, { offered: true });
+    assert.equal(readPendingInvite(1), null);
+  });
+
+  it('forgets the code when the field was offered and the member emptied it', () => {
+    forgetPendingInviteAfterSave(payload, { offered: true });
+    assert.equal(readPendingInvite(1), null);
+  });
+
+  it('keeps the code when the field was not offered (e.g. invites switched off)', () => {
+    forgetPendingInviteAfterSave(payload, { offered: false });
+    forgetPendingInviteAfterSave(payload);
+    assert.equal(readPendingInvite(1), 'Kq7@Xm3$Tn');
   });
 });
 

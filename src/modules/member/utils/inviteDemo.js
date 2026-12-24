@@ -11,6 +11,7 @@ export function buildDemoInvite(t, now = new Date()) {
   const daysAgo = (days) => new Date(now.getTime() - days * DAY_MS).toISOString();
   return {
     enabled: true,
+    needsProfile: false,
     inviteCode: DEMO_INVITE_CODE,
     inviterCoupon: {
       name: t('tour.demo.invite.inviterCoupon'),
@@ -29,9 +30,10 @@ export function buildDemoInvite(t, now = new Date()) {
       validDays: 30
     },
     invitedCount: 2,
+    // 一位還沒付款、一位已發券，兩種標籤都看得到
     friends: [
-      { name: t('tour.demo.invite.friend1'), invitedAt: daysAgo(2) },
-      { name: t('tour.demo.invite.friend2'), invitedAt: daysAgo(12) }
+      { name: t('tour.demo.invite.friend1'), invitedAt: daysAgo(2), rewarded: false },
+      { name: t('tour.demo.invite.friend2'), invitedAt: daysAgo(12), rewarded: true }
     ]
   };
 }

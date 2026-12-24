@@ -20,6 +20,62 @@
   @include paper-card;
 }
 
+// 第一列：小標＋邀請碼。手機寬度剛好一列；再窄的螢幕邀請碼自己換到下一列靠右
+.member-home__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: -4px;
+
+  .eyebrow {
+    margin: 0;
+  }
+}
+
+.member-home__invite {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  gap: 5px;
+  min-height: 32px;
+  padding: 3px 10px;
+  border: 1px solid $color-stamp;
+  border-radius: 999px;
+  background: $color-paper;
+  color: $color-ink;
+  font: inherit;
+  font-size: 0.76rem;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+
+  // 看起來 32px，按得到的範圍補到 44px
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -7px 0;
+  }
+
+  strong {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.02em;
+  }
+
+  .ui-icon {
+    width: 14px;
+    height: 14px;
+    color: $color-stamp;
+  }
+}
+
+.member-home__invite-label {
+  color: $color-muted;
+}
+
 .member-home__identity {
   display: flex;
   align-items: center;
@@ -29,10 +85,6 @@
 .member-home__identity-text {
   min-width: 0;
   display: grid;
-}
-
-.member-home__identity .eyebrow {
-  margin-bottom: 2px;
 }
 
 .member-home__identity h1 {

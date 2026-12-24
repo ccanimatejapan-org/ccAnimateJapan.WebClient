@@ -8,6 +8,15 @@
 
     <div v-if="ready" class="checkout__layout">
       <div class="checkout__main">
+        <!-- 還能填邀請碼的人都提醒：下單後就不能填了。只是提醒，不擋下單。 -->
+        <div v-if="showInviteReminder" class="notice checkout__invite-reminder">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0" /></svg>
+          <span>{{ t('checkout.inviteReminder.message') }}</span>
+          <AppButton variant="secondary" :disabled="isSubmitting" @click="fillInviteCode">
+            {{ t('checkout.inviteReminder.action') }}
+          </AppButton>
+        </div>
+
         <div class="checkout__block panel">
           <h2 class="panel__title">{{ t('checkout.chooseMethod') }}</h2>
           <DeliveryMethodPicker v-model="selectedMethodId" :delivery-types="deliveryTypes" />
@@ -134,7 +143,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import AppButton from '@/shared/components/AppButton.vue';
@@ -145,6 +154,7 @@ import { ROUTE_NAMES } from '@/shared/constants/routes';
 import { ADDRESS_KIND, requiresAddress } from '@/shared/constants/addressKind';
 import { ADDRESS_MAX_LENGTH, ADDRESS_NAME_MAX_LENGTH, PHONE_MAX_LENGTH } from '@/shared/constants/inputLimits';
 import { useUiStore } from '@/shared/stores/uiStore';
+import { buildProfileFromCheckout, shouldRemindInviteCode } from '@/shared/utils/inviteReminder';
 import { useCartStore } from '@/modules/cart/stores/cartStore';
 import { parseActivityIds } from '@/modules/cart/utils/cartSelection';
 import { getAddresses, getDeliveryTypes, getProfile } from '@/modules/member/api/memberApi';
@@ -163,6 +173,7 @@ import {
 } from '@/modules/coupon/utils/couponPicker';
 import DeliveryMethodPicker from '../components/DeliveryMethodPicker.vue';
 import AddressPicker from '../components/AddressPicker.vue';
+import { restorableChoices, saveCheckoutDraft, takeCheckoutDraft } from '../utils/checkoutDraft';
 import { buildPartialFailureMessage, formatCouponRejection, getCouponRejection } from '../utils/couponCheckout';
 
 const route = useRoute();
@@ -194,6 +205,7 @@ const couponNotice = ref('');
 let couponRequestId = 0;
 
 const checkoutActivityIds = computed(() => cart.selectedGroups.map((group) => group.activityId));
+const showInviteReminder = computed(() => shouldRemindInviteCode(profile.value));
 const couponDiscount = computed(() => getSelectionDiscount(couponOptions.value, couponSelection.value));
 const couponName = computed(() => findCoupon(couponOptions.value, couponSelection.value?.memberCouponId)?.name || '');
 const payableTotal = computed(() => Math.max(0, cart.selection.subtotal - couponDiscount.value));
@@ -258,10 +270,23 @@ onMounted(async () => {
   }
 
   recipientPhone.value = profile.value.phone || '';
-  selectedMethodId.value = deliveryTypes.value[0]?.id ?? null;
+  // 從邀請碼提醒去了一趟會員資料頁回來：放回剛剛選的配送內容。
+  const draft = takeCheckoutDraft(parseActivityIds(route.query.activities));
+  const choices = restorableChoices(draft, { deliveryTypes: deliveryTypes.value, addresses: addresses.value });
+  selectedMethodId.value = choices.methodId ?? deliveryTypes.value[0]?.id ?? null;
+  // 換物流方式的 watch 會清空地址欄位，等它跑完再放回去。
+  await nextTick();
+  applyChoices(choices);
   ready.value = true;
   loadCouponOptions();
 });
+
+function applyChoices(choices) {
+  const fields = { addressId: selectedAddressId, newAddress, newAddressName, saveAddress, recipientPhone };
+  for (const [key, field] of Object.entries(fields)) {
+    if (key in choices) field.value = choices[key];
+  }
+}
 
 // 第一次載入帶入最划算的組合；之後重拿（例如送出時券被拒）時保留仍有效的選擇或顧客選的「不使用」。
 async function loadCouponOptions() {
@@ -285,6 +310,24 @@ async function loadCouponOptions() {
   } finally {
     if (requestId === couponRequestId) couponLoading.value = false;
   }
+}
+
+// 去會員資料頁填邀請碼（有記住的碼會自動帶入），帶著這次勾選的活動，存好後回到這裡。
+function fillInviteCode() {
+  const activityIds = parseActivityIds(route.query.activities);
+  saveCheckoutDraft(
+    {
+      activityIds,
+      methodId: selectedMethodId.value,
+      addressId: selectedAddressId.value,
+      newAddress: newAddress.value,
+      newAddressName: newAddressName.value,
+      saveAddress: saveAddress.value,
+      recipientPhone: recipientPhone.value
+    },
+    profile.value?.phone
+  );
+  router.push(buildProfileFromCheckout(activityIds));
 }
 
 function onCouponChange(selection) {
@@ -444,6 +487,26 @@ function showPartialFailureToast(failures, options = {}) {
   min-width: 0;
   display: grid;
   gap: 16px;
+}
+
+.checkout__invite-reminder {
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+
+  span {
+    white-space: pre-line;
+  }
+}
+
+.checkout__invite-reminder span {
+  flex: 1;
+  min-width: 0;
+}
+
+.checkout__invite-reminder .app-button {
+  flex: none;
+  min-height: 44px;
 }
 
 .checkout__block {

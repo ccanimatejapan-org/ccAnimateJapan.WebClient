@@ -25,6 +25,12 @@
         <span>{{ t('member.invite.disabled') }}</span>
       </p>
 
+      <!-- 姓名、Email、手機還沒填齊：後端還不給邀請碼（needsProfile） -->
+      <section v-else-if="needsProfile" class="panel member-invite__needs-profile">
+        <p>{{ t('member.invite.needsProfile') }}</p>
+        <AppButton @click="router.push({ name: ROUTE_NAMES.MEMBER_PROFILE })">{{ t('member.invite.goToProfile') }}</AppButton>
+      </section>
+
       <section v-else-if="inviteCode" class="panel member-invite__code-panel" data-tour="invite-code">
         <p class="member-invite__brand">{{ t('member.invite.cardBrand') }}</p>
         <h2 class="panel__title">{{ t('member.invite.myCode') }}</h2>
@@ -78,7 +84,8 @@
         </dl>
       </section>
 
-      <section v-if="isEnabled || invitedCount > 0" class="panel member-invite__friends" data-tour="invite-friends">
+      <!-- 還沒有邀請碼（needsProfile）又沒邀過人時不出現：空名單的文字是「把邀請碼傳給好友吧」 -->
+      <section v-if="(isEnabled && !needsProfile) || invitedCount > 0" class="panel member-invite__friends" data-tour="invite-friends">
         <h2 class="panel__title">{{ t('member.invite.invitedCount', { count: invitedCount }) }}</h2>
         <ul v-if="friends.length" class="member-invite__friend-list">
           <li v-for="(friend, index) in friends" :key="`${friend.invitedAt}-${index}`" class="member-invite__friend">
@@ -87,7 +94,9 @@
               <span class="member-invite__friend-name">{{ friend.name }}</span>
               <small class="member-invite__friend-date">{{ t('member.invite.invitedAt', { date: formatTaiwanDate(friend.invitedAt) }) }}</small>
             </div>
-            <span class="member-invite__friend-badge">{{ t('member.invite.rewarded') }}</span>
+            <span class="member-invite__friend-badge" :class="{ 'member-invite__friend-badge--waiting': !friend.rewarded }">
+              {{ t(friend.rewarded ? 'member.invite.rewarded' : 'member.invite.waitingPayment') }}
+            </span>
           </li>
         </ul>
         <div v-else class="member-invite__empty">
@@ -108,7 +117,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import AppButton from '@/shared/components/AppButton.vue';
 import AppLoading from '@/shared/components/AppLoading.vue';
@@ -117,6 +126,7 @@ import { ROUTE_NAMES } from '@/shared/constants/routes';
 import { buildLiffUrl } from '@/shared/composables/liffClient';
 import { usePageTour } from '@/shared/composables/usePageTour';
 import { copyText } from '@/shared/utils/clipboard';
+import { isTourReplayRequested } from '@/shared/utils/pageTour';
 import { formatCouponCondition, formatCouponDiscount, formatTaiwanDate } from '@/modules/coupon/utils/couponDisplay';
 import { getMemberInvite } from '../api/memberApi';
 import { buildDemoInvite } from '../utils/inviteDemo';
@@ -127,6 +137,8 @@ const INFO_ICON = 'M12 11v6M12 7h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0';
 const COPIED_RESET_MS = 2000;
 
 const { t } = useI18n();
+const route = useRoute();
+const router = useRouter();
 
 const invite = ref(null);
 const isLoading = ref(true);
@@ -154,6 +166,7 @@ const practicing = tour.practicing;
 const shownInvite = computed(() => (practicing.value ? buildDemoInvite(t) : invite.value));
 const realEnabled = computed(() => invite.value?.enabled === true);
 const isEnabled = computed(() => shownInvite.value?.enabled === true);
+const needsProfile = computed(() => shownInvite.value?.needsProfile === true);
 const inviteCode = computed(() => shownInvite.value?.inviteCode || '');
 const inviterCoupon = computed(() => shownInvite.value?.inviterCoupon || null);
 const inviteeCoupon = computed(() => shownInvite.value?.inviteeCoupon || null);
@@ -218,8 +231,10 @@ async function load() {
 
 onMounted(async () => {
   await load();
-  // 導覽用示範資料；但邀請功能沒開（或讀不到）時不播
-  if (realEnabled.value) tour.autoStart();
+  // 導覽用示範資料；但邀請功能沒開（或讀不到）時不播。
+  // 還沒有邀請碼（needsProfile）時也不自動播，免得被記成看過、拿到碼之後反而不播；
+  // 從使用指南點進來重播（?tour=1）是顧客自己要看的，照播。
+  if (realEnabled.value && (!needsProfile.value || isTourReplayRequested(route.query))) tour.autoStart();
 });
 onBeforeUnmount(() => clearTimeout(copiedTimer));
 </script>

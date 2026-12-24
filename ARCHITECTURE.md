@@ -493,6 +493,7 @@ src/shared/utils/
 ├─ html.js
 ├─ money.js
 ├─ officialShipping.js
+├─ inviteReminder.js
 ├─ pageTour.js
 ├─ pendingInvite.js
 ├─ storage.js
@@ -507,6 +508,7 @@ src/shared/utils/
 - `debounce.js`：`debounce(fn, wait = 300)`，回傳的函式帶 `.cancel()`（`debounce.test.js` 覆蓋）。
 - `entrySource.js`：`isOfficialAccountEntry(query)` 判斷進站網址是否帶 `from=oa`（也會從還沒轉址的 `liff.state` 裡找）；`readInviteParam(query)` 讀邀請連結的 `invite`（先看真正網址，再看 `liff.state`；只去頭尾空白、不改大小寫，`%40`/`%24` 解回 `@`/`$`）；`hasPendingLiffState(query)` 判斷網址是否還帶 `liff.state`（LIFF 深連結還沒轉到真正頁面）。見「LINE LIFF 登入流程」的深連結與官方帳號訊息（`entrySource.test.js` 覆蓋）。
 - `html.js`：商品說明（受限 HTML）的清洗與轉純文字，**不依賴 DOM**（`html.test.js` 以 node:test 覆蓋 XSS 案例）。`sanitizeHtml(value)` 只留 `P/BR/STRONG/B/EM/I/U/UL/OL/LI/DIV` 且去掉全部屬性，`script`/`style` 連內容一起刪，其餘標籤拆掉只留文字，不是標籤的 `<` 轉成 `&lt;`，未閉合的標籤／註解會丟掉後面全部內容，輸出標籤一定成對；`stripHtml(value)` 回傳純文字（`<br>`、`</p>`、`</div>`、`</li>` 等換行，解 `&amp; &lt; &gt; &nbsp; &quot; &#39;`）。凡是要把後端的 HTML 字串 `v-html` 出來，都必須先過 `sanitizeHtml`。**白名單必須與 AdminClient `src/shared/utils/html.js` 的 `allowedTags` 一致**（後台編輯器新增標籤時，前台要同步，否則新標籤會被默默拆掉、只剩文字）；兩邊同名的 `stripHtml` 行為不同（後台收合成單行、前台保留換行）。放在 `shared/utils` 是因為它是無 DOM、無業務知識的通用工具（後台同樣放在 shared），目前的使用者都在 `product` 模組。
+- `inviteReminder.js`：結帳頁的邀請碼提醒與往返（`inviteReminder.test.js` 覆蓋）。`shouldRemindInviteCode(profile)`：`canEnterInviteCode=true` 就提醒，不管 `pendingInvite` 有沒有碼；`buildProfileFromCheckout(activityIds)` → 會員資料頁 `?checkout=8,15`；`resolveCheckoutReturn(query)` 只讀這串活動 id、目的地寫死是結帳頁（不接受網址給的任何位置），不是從結帳來的回 `null`。放在 shared 是因為 `checkout` 與 `member` 兩個模組都要用。
 - `money.js`：金額格式化 helper。
 - `officialShipping.js`：`getOfficialShippingDisplay({ isPreOrder, startTime, endTime }, locale)` 回傳 `hidden` / `pending` / `ready`，並固定以 `Asia/Taipei` 格式化日期。
 - `pageTour.js`：導覽教學的純函式。看過哪些導覽記在 localStorage `ccAnimateJapan.tours` = `{ [id]: 版本 }`，`hasSeenTour(id, version)`／`markTourSeen(id, version)`；導覽內容大改時把該頁的 `version` +1，所有人會再自動看到一次。storage 不能用時改記在記憶體（同一次開網頁只自動播一次）。`resolveTourSteps(steps, findElement)` 把步驟定義對應到畫面元素、拿掉找不到的步驟；`isTourReplayRequested(query)`／`withoutTourReplayQuery(query)` 判斷與拿掉 `?tour=` 重播參數（`pageTour.test.js` 覆蓋）。
@@ -793,6 +795,8 @@ src/modules/checkout/
 │  └─ CheckoutPage.vue
 ├─ routes.js
 └─ utils/
+   ├─ checkoutDraft.js
+   ├─ checkoutDraft.test.js
    ├─ couponCheckout.js
    └─ couponCheckout.test.js
 ```
@@ -800,6 +804,8 @@ src/modules/checkout/
 資料夾功能：
 
 - `pages/CheckoutPage.vue`：結帳頁（`/checkout?activities=8,15`，沿用 `DefaultLayout`）。要結帳的活動**以網址為準**：進頁時用 `parseActivityIds(route.query.activities)` 寫回 `cartStore.setSelection()`，已不在購物車或已不能結帳的活動會被略過；一個都不剩就提示「請先勾選要結帳的活動」並導回購物車，**絕不退回成整台購物車結帳**。摘要只列勾選的活動與其數量、小計，並有「修改要結帳的活動」連結回購物車（勾選保留）。同時載入物流方式、會員資料與地址簿，顧客選物流方式與收件地址（依 `addressKind` 決定是否需要地址）後，以 `cartStore.selection.items` 呼叫 `order/api/orderApi.js` 的 `createOrderFromCartItems()` 建單（`POST /orders`，依活動拆單、部分成功）；送出有結果後（重拿購物車之後）清空勾選（失敗的活動回到購物車且不勾選），有任何一張訂單成立時不等結果地送「新訂單」卡片到官方帳號（見「送訊息到官方帳號」），再導向 `/orders`；送出出錯（例如 409）重拿購物車後若勾選的活動都已不能結帳，就導回購物車重選；會員 email / 姓名 / 電話未填完整時導去會員資料頁補齊。摘要和 `CartSummary` 同一套收據外觀（應付金額前虛線撕線＋缺口），多個活動之間用虛線隔開。
+- **邀請碼提醒**：還能填邀請碼（會員資料 `canEnterInviteCode`，`shouldRemindInviteCode`）時，左欄最上面顯示「有朋友的邀請碼嗎？下單前填，馬上拿優惠券」與「去填寫」。只是提醒，不擋下單。「去填寫」帶著勾選的活動到會員資料頁（`/member/profile?checkout=8,15`，有記住的碼會自動帶入），存檔成功後回到 `/checkout?activities=8,15`；存檔失敗或被擋就留在會員資料頁。
+  - 離開前由 `utils/checkoutDraft.js` 把物流方式、地址選擇、新地址與名稱、「存成常用地址」、收件電話記在 sessionStorage `ccAnimateJapan.checkoutDraft`；回到結帳頁讀一次就清掉。一起記下這次結帳的活動 id，和網址的 `?activities=` 不同（沒回來、之後結帳別的活動）就整筆丟掉。收件電話沒改過就不記（跟著會員資料，可能剛換號碼）；記下的物流方式或常用地址已經不在時用預設值。**優惠券的選擇不記**，回來後照預設（`best`）重挑，剛拿到的券才選得到。換物流方式的 `watch` 會清空地址欄位，所以要等 `nextTick()` 之後才放回。
 - `components/DeliveryMethodPicker.vue`：物流方式選擇（props `deliveryTypes`，v-model 為物流方式 id）。
 - `components/AddressPicker.vue`：已存地址選擇（props `addresses`，v-model 為地址 id）。
 - **優惠券**（一次結帳最多用一張券、只套在其中一個活動的訂單）：頁面準備好後打 `coupon/api/couponApi.js` 的 `getCouponOptions(activityIds)`（`GET /checkout/coupon-options`），後端算好每張券能不能用、每個活動的折抵與最划算組合（`best`），前端**不自己算折扣**。第一次載入預設選 `best`；之後重拿（例如 409 之後）用 `reconcileSelection` 盡量保留顧客原本的選擇、選過「不使用」就維持不用。券區塊由 `coupon/components/CheckoutCouponPicker.vue` 顯示（載入完、沒有任何券也沒有錯誤時不顯示）；摘要在該活動小計下列「優惠券（名稱）−$X」，最後列優惠折抵與應付金額，並註明實際金額以訂單為準。送出時 `buildCouponRequest()` 組成 `shipping.coupon = { memberCouponId, activityId }`（沒選就是 `null`）由 `createOrderFromCartItems` 帶給 `POST /orders`。券載入中不能送出。
@@ -1000,14 +1006,15 @@ src/modules/member/
 資料夾功能：
 
 - `api/memberApi.js`：封裝會員資料、更新會員資料與地址清單 API；邀請好友（1D）`getMemberInvite()` → `GET /member/invite`、`checkInviteCode(code)` → `GET /member/invite/check?code=`（碼一定 `encodeURIComponent`）。
-- `pages/MemberHomePage.vue`：會員中心首頁（`/member`）。最上面是會員卡（紙卡，頭像、名字、email，頭像用 `GET /member/profile` 的 `pictureUrl`（LINE 大頭貼，登入／背景刷新時同步），沒有、非 http(s) 或圖片載入失敗就退回名字首字；下半部「可用優惠券」「目前點數」兩格連到各自頁面；讀不到顯示「–」不顯示 0）；訂單階段是一列四格圖示捷徑（導向 `/orders?stage=`，有訂單時圖示右上角橘色數字，`aria-label` 帶筆數）；個人資料／地址／我的優惠券（徽章＝可使用張數，`coupon/api/couponApi` 的 `getMyCoupons('usable')`）／集點卡（徽章＝目前點數，`points/api/pointApi` 的 `getMyPoints({ pageSize: 1 })`，0 點不顯示）／邀請好友（只在 `profile.inviteEnabled` 時出現）／指南／公告選單與客服連結。
-- `pages/MemberInvitePage.vue`：邀請好友頁（`/member/invite`，1D，畫面 F8）。顯示我的邀請碼（等寬字、分大小寫）、「複製邀請碼」「複製連結」（`utils/inviteShareText.js` 組整段邀請訊息 → `shared/utils/clipboard.js` 的 `copyText`；成功按鈕變「✓ 已複製」2 秒並出現提示，失敗就展開文字讓人長按複製；沒設 `VITE_LIFF_ID` 時組不出連結，「複製連結」不出現）、兩邊的獎勵券（`coupon/utils/couponDisplay` 的折扣與門檻文字）、已邀請的人（名字由後端遮字，最多回 100 筆，總數看 `invitedCount`）。外觀和集點卡同一套：邀請碼區塊是紙卡（上緣印章橘、點點紋、`member.invite.cardBrand` 小字），邀請碼框是橘色虛線；獎勵做成兩張小券（左側票根寫「你拿到」橘色／「好友拿到」黃色，有半圓缺口）；好友名單左邊是圓形頭像（遮字後名字的第一個字，`friendInitial`）＋名字與日期，右邊綠色「已拿券」膠囊；沒有好友時只顯示一句說明。`enabled=false`（後台關閉）時只顯示說明與已邀請的人。
-  - **導覽教學**（`id: 'invite'`，模擬練習：播放時顯示 `utils/inviteDemo.js` 的示範邀請碼與好友，練習中複製不動作）：真的資料 `enabled=true` 時載完第一次進來自動播，頁首「操作教學」可重看（關閉時兩者都沒有）。4 步：邀請碼紙卡（`data-tour="invite-code"`）→ 複製按鈕（`invite-share`）→ 獎勵（`invite-rewards`）→ 好友名單（`invite-friends`）。
+- `pages/MemberHomePage.vue`：會員中心首頁（`/member`）。最上面是會員卡（紙卡，頭像、名字、email，頭像用 `GET /member/profile` 的 `pictureUrl`（LINE 大頭貼，登入／背景刷新時同步），沒有、非 http(s) 或圖片載入失敗就退回名字首字；下半部「可用優惠券」「目前點數」兩格連到各自頁面；讀不到顯示「–」不顯示 0）；卡片右上角是邀請碼（`utils/inviteChip.js`；只在 `profile.inviteEnabled` 時打 `GET /member/invite`；按一下複製和邀請頁同一段文字，複製不了就進邀請頁；還沒填資料顯示「填資料領邀請碼」連到會員資料；和「MY PAGE」小標同一列、靠右，放不下才換列）；訂單階段是一列四格圖示捷徑（導向 `/orders?stage=`，有訂單時圖示右上角橘色數字，`aria-label` 帶筆數）；「會員資料與地址」（一列；常用地址在會員資料頁上方的分頁切換）／我的優惠券（徽章＝可使用張數，`coupon/api/couponApi` 的 `getMyCoupons('usable')`）／集點卡（徽章＝目前點數，`points/api/pointApi` 的 `getMyPoints({ pageSize: 1 })`，0 點不顯示）／邀請好友（只在 `profile.inviteEnabled` 時出現）／指南／公告選單與客服連結。
+- `pages/MemberInvitePage.vue`：邀請好友頁（`/member/invite`，1D，畫面 F8）。顯示我的邀請碼（等寬字、分大小寫）、「複製邀請碼」「複製連結」（`utils/inviteShareText.js` 組整段邀請訊息 → `shared/utils/clipboard.js` 的 `copyText`；成功按鈕變「✓ 已複製」2 秒並出現提示，失敗就展開文字讓人長按複製；沒設 `VITE_LIFF_ID` 時組不出連結，「複製連結」不出現）、兩邊的獎勵券（`coupon/utils/couponDisplay` 的折扣與門檻文字）、已邀請的人（名字由後端遮字，最多回 100 筆，總數看 `invitedCount`）。外觀和集點卡同一套：邀請碼區塊是紙卡（上緣印章橘、點點紋、`member.invite.cardBrand` 小字），邀請碼框是橘色虛線；獎勵做成兩張小券（左側票根寫「你拿到」橘色／「好友拿到」黃色，有半圓缺口）；好友名單左邊是圓形頭像（遮字後名字的第一個字，`friendInitial`）＋名字與日期，右邊膠囊依 `friends[].rewarded`（邀請人拿到券了沒）顯示綠色「你已拿券」或灰色「等朋友付款」（好友的券在填碼存檔當下就發，邀請人的券等好友第一筆訂單付款後才發）；沒有好友時只顯示一句說明。`needsProfile=true`（姓名、Email、手機未填齊，還沒有邀請碼）時，邀請碼區塊換成「填完會員資料就能邀請朋友」＋「去填寫」（到會員資料頁），沒邀過人時好友名單也不出現。`enabled=false`（後台關閉）時只顯示說明與已邀請的人。
+  - **導覽教學**（`id: 'invite'`，模擬練習：播放時顯示 `utils/inviteDemo.js` 的示範邀請碼與好友，練習中複製不動作）：真的資料 `enabled=true` 時載完第一次進來自動播（`needsProfile=true` 時先不自動播、不記成看過；`?tour=1` 重播照播），頁首「操作教學」可重看（關閉時兩者都沒有）。4 步：邀請碼紙卡（`data-tour="invite-code"`）→ 複製按鈕（`invite-share`）→ 獎勵（`invite-rewards`）→ 好友名單（`invite-friends`）。
 - `pages/ProfilePage.vue`：會員資料頁。
 - `pages/AddressBookPage.vue`：會員地址簿頁。「預設」標籤用 `stamp-pill`；編輯／刪除等按鈕滑過淡橘底（刪除滑過淡紅），樣式在 `styles/address-book.scss`。
 - `components/ProfileForm.vue`：會員資料表單。生日選填（`<input type="date">`，範圍 1900-01-01～台灣今天）；後端 `birthdayLocked` 為 true（填過）就唯讀並提示「填錯請聯絡客服」，送出時不帶 `birthday`。`utils/birthday.js` 的 `toBirthdayPayload`：鎖住 → 不送、空白 → `null`（後端當「不改」）（`birthday.test.js` 覆蓋）。`ProfilePanel` 收到 400 時顯示後端訊息，送過生日就重拿會員資料。
-- **邀請碼欄位（1D，畫面 F9）**：只在後端 `canEnterInviteCode=true` 時出現（第一次填會員資料、沒有訂單、沒被邀請過，且功能開著）；`autocapitalize="off"`、`autocorrect="off"`、`spellcheck="false"`、等寬字。`utils/inviteCodeFormat.js` 的 `isInviteCodeFormat` 和 WebAPI `InviteCodeRules` 同一組規則（10 碼、大寫小寫數字 `@ $ -` 各至少一個、去掉 `I O l o 0 1`），**格式對了才打 `invite/check`，而且停手 0.5 秒才送**（每分鐘只能 3 次）；打滿 10 碼或按儲存時才提示格式不對。檢查通過顯示「✓ 王＊明 的邀請碼．儲存後你會拿到「券名」」。`notFound` / `ownCode` 會擋住儲存（要改碼或清空），`tooManyAttempts`（429）與網路錯誤不擋（存檔時後端會再檢查）。`utils/inviteProfile.js` 的 `withInviteCode` 只在能填且有填時帶 `inviteCode`（不能填的人帶碼會整筆被 400 `alreadyUsed` 擋下）。
-  - 暫存碼：`ProfilePanel` 打開時用 `resolvePendingInvite(profile)`：能填 → 帶入 `pendingInvite`；`inviteCodeClosedReason='alreadyUsed'` → 清掉暫存；`'disabled'` → 保留暫存（後台可能只是暫時關）。帶碼存檔成功也清掉。
+- **邀請碼欄位（1D，畫面 F9）**：只在後端 `canEnterInviteCode=true` 時出現（沒有任何訂單（取消的也算）、沒被邀請過，且功能開著；填過會員資料不影響）；`autocapitalize="off"`、`autocorrect="off"`、`spellcheck="false"`、等寬字。`utils/inviteCodeFormat.js` 的 `isInviteCodeFormat` 和 WebAPI `InviteCodeRules` 同一組規則（10 碼、大寫小寫數字 `@ $ -` 各至少一個、去掉 `I O l o 0 1`），**格式對了才打 `invite/check`，而且停手 0.5 秒才送**（每分鐘只能 3 次）；打滿 10 碼或按儲存時才提示格式不對。檢查通過顯示「✓ 王＊明 的邀請碼．儲存後馬上拿到「券名」」。帶碼存檔成功時後端就發好友的券，回應帶 `issuedCouponName`（只有發券的那次有值），`ProfilePanel` 改提示「已儲存，「券名」已放進「我的優惠券」」；邀請人的券等好友第一筆訂單付款。`notFound` / `ownCode` 會擋住儲存（要改碼或清空），`tooManyAttempts`（429）與網路錯誤不擋（存檔時後端會再檢查）。`utils/inviteProfile.js` 的 `withInviteCode` 只在能填且有填時帶 `inviteCode`（不能填的人帶碼會整筆被 400 `alreadyUsed` 擋下）。
+  - 暫存碼：`ProfilePanel` 打開時用 `resolvePendingInvite(profile)`：能填 → 帶入 `pendingInvite`；`inviteCodeClosedReason='alreadyUsed'` → 清掉暫存；`'disabled'` → 保留暫存（後台可能只是暫時關）。存檔成功時由 `forgetPendingInviteAfterSave` 清掉：帶了碼，或送出前欄位有出現、顧客清掉了（自己的碼、打錯或停用者的碼，否則每次打開會員資料頁都會再帶入）；欄位沒出現（`disabled`）時保留。
+  - 從結帳頁提醒過來（`?checkout=活動 id`）時，存檔成功後回結帳頁（上一頁就是那張結帳頁時用 `router.back()`，否則 `router.replace`）；失敗或被擋留在本頁。`MemberCenterPage` 切分頁會保留 query。只改邀請碼、其他資料沒動也能存。
   - 檢查或存檔回 `alreadyUsed` / `disabled`：只在畫面上收起欄位（`inviteClosed`），不重拿會員資料，免得蓋掉還沒存的輸入；`alreadyUsed` 同時清暫存。帶碼存檔被擋時會員資料也沒存，提示文字用語系檔 `member.invite.reason.*`（和 WebAPI `InviteRejectReasons` 同一組值）。
 - `utils/inviteShareText.js`：`buildInviteLink(buildLiffUrl(), code)` → `https://liff.line.me/{LIFF ID}?invite=`＋`encodeURIComponent(code)`；`buildInviteShareText({ mode, code, link, couponName }, t)` 組兩段邀請訊息（文字在 `member.invite.share.link` / `.code`）：都以「CC日本動漫代購歡迎你的加入！🎁」開頭；連結版網址自己一行放最後、後面不接字；邀請碼版碼放最後一行、不附網址也不附大小寫提醒（`inviteShareText.test.js` 用真的兩份語系檔檢查）。
 - `components/AddressForm.vue`：地址表單。`useAddressDraft` 只在明確成功 reset token 後清空，API failure 保留完整輸入並保留目前物流方式。
@@ -1098,7 +1105,7 @@ src/modules/tutorial/
 
 ### 邀請連結（1D）
 
-邀請連結是 `https://liff.line.me/{LIFF ID}?invite=Kq7%40Xm3%24Tn`（碼 `encodeURIComponent`，`@`→`%40`、`$`→`%24`）。guard 每次導頁在 `rememberEntrySource` 之後馬上呼叫 `rememberPendingInvite(to.query)`（`shared/utils/pendingInvite.js`）：網址上的 `invite`，或還沒轉址的 `liff.state` 裡的 `invite`（`entrySource.js` 的 `readInviteParam`），存進 localStorage 7 天。一定要在導去 `/auth/add-friend` **之前**存：新朋友多半還不是好友，加完好友通常從官方帳號重新打開，網址上的碼已經不在了。到會員資料頁時自動帶入邀請碼欄位，綁定成功或 `inviteCodeClosedReason='alreadyUsed'` 時清掉，`disabled` 時保留（見 `modules/member/`）。
+邀請連結是 `https://liff.line.me/{LIFF ID}?invite=Kq7%40Xm3%24Tn`（碼 `encodeURIComponent`，`@`→`%40`、`$`→`%24`）。guard 每次導頁在 `rememberEntrySource` 之後馬上呼叫 `rememberPendingInvite(to.query)`（`shared/utils/pendingInvite.js`）：網址上的 `invite`，或還沒轉址的 `liff.state` 裡的 `invite`（`entrySource.js` 的 `readInviteParam`），存進 localStorage 7 天。一定要在導去 `/auth/add-friend` **之前**存：新朋友多半還不是好友，加完好友通常從官方帳號重新打開，網址上的碼已經不在了。到會員資料頁時自動帶入邀請碼欄位。清掉的時機：帶碼存檔成功（已綁定）；送出前邀請碼欄位有出現、而且存檔成功（沒帶碼也清，例如顧客把帶入的碼清掉）；`inviteCodeClosedReason='alreadyUsed'`，或檢查／存檔回 `alreadyUsed`。`disabled`、欄位沒出現時保留（見 `modules/member/`）。還能填邀請碼的人結帳時會看到提醒，和有沒有記住碼無關（見 `modules/checkout/`）。
 
 ### 送訊息到官方帳號（下單通知、匯款回報）
 
@@ -1290,6 +1297,7 @@ src/modules/auth/utils/loginFailure.test.js
 src/modules/cart/stores/cartHydration.test.js
 src/modules/cart/utils/cartDemo.test.js
 src/modules/cart/utils/cartMapper.test.js
+src/modules/checkout/utils/checkoutDraft.test.js
 src/modules/checkout/utils/couponCheckout.test.js
 src/modules/coupon/utils/couponDemo.test.js
 src/modules/coupon/utils/couponDisplay.test.js
@@ -1338,6 +1346,7 @@ src/shared/utils/debounce.test.js
 src/shared/utils/entrySource.test.js
 src/shared/utils/html.test.js
 src/shared/utils/htmlRenderingGuard.test.js
+src/shared/utils/inviteReminder.test.js
 src/shared/utils/money.test.js
 src/shared/utils/officialShipping.test.js
 src/shared/utils/pageTour.test.js

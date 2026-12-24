@@ -455,7 +455,12 @@
       "pointCount": "{count} 點",
       "statCoupons": "可用優惠券",
       "statPoints": "目前點數",
-      "invite": "邀請好友"
+      "invite": "邀請好友",
+      "profileAndAddress": "會員資料與地址",
+      "inviteCode": "邀請碼",
+      "inviteCopied": "已複製",
+      "inviteCopyLabel": "複製邀請碼 {code}",
+      "inviteNeedsProfile": "填資料領邀請碼"
     },
     "profileDesc": "補齊聯絡資訊，讓每份收藏安心抵達。",
     "addressBookDesc": "下次結帳，少打幾個字。",
@@ -467,7 +472,9 @@
       "eyebrow": "INVITE / 邀請好友",
       "cardBrand": "CC SHOPPING · INVITE",
       "title": "邀請好友",
-      "desc": "好友第一次填會員資料時輸入你的邀請碼，你們各得一張優惠券。",
+      "needsProfile": "填完會員資料就能邀請朋友",
+      "goToProfile": "去填寫",
+      "desc": "好友下單前輸入你的邀請碼，儲存後馬上拿到券；好友第一筆訂單付款後，你也拿到券。",
       "myCode": "我的邀請碼",
       "codeHint": "分大小寫．好友用連結進來會自動帶入，不用手打",
       "copyCode": "複製邀請碼",
@@ -482,33 +489,39 @@
       "validDays": "領取後 {days} 天內有效",
       "invitedCount": "已邀請 {count} 位",
       "invitedAt": "{date} 加入",
-      "rewarded": "已拿券",
+      "rewarded": "你已拿券",
+      "waitingPayment": "等朋友付款",
       "noFriends": "還沒有邀請到朋友，把邀請碼傳給好友吧",
       "latestFriends": "只列出最近 {count} 位",
-      "notice": "好友填完邀請碼，你的券就會出現在「我的優惠券」。",
+      "notice": "好友第一筆訂單付款完成後，你的券就會出現在「我的優惠券」。",
       "disabled": "目前沒有開放邀請好友",
       "loadFailed": "邀請資料讀取失敗",
       "retry": "重新載入",
       "share": {
-        "link": "CC日本動漫代購歡迎你的加入！🎁\n點下面的連結加入會員，邀請碼會自動幫你填好，填完會員資料就能拿到「{coupon}」。\n{link}",
-        "code": "CC日本動漫代購歡迎你的加入！🎁\n第一次填會員資料時輸入我的邀請碼，就能拿到「{coupon}」。\n邀請碼：{code}"
+        "link": "CC日本動漫代購歡迎你的加入！🎁\n點下面的連結加入會員，邀請碼會自動幫你填好。還沒下過單的話，儲存會員資料後馬上拿到「{coupon}」。\n{link}",
+        "code": "CC日本動漫代購歡迎你的加入！🎁\n第一筆訂單前在會員資料頁輸入我的邀請碼，儲存後馬上拿到「{coupon}」。\n邀請碼：{code}"
       },
-      "field": "邀請碼（選填，只有這次能填，分大小寫）",
+      "field": "邀請碼（選填，第一筆訂單前都能填，分大小寫）",
       "fieldHint": "好友給你的 10 碼邀請碼，沒有可以不填",
       "formatInvalid": "邀請碼是 10 碼，要有大寫英文、小寫英文、數字和符號（{symbols}），請再確認一次",
       "checking": "確認邀請碼中…",
-      "checkOk": "✓ {inviter} 的邀請碼．儲存後你會拿到「{coupon}」",
+      "checkOk": "✓ {inviter} 的邀請碼．儲存後馬上拿到「{coupon}」",
+      "couponReceived": "已儲存，「{coupon}」已放進「我的優惠券」",
       "checkFailed": "暫時無法確認邀請碼，儲存時會再檢查一次",
       "reason": {
         "notFound": "找不到這個邀請碼",
         "ownCode": "不能填自己的邀請碼",
-        "alreadyUsed": "只有第一次填會員資料時可以輸入邀請碼",
+        "alreadyUsed": "下過單或已經填過邀請碼，就不能再填了",
         "disabled": "目前沒有開放邀請碼",
         "tooManyAttempts": "試太多次了，請 1 分鐘後再試"
       }
     }
   },
   "checkout": {
+    "inviteReminder": {
+      "message": "有朋友的邀請碼嗎？\n下單前填，馬上拿優惠券",
+      "action": "去填寫"
+    },
     "eyebrow": "CHECKOUT / 確認訂購",
     "title": "確認訂購",
     "goCheckout": "前往結帳",
@@ -771,11 +784,11 @@
       },
       "rewards": {
         "title": "你們都有獎勵",
-        "description": "好友第一次填會員資料時輸入你的邀請碼，你和好友各得一張優惠券。"
+        "description": "好友下單前輸入你的邀請碼，儲存後馬上拿到券；好友第一筆訂單付款後，你也拿到券。"
       },
       "friends": {
         "title": "邀請紀錄",
-        "description": "成功邀請的好友會列在這裡；你的券會出現在「我的優惠券」。"
+        "description": "邀請到的好友會列在這裡；好友付款完成後，你的券會出現在「我的優惠券」。"
       }
     },
     "guide": {
