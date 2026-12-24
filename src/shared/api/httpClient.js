@@ -3,6 +3,7 @@ import { getActivePinia } from 'pinia';
 import { getStorageItem, removeStorageItem } from '@/shared/utils/storage';
 import { isLiffConfigured } from '@/shared/composables/liffClient';
 import { useUiStore } from '@/shared/stores/uiStore';
+import { isAccountDisabledError } from '@/shared/utils/accountBlock';
 import { ApiResponseError } from './apiResponse';
 
 const AUTH_STORAGE_KEY = 'ccAnimateJapan.auth';
@@ -103,12 +104,30 @@ async function dropSessionAndRedirect() {
       import('@/app/router'),
       import('@/shared/constants/routes')
     ]);
-    useAuthStore().signOut();
+    const auth = useAuthStore();
+    auth.signOut();
+    // 續登時伺服器回 accountDisabled（authStore 已記住黑名單）：去黑名單頁，不是「登入過期」。
+    if (auth.isBlocked()) {
+      await auth.redirectToBlocked();
+      return;
+    }
     if (router.currentRoute.value.name !== ROUTE_NAMES.LOGIN) {
       await router.replace({ name: ROUTE_NAMES.LOGIN, query: { error: 'session' } });
     }
   } catch {
     window.location.assign('/auth/login');
+  }
+}
+
+// 需登入的端點回 HTTP 403 accountDisabled：這個會員被加入黑名單。記住狀態並導到黑名單頁。
+async function handleAccountDisabled() {
+  try {
+    const { useAuthStore } = await import('@/modules/auth/stores/authStore');
+    const auth = useAuthStore();
+    auth.markBlocked();
+    await auth.redirectToBlocked();
+  } catch {
+    window.location.assign('/auth/blocked');
   }
 }
 
@@ -150,6 +169,10 @@ httpClient.interceptors.response.use(
   },
   async (error) => {
     try {
+      if (!error.config?.skipAuthHandling && isAccountDisabledError(error)) {
+        await handleAccountDisabled();
+        return Promise.reject(error);
+      }
       if (error?.response?.status === 401 && !error.config?.skipAuthHandling) {
         const retried = await handleUnauthorized(error.config);
         if (retried) return retried;
